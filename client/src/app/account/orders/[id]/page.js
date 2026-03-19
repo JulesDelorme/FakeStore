@@ -1,0 +1,135 @@
+'use client';
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/context/AuthContext';
+import { useRouter, useParams } from 'next/navigation';
+import { fetchAPI } from '@/lib/api';
+import Link from 'next/link';
+
+export default function OrderPage() {
+    const { user, loading } = useAuth();
+    const router = useRouter();
+    const params = useParams();
+    const [order, setOrder] = useState(null);
+
+    useEffect(() => {
+        if (!loading && !user) {
+            router.push('/login');
+        } else if (user && params.id) {
+            fetchAPI(`/orders/${params.id}`)
+                .then(data => {
+                    if (data.error) throw new Error(data.error);
+                    setOrder(data);
+                })
+                .catch(err => {
+                    console.error(err);
+                    router.push('/account');
+                });
+        }
+    }, [user, loading, params.id, router]);
+
+    if (!order) return <div className="container" style={{ padding: '80px 0', textAlign: 'center' }}>Chargement...</div>;
+
+    return (
+        <div className="container" style={{ padding: '80px 0', maxWidth: '800px' }}>
+            <Link href="/account" style={{ color: '#888', textDecoration: 'none' }}>&larr; Retour à mon compte</Link>
+
+            <div className="card" style={{ marginTop: '20px', padding: '40px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '40px', borderBottom: '1px solid #333', paddingBottom: '20px' }}>
+                    <div>
+                        <h1 style={{ fontSize: '1.8rem', marginBottom: '10px' }}>Commande #{order.id}</h1>
+                        <p style={{ color: '#888' }}>Date : {new Date(order.createdAt).toLocaleDateString()}</p>
+                        <p style={{ color: '#888' }}>Statut : <span style={{ color: 'var(--color-primary)' }}>{order.status}</span></p>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>ALTHEA.SYSTEMS</div>
+                        <p style={{ color: '#aaa', fontSize: '0.9rem' }}>12 Avenue de la Médecine</p>
+                        <p style={{ color: '#aaa', fontSize: '0.9rem' }}>75015 Paris</p>
+                    </div>
+                </div>
+
+                {/* Delivery Tracker */}
+                <div style={{ marginBottom: '50px', padding: '20px', background: '#111', borderRadius: '12px', border: '1px solid #222' }}>
+                    <h3 style={{ marginBottom: '30px', fontSize: '1.1rem' }}>Suivi de livraison</h3>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', position: 'relative' }}>
+                        {/* Progress Line */}
+                        <div style={{
+                            position: 'absolute',
+                            top: '15px',
+                            left: '10%',
+                            right: '10%',
+                            height: '2px',
+                            background: '#333',
+                            zIndex: 0
+                        }}>
+                            <div style={{
+                                height: '100%',
+                                width: order.status === 'Processing' ? '33%' : (order.status === 'Shipped' ? '66%' : (order.status === 'Delivered' ? '100%' : '0%')),
+                                background: 'var(--color-primary)',
+                                transition: 'width 0.5s ease'
+                            }}></div>
+                        </div>
+
+                        {['Validée', 'En Préparation', 'Expédiée', 'Livrée'].map((step, index) => {
+                            const isCompleted = index <= (order.status === 'Processing' ? 1 : (order.status === 'Shipped' ? 2 : (order.status === 'Delivered' ? 3 : 0)));
+                            return (
+                                <div key={index} style={{ zIndex: 1, textAlign: 'center', flex: 1 }}>
+                                    <div style={{
+                                        width: '30px',
+                                        height: '30px',
+                                        borderRadius: '50%',
+                                        background: isCompleted ? 'var(--color-primary)' : '#333',
+                                        color: isCompleted ? 'black' : '#888',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        margin: '0 auto 10px',
+                                        fontWeight: 'bold',
+                                        fontSize: '0.8rem',
+                                        border: isCompleted ? 'none' : '2px solid #222'
+                                    }}>
+                                        {index + 1}
+                                    </div>
+                                    <div style={{ fontSize: '0.85rem', color: isCompleted ? 'white' : '#666' }}>{step}</div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                <h3>Articles</h3>
+                <div style={{ marginTop: '20px', display: 'grid', gap: '15px' }}>
+                    {order.items.map((item, idx) => (
+                        <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #222', paddingBottom: '10px' }}>
+                            <div>
+                                <div style={{ fontWeight: 'bold' }}>{item.name}</div>
+                                <div style={{ color: '#888', fontSize: '0.9rem' }}>Quantité: {item.quantity}</div>
+                            </div>
+                            <div>{(item.price * item.quantity).toFixed(2)} €</div>
+                        </div>
+                    ))}
+                </div>
+
+                <div style={{ marginTop: '30px', textAlign: 'right' }}>
+                    <div style={{ display: 'flex', justifySelf: 'flex-end', width: '200px', justifyContent: 'space-between', marginLeft: 'auto' }}>
+                        <span>Total :</span>
+                        <span style={{ fontSize: '1.4rem', fontWeight: 'bold' }}>{order.total.toFixed(2)} €</span>
+                    </div>
+                    <p style={{ color: '#888', fontSize: '0.8rem', marginTop: '10px' }}>TVA incluse</p>
+                </div>
+
+                <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #333' }}>
+                    <h4>Adresse de Livraison</h4>
+                    <p style={{ color: '#ccc', marginTop: '10px' }}>
+                        {order.shippingAddress.firstName} {order.shippingAddress.lastName}<br />
+                        {order.shippingAddress.address}<br />
+                        {order.shippingAddress.zipCode} {order.shippingAddress.city}
+                    </p>
+                </div>
+            </div>
+
+            <div style={{ textAlign: 'center', marginTop: '40px' }}>
+                <button className="btn btn-outline" onClick={() => window.print()}>Imprimer le reçu</button>
+            </div>
+        </div>
+    );
+}
