@@ -1,5 +1,5 @@
-const { ORDERS, USERS, MESSAGES, ERRORS, SUBSCRIBERS } = require('../data/mockData');
-const { MOCKED_PRODUCTS } = require('./products'); // Access product list to calc stats if possible, or we just count sold items from ORDERS
+const { ORDERS, MESSAGES, ERRORS } = require('../data/mockData');
+const { PRODUCTS } = require('../data/products');
 
 exports.getDashboardData = async (req, res) => {
     // Calculate Stats
@@ -13,24 +13,42 @@ exports.getDashboardData = async (req, res) => {
 
     res.json({
         stats: {
-            products: totalItemsSold, // Or distinct products count
+            products: totalItemsSold,
             orders: totalOrders,
             sales: totalSales
         },
-        recentOrders: ORDERS.slice(-5).reverse(),
-        recentMessages: MESSAGES.slice(-5).reverse(),
-        recentErrors: ERRORS.slice(-5).reverse()
+        recentOrders: [...ORDERS].slice(-5).reverse(),
+        recentMessages: [...MESSAGES].slice(-5).reverse(),
+        recentErrors: [...ERRORS].slice(-5).reverse()
     });
 };
 
 // ORDER MANAGEMENT
 exports.getAllOrders = async (req, res) => {
-    res.json(ORDERS.reverse());
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 20));
+
+    const sorted = [...ORDERS].reverse();
+    const total = sorted.length;
+    const totalPages = Math.ceil(total / limit);
+    const offset = (page - 1) * limit;
+
+    res.json({
+        orders: sorted.slice(offset, offset + limit),
+        pagination: { page, limit, total, totalPages },
+    });
 };
 
 exports.updateOrderStatus = async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
+
+    const validStatuses = ['Processing', 'Shipped', 'Delivered', 'Cancelled'];
+    if (!status || !validStatuses.includes(status)) {
+        return res.status(400).json({
+            error: `Invalid status. Must be one of: ${validStatuses.join(', ')}`,
+        });
+    }
 
     const order = ORDERS.find(o => o.id == id);
     if (!order) return res.status(404).json({ error: 'Order not found' });
@@ -41,12 +59,12 @@ exports.updateOrderStatus = async (req, res) => {
 
 // MESSAGES
 exports.getAllMessages = async (req, res) => {
-    res.json(MESSAGES.reverse());
+    res.json([...MESSAGES].reverse());
 };
 
 // LOGS
 exports.getErrorLogs = async (req, res) => {
-    res.json(ERRORS.reverse());
+    res.json([...ERRORS].reverse());
 };
 
 // SALES STATS BY ITEM

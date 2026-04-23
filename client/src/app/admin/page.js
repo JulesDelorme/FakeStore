@@ -28,7 +28,7 @@ function DashboardContent() {
             ]);
             setData({
                 stats: dashboard.stats,
-                orders,
+                orders: orders.orders || orders,
                 messages,
                 logs: errors,
                 items

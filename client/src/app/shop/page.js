@@ -18,7 +18,7 @@ export default function ShopPage() {
 
         setLoading(true);
         fetchAPI(endpoint)
-            .then(setProducts)
+            .then(data => setProducts(data.products || data))
             .catch(err => {
                 console.error("Failed to load products", err);
                 setProducts([]);

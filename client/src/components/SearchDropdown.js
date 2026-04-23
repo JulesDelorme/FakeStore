@@ -28,7 +28,8 @@ export default function SearchDropdown() {
             if (query.length > 2) {
                 fetchAPI(`/products?q=${encodeURIComponent(query)}`)
                     .then(data => {
-                        setResults(data.slice(0, 5)); // Limit to 5
+                        const items = data.products || data;
+                        setResults(items.slice(0, 5)); // Limit to 5
                         setIsOpen(true);
                     })
                     .catch(console.error);

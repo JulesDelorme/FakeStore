@@ -4,8 +4,9 @@ exports.createOrder = async (req, res) => {
     try {
         const { userId, items, total, shippingAddress } = req.body;
 
+        const maxId = ORDERS.length > 0 ? Math.max(...ORDERS.map(o => o.id)) : 0;
         const newOrder = {
-            id: ORDERS.length + 1,
+            id: maxId + 1,
             userId: userId || null, // Can be null for guest? For now assume logged in for history
             items,
             total,

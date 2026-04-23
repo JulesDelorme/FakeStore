@@ -1,3 +1,5 @@
+const bcrypt = require('bcryptjs');
+
 const USERS = [];
 const ORDERS = [];
 const MESSAGES = [];
@@ -11,10 +13,10 @@ REVIEWS.push(
     { id: 2, productId: 1, userId: 99, userName: 'Sophie Martin', rating: 4, comment: 'Bonne qualité mais livraison un peu longue.', date: new Date().toISOString() }
 );
 
-// Pre-populate some data for demo
+// Pre-populate users with hashed passwords (sync hash for demo data only)
 USERS.push(
-    { id: 1, email: 'admin@althea.com', password: 'admin', name: 'Admin User', role: 'ADMIN' },
-    { id: 2, email: 'client@demo.com', password: 'client', name: 'Jean Dupont', role: 'USER' }
+    { id: 1, email: 'admin@althea.com', password: bcrypt.hashSync('admin123', 10), name: 'Admin User', role: 'ADMIN' },
+    { id: 2, email: 'client@demo.com', password: bcrypt.hashSync('client123', 10), name: 'Jean Dupont', role: 'USER' }
 );
 
 ORDERS.push(
