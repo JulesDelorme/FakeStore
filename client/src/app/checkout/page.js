@@ -293,6 +293,14 @@ export default function CheckoutPage() {
             return;
         }
 
+        // Block numbers and special characters for name and city fields
+        // Allows letters (including accented: é, è, ê, ë, à, ç, etc.), spaces, hyphens, and apostrophes
+        if (name === 'firstName' || name === 'lastName' || name === 'city') {
+            const lettersOnly = value.replace(/[^a-zA-ZÀ-ÿ\s'-]/g, '');
+            setFormData({ ...formData, [name]: lettersOnly });
+            return;
+        }
+
         setFormData({ ...formData, [name]: value });
     };
 

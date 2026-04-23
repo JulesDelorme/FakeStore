@@ -1,51 +1,64 @@
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const bcrypt = require('bcryptjs');
+const { PRODUCTS } = require('../data/products');
 
 async function main() {
-    // Create Admin User
-    const password = await bcrypt.hash('admin123', 10);
+    console.log('Seeding database...');
+
+    // 1. Create Admin User
+    const adminPassword = await bcrypt.hash('admin123', 10);
     const admin = await prisma.user.upsert({
         where: { email: 'admin@althea.com' },
         update: {},
         create: {
             email: 'admin@althea.com',
             name: 'Admin User',
-            password,
+            password: adminPassword,
             role: 'ADMIN',
         },
     });
+    console.log(`  User: ${admin.email} (${admin.role})`);
 
-    console.log({ admin });
+    // 2. Create Demo Client User
+    const clientPassword = await bcrypt.hash('client123', 10);
+    const client = await prisma.user.upsert({
+        where: { email: 'client@demo.com' },
+        update: {},
+        create: {
+            email: 'client@demo.com',
+            name: 'Jean Dupont',
+            password: clientPassword,
+            role: 'USER',
+        },
+    });
+    console.log(`  User: ${client.email} (${client.role})`);
 
-    // Create Products
-    const products = [
-        { name: 'Fauteuil Médical Ergonomique', price: 1250.00, category: 'Mobilier', description: 'Confort optimal pour les patients.' },
-        { name: 'Table d\'Examen Électrique', price: 2400.00, category: 'Mobilier', description: 'Réglable en hauteur.' },
-        { name: 'Lampe Scialytique LED', price: 890.00, category: 'Diagnostic', description: 'Éclairage haute précision.' },
-        { name: 'Chariot de Soins Inox', price: 450.00, category: 'Mobilier', description: 'Robuste et hygiénique.' },
-        { name: 'Échographe Portable', price: 5600.00, category: 'Diagnostic', description: 'Imagerie haute résolution.' },
-        { name: 'Autoclave Classe B', price: 3200.00, category: 'Hygiène', description: 'Stérilisation rapide.' },
-        { name: 'Tensiomètre Électronique', price: 120.00, category: 'Diagnostic', description: 'Mesure précise.' },
-        { name: 'Défibrillateur Automatique', price: 1500.00, category: 'Urgence', description: 'Sauve des vies.' },
-    ];
+    // 3. Clear existing products and re-seed all 25
+    await prisma.product.deleteMany();
+    console.log('  Cleared old products.');
 
-    for (const p of products) {
+    for (const p of PRODUCTS) {
         await prisma.product.create({
             data: {
-                ...p,
-                stock: 50,
-                image: null // user can upload later
-            }
+                name: p.name,
+                description: p.description,
+                price: p.price,
+                stock: p.stock,
+                category: p.category,
+                image: p.image || null,
+                priority: p.priority || 0,
+            },
         });
     }
+    console.log(`  Seeded ${PRODUCTS.length} products.`);
 
-    console.log('Database seeded!');
+    console.log('Database seeded successfully!');
 }
 
 main()
     .catch(e => {
-        console.error(e);
+        console.error('Seed error:', e);
         process.exit(1);
     })
     .finally(async () => {

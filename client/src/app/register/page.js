@@ -33,7 +33,7 @@ export default function RegisterPage() {
                     type="text"
                     placeholder="Nom complet"
                     value={name}
-                    onChange={e => setName(e.target.value)}
+                    onChange={e => setName(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s'-]/g, ''))}
                     required
                     style={{ padding: '12px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px' }}
                 />
