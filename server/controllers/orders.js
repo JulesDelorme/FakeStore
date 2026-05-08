@@ -1,5 +1,6 @@
 const prisma = require('../prisma/client');
 const PDFDocument = require('pdfkit');
+const { sendOrderConfirmation } = require('../services/email');
 
 exports.createOrder = async (req, res) => {
     try {
@@ -29,6 +30,10 @@ exports.createOrder = async (req, res) => {
         });
 
         res.status(201).json(order);
+
+        // Send confirmation email (non-blocking)
+        const addr = shippingAddress || {};
+        sendOrderConfirmation(order, addr);
     } catch (err) {
         console.error('Create order error:', err.message);
         res.status(500).json({ error: 'Failed to create order' });

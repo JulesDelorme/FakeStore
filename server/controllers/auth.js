@@ -2,6 +2,7 @@ const prisma = require('../prisma/client');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { isValidEmail, isValidString, sanitize } = require('../middleware/validate');
+const { sendWelcome } = require('../services/email');
 
 exports.register = async (req, res) => {
     try {
@@ -39,6 +40,9 @@ exports.register = async (req, res) => {
 
         const token = jwt.sign({ userId: newUser.id, role: newUser.role }, process.env.JWT_SECRET || 'secret', { expiresIn: '7d' });
         res.json({ token, user: { id: newUser.id, email: newUser.email, name: newUser.name, role: newUser.role } });
+
+        // Send welcome email (non-blocking)
+        sendWelcome({ name: newUser.name, email: newUser.email });
     } catch (err) {
         console.error('Register error:', err.message);
         res.status(500).json({ error: 'Internal server error' });
