@@ -4,8 +4,9 @@ import { useCart } from '@/context/CartContext';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardNumberElement, CardExpiryElement, CardCvcElement, useStripe, useElements } from '@stripe/react-stripe-js';
 
-// Load Stripe outside of components to avoid re-creating on every render
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+const STRIPE_KEY = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = STRIPE_KEY ? loadStripe(STRIPE_KEY) : null;
+const IS_DEMO = !STRIPE_KEY;
 
 // Stripe Elements styling to match the dark theme
 const CARD_ELEMENT_STYLE = {
@@ -26,7 +27,120 @@ const CARD_ELEMENT_STYLE = {
     },
 };
 
-// ─── Payment Form (uses Stripe hooks, must be inside <Elements>) ───
+// ─── Shared: create order on backend ───────────────────────────────────────
+async function createOrder({ cart, total, formData, stripePaymentId }) {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    const user = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user') || 'null') : null;
+    const res = await fetch('http://localhost:3002/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({
+            userId: user?.id || null,
+            items: cart,
+            total,
+            stripePaymentId: stripePaymentId || null,
+            shippingAddress: {
+                email: formData.email,
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                address: formData.address,
+                city: formData.city,
+                zipCode: formData.zip,
+            },
+        }),
+    });
+    if (!res.ok) throw new Error('Commande non créée');
+}
+
+// ─── Demo Payment Form (no Stripe) ─────────────────────────────────────────
+function DemoPaymentForm({ formData, total, cart, setStep }) {
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [paymentError, setPaymentError] = useState(null);
+    const [card, setCard] = useState({ number: '', expiry: '', cvc: '', name: '' });
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setIsProcessing(true);
+        setPaymentError(null);
+        try {
+            await new Promise(r => setTimeout(r, 1200)); // simulate processing
+            await createOrder({ cart, total, formData, stripePaymentId: 'demo_' + Date.now() });
+            setStep(3);
+        } catch (err) {
+            setPaymentError(err.message);
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
+    const inputStyle = { width: '100%', padding: '14px 16px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: 'white', fontSize: '1rem', boxSizing: 'border-box' };
+
+    return (
+        <form onSubmit={handleSubmit} style={{ animation: 'fadeIn 0.5s ease' }}>
+            <h2 style={{ fontSize: '1.8rem', marginBottom: '10px' }}>Paiement Sécurisé</h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', color: '#666', fontSize: '0.9rem' }}>
+                <span style={{ width: '10px', height: '10px', background: '#4CAF50', borderRadius: '50%' }}></span>
+                Connexion chiffrée SSL
+            </div>
+
+            <div style={{ padding: '10px 14px', background: 'rgba(84,105,212,0.08)', border: '1px solid rgba(84,105,212,0.2)', borderRadius: '8px', fontSize: '0.85rem', color: '#8899dd', marginBottom: '24px' }}>
+                🧪 <strong>Mode démo</strong> — Entrez n'importe quelles informations, aucun paiement réel ne sera effectué.
+            </div>
+
+            <div style={{ background: '#0a0a0a', padding: '24px', borderRadius: '12px', marginBottom: '20px', border: '1px solid #222', display: 'grid', gap: '16px' }}>
+                <div>
+                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', color: '#888' }}>Nom sur la carte</label>
+                    <input required style={inputStyle} placeholder="Jean Dupont" value={card.name} onChange={e => setCard({ ...card, name: e.target.value })} />
+                </div>
+                <div>
+                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', color: '#888' }}>Numéro de carte</label>
+                    <input required style={inputStyle} placeholder="4242 4242 4242 4242" maxLength={19}
+                        value={card.number}
+                        onChange={e => {
+                            const v = e.target.value.replace(/\D/g, '').slice(0, 16);
+                            setCard({ ...card, number: v.replace(/(.{4})/g, '$1 ').trim() });
+                        }} />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div>
+                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', color: '#888' }}>Expiration</label>
+                        <input required style={inputStyle} placeholder="MM/AA" maxLength={5}
+                            value={card.expiry}
+                            onChange={e => {
+                                const v = e.target.value.replace(/\D/g, '').slice(0, 4);
+                                setCard({ ...card, expiry: v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v });
+                            }} />
+                    </div>
+                    <div>
+                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', color: '#888' }}>CVC</label>
+                        <input required style={inputStyle} placeholder="123" maxLength={3}
+                            value={card.cvc}
+                            onChange={e => setCard({ ...card, cvc: e.target.value.replace(/\D/g, '').slice(0, 3) })} />
+                    </div>
+                </div>
+            </div>
+
+            {paymentError && (
+                <div style={{ padding: '14px 18px', background: 'rgba(255,68,68,0.08)', border: '1px solid rgba(255,68,68,0.3)', borderRadius: '10px', color: '#ff6666', fontSize: '0.9rem', marginBottom: '20px' }}>
+                    ⚠️ {paymentError}
+                </div>
+            )}
+
+            <div style={{ display: 'flex', gap: '20px' }}>
+                <button type="button" onClick={() => setStep(1)} className="btn btn-outline" style={{ flex: 1, padding: '15px' }} disabled={isProcessing}>← Retour</button>
+                <button type="submit" className="btn btn-primary"
+                    style={{ flex: 2, padding: '15px', fontSize: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', cursor: isProcessing ? 'not-allowed' : 'pointer', opacity: isProcessing ? 0.7 : 1 }}
+                    disabled={isProcessing}>
+                    {isProcessing ? (
+                        <><span style={{ width: '18px', height: '18px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 1s linear infinite', display: 'block' }} />Traitement...</>
+                    ) : `Payer ${total.toFixed(2)} €`}
+                </button>
+            </div>
+        </form>
+    );
+}
+
+// ─── Stripe Payment Form (uses Stripe hooks, must be inside <Elements>) ────
 function PaymentForm({ formData, total, cart, setStep, setFormData }) {
     const stripe = useStripe();
     const elements = useElements();
@@ -42,78 +156,31 @@ function PaymentForm({ formData, total, cart, setStep, setFormData }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!stripe || !elements) return;
-
         setIsProcessing(true);
         setPaymentError(null);
-
         try {
-            // 1. Create a PaymentIntent on the server
             const response = await fetch('http://localhost:3002/api/payment/create-payment-intent', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ amount: total }),
             });
-
             const responseData = await response.json();
-
-            if (!response.ok) {
-                const detail = responseData.hint || responseData.details || responseData.error || 'Erreur serveur';
-                throw new Error(detail);
-            }
+            if (!response.ok) throw new Error(responseData.hint || responseData.details || responseData.error || 'Erreur serveur');
 
             const { clientSecret } = responseData;
-
-            // 2. Confirm the payment with Stripe
             const cardNumberElement = elements.getElement(CardNumberElement);
-
             const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
                 payment_method: {
                     card: cardNumberElement,
-                    billing_details: {
-                        name: `${formData.firstName} ${formData.lastName}`,
-                        email: formData.email,
-                        address: {
-                            line1: formData.address,
-                            city: formData.city,
-                            postal_code: formData.zip,
-                            country: 'FR',
-                        },
-                    },
+                    billing_details: { name: `${formData.firstName} ${formData.lastName}`, email: formData.email, address: { line1: formData.address, city: formData.city, postal_code: formData.zip, country: 'FR' } },
                 },
             });
 
-            if (error) {
-                setPaymentError(error.message);
-                setIsProcessing(false);
-                return;
-            }
+            if (error) { setPaymentError(error.message); return; }
 
             if (paymentIntent.status === 'succeeded') {
-                // 3. Create the order in our backend
-                const orderRes = await fetch('http://localhost:3002/api/orders', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        userId: JSON.parse(localStorage.getItem('user'))?.id || null,
-                        items: cart,
-                        total: total,
-                        stripePaymentId: paymentIntent.id,
-                        shippingAddress: {
-                            email: formData.email,
-                            firstName: formData.firstName,
-                            lastName: formData.lastName,
-                            address: formData.address,
-                            city: formData.city,
-                            zipCode: formData.zip,
-                        },
-                    }),
-                });
-
-                if (orderRes.ok) {
-                    setStep(3);
-                } else {
-                    setPaymentError('Le paiement a été accepté mais la commande n\'a pas pu être créée. Contactez le support.');
-                }
+                await createOrder({ cart, total, formData, stripePaymentId: paymentIntent.id });
+                setStep(3);
             }
         } catch (err) {
             setPaymentError(err.message || 'Une erreur est survenue lors du paiement');
@@ -385,27 +452,29 @@ export default function CheckoutPage() {
                     )}
 
                     {step === 2 && (
-                        <Elements stripe={stripePromise} options={{
-                            appearance: {
-                                theme: 'night',
-                                variables: {
-                                    colorPrimary: '#5469d4',
-                                    colorBackground: '#111',
-                                    colorText: '#ffffff',
-                                    colorDanger: '#ff4444',
-                                    fontFamily: 'Inter, system-ui, sans-serif',
-                                    borderRadius: '8px',
+                        IS_DEMO
+                            ? <DemoPaymentForm formData={formData} total={total} cart={cart} setStep={setStep} />
+                            : <Elements stripe={stripePromise} options={{
+                                appearance: {
+                                    theme: 'night',
+                                    variables: {
+                                        colorPrimary: '#5469d4',
+                                        colorBackground: '#111',
+                                        colorText: '#ffffff',
+                                        colorDanger: '#ff4444',
+                                        fontFamily: 'Inter, system-ui, sans-serif',
+                                        borderRadius: '8px',
+                                    },
                                 },
-                            },
-                        }}>
-                            <PaymentForm
-                                formData={formData}
-                                total={total}
-                                cart={cart}
-                                setStep={setStep}
-                                setFormData={setFormData}
-                            />
-                        </Elements>
+                            }}>
+                                <PaymentForm
+                                    formData={formData}
+                                    total={total}
+                                    cart={cart}
+                                    setStep={setStep}
+                                    setFormData={setFormData}
+                                />
+                            </Elements>
                     )}
 
                     {step === 3 && (

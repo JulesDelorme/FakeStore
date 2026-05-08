@@ -12,54 +12,86 @@ model User {
   email     String   @unique
   password  String
   name      String
-  role      String   @default("USER") // USER, ADMIN
+  role      String   @default("USER")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   orders    Order[]
   addresses Address[]
+  reviews   Review[]
 }
 
 model Address {
-  id        Int      @id @default(autoincrement())
+  id        Int     @id @default(autoincrement())
   userId    Int
-  user      User     @relation(fields: [userId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
+  firstName String  @default("")
+  lastName  String  @default("")
   street    String
+  address2  String  @default("")
   city      String
+  region    String  @default("")
   zip       String
-  country   String
+  country   String  @default("France")
+  phone     String  @default("")
+  isDefault Boolean @default(false)
   createdAt DateTime @default(now())
 }
 
 model Product {
-  id          Int      @id @default(autoincrement())
+  id          Int         @id @default(autoincrement())
   name        String
   description String
   price       Float
   stock       Int
   category    String
   image       String?
-  priority    Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  priority    Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
   orderItems  OrderItem[]
+  reviews     Review[]
 }
 
 model Order {
-  id        Int         @id @default(autoincrement())
-  userId    Int
-  user      User        @relation(fields: [userId], references: [id])
-  total     Float
-  status    String      @default("PENDING") // PENDING, PAID, SHIPPED
-  createdAt DateTime    @default(now())
-  items     OrderItem[]
+  id              Int         @id @default(autoincrement())
+  userId          Int?
+  user            User?       @relation(fields: [userId], references: [id])
+  total           Float
+  status          String      @default("Processing")
+  shippingAddress String?
+  stripePaymentId String?
+  createdAt       DateTime    @default(now())
+  items           OrderItem[]
 }
 
 model OrderItem {
-  id        Int     @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   orderId   Int
-  order     Order   @relation(fields: [orderId], references: [id])
-  productId Int
-  product   Product @relation(fields: [productId], references: [id])
+  order     Order    @relation(fields: [orderId], references: [id])
+  productId Int?
+  product   Product? @relation(fields: [productId], references: [id])
+  name      String
   quantity  Int
   price     Float
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  email     String
+  subject   String   @default("")
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id])
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  userName  String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
 }

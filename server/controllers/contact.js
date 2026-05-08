@@ -1,10 +1,9 @@
-const { MESSAGES } = require('../data/mockData');
+const prisma = require('../prisma/client');
 const { isValidEmail, isValidString, sanitize } = require('../middleware/validate');
 
 exports.saveMessage = async (req, res) => {
     const { email, subject, message } = req.body;
 
-    // Input validation
     if (!isValidEmail(email)) {
         return res.status(400).json({ error: 'A valid email is required.' });
     }
@@ -15,15 +14,13 @@ exports.saveMessage = async (req, res) => {
         return res.status(400).json({ error: 'Subject must be less than 200 characters.' });
     }
 
-    const newMessage = {
-        id: MESSAGES.length > 0 ? Math.max(...MESSAGES.map(m => m.id)) + 1 : 1,
-        email: sanitize(email.trim()),
-        subject: subject ? sanitize(subject) : '',
-        message: sanitize(message),
-        timestamp: new Date().toISOString(),
-        read: false
-    };
+    await prisma.contactMessage.create({
+        data: {
+            email: sanitize(email.trim()),
+            subject: subject ? sanitize(subject) : '',
+            message: sanitize(message),
+        },
+    });
 
-    MESSAGES.push(newMessage);
     res.status(201).json({ success: true, message: 'Message sent' });
 };

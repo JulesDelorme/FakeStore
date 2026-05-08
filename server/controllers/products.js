@@ -1,120 +1,161 @@
-const { PRODUCTS } = require('../data/products');
+const prisma = require('../prisma/client');
 
-/**
- * GET /api/products
- * Supports: ?q=search, ?category=, ?minPrice=, ?maxPrice=, ?page=1, ?limit=12
- */
 exports.getAllProducts = async (req, res) => {
     try {
-        const { q, category, minPrice, maxPrice } = req.query;
+        const { q, category, minPrice, maxPrice, inStock, sort, order } = req.query;
         const page = Math.max(1, parseInt(req.query.page) || 1);
         const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 12));
 
-        let results = [...PRODUCTS];
+        const where = {};
 
-        // Search filter
         if (q && typeof q === 'string') {
             const search = q.toLowerCase().trim();
-            results = results.filter(p => p.name.toLowerCase().includes(search));
+            where.OR = [
+                { name: { contains: search } },
+                { description: { contains: search } },
+            ];
         }
-
-        // Category filter
         if (category && typeof category === 'string') {
-            results = results.filter(p => p.category === category);
+            where.category = category;
+        }
+        if (minPrice || maxPrice) {
+            where.price = {};
+            if (minPrice) where.price.gte = parseFloat(minPrice);
+            if (maxPrice) where.price.lte = parseFloat(maxPrice);
+        }
+        if (inStock === 'true') {
+            where.stock = { gt: 0 };
         }
 
-        // Price range filters
-        if (minPrice) {
-            const min = parseFloat(minPrice);
-            if (!isNaN(min)) results = results.filter(p => p.price >= min);
-        }
-        if (maxPrice) {
-            const max = parseFloat(maxPrice);
-            if (!isNaN(max)) results = results.filter(p => p.price <= max);
-        }
+        let orderBy = [{ priority: 'desc' }, { createdAt: 'desc' }];
+        if (sort === 'price') orderBy = [{ price: order === 'desc' ? 'desc' : 'asc' }];
+        else if (sort === 'name') orderBy = [{ name: order === 'desc' ? 'desc' : 'asc' }];
+        else if (sort === 'newest') orderBy = [{ createdAt: order === 'desc' ? 'desc' : 'asc' }];
 
-        // Pagination
-        const total = results.length;
+        const total = await prisma.product.count({ where });
         const totalPages = Math.ceil(total / limit);
-        const offset = (page - 1) * limit;
-        const paginated = results.slice(offset, offset + limit);
-
-        res.json({
-            products: paginated,
-            pagination: {
-                page,
-                limit,
-                total,
-                totalPages,
-            },
+        const products = await prisma.product.findMany({
+            where,
+            orderBy,
+            skip: (page - 1) * limit,
+            take: limit,
         });
+
+        res.json({ products, pagination: { page, limit, total, totalPages } });
     } catch (err) {
         console.error('Products error:', err.message);
         res.status(500).json({ error: 'Failed to fetch products' });
     }
 };
 
-/**
- * GET /api/products/:id
- * Returns the product + up to 4 similar products from the same category.
- */
 exports.getProductById = async (req, res) => {
     const id = parseInt(req.params.id);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid product ID' });
 
-    const product = PRODUCTS.find(p => p.id === id);
+    const product = await prisma.product.findUnique({ where: { id } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
-    // Similar products from the same category
-    const similar = PRODUCTS
-        .filter(p => p.category === product.category && p.id !== product.id)
-        .slice(0, 4);
+    const similar = await prisma.product.findMany({
+        where: { category: product.category, id: { not: id }, stock: { gt: 0 } },
+        take: 6,
+        orderBy: { priority: 'desc' },
+    });
 
     res.json({ ...product, similar });
 };
 
-/**
- * GET /api/products/recommendations?history=1,2,3
- * Returns up to 4 recommended products based on browsing history.
- */
 exports.getRecommendations = async (req, res) => {
     const historyParam = req.query.history || '';
-    const viewedIds = historyParam.split(',').map(Number).filter(n => !isNaN(n));
+    const viewedIds = historyParam.split(',').map(Number).filter(n => !isNaN(n) && n > 0);
 
     if (viewedIds.length === 0) {
-        // Fallback: Return priority items
-        return res.json(PRODUCTS.filter(p => p.priority > 0).slice(0, 4));
+        const products = await prisma.product.findMany({
+            where: { priority: { gt: 0 } },
+            orderBy: { priority: 'desc' },
+            take: 4,
+        });
+        return res.json(products);
     }
 
-    // Find most viewed category
-    const viewedProducts = PRODUCTS.filter(p => viewedIds.includes(p.id));
-    const categories = viewedProducts.map(p => p.category);
+    const viewed = await prisma.product.findMany({ where: { id: { in: viewedIds } } });
+    const catFreq = {};
+    viewed.forEach(p => { catFreq[p.category] = (catFreq[p.category] || 0) + 1; });
+    const topCat = Object.entries(catFreq).sort((a, b) => b[1] - a[1])[0]?.[0];
 
-    if (categories.length === 0) {
-        return res.json(PRODUCTS.filter(p => p.priority > 0).slice(0, 4));
-    }
-
-    const frequency = {};
-    let maxFreq = 0;
-    let mostViewedCategory = categories[0];
-
-    categories.forEach(cat => {
-        frequency[cat] = (frequency[cat] || 0) + 1;
-        if (frequency[cat] > maxFreq) {
-            maxFreq = frequency[cat];
-            mostViewedCategory = cat;
-        }
+    const recs = await prisma.product.findMany({
+        where: { category: topCat, id: { notIn: viewedIds }, stock: { gt: 0 } },
+        take: 4,
+        orderBy: { priority: 'desc' },
     });
 
-    // Recommend products from the most viewed category, excluding already viewed ones
-    let recommendations = PRODUCTS
-        .filter(p => p.category === mostViewedCategory && !viewedIds.includes(p.id));
-
-    // If not enough, fill with others
-    if (recommendations.length < 4) {
-        const others = PRODUCTS.filter(p => !viewedIds.includes(p.id) && p.category !== mostViewedCategory);
-        recommendations = [...recommendations, ...others];
+    if (recs.length < 4) {
+        const fill = await prisma.product.findMany({
+            where: { id: { notIn: [...viewedIds, ...recs.map(r => r.id)] } },
+            take: 4 - recs.length,
+        });
+        return res.json([...recs, ...fill]);
     }
+    res.json(recs);
+};
 
-    res.json(recommendations.slice(0, 4));
+exports.createProduct = async (req, res) => {
+    try {
+        const { name, description, price, stock, category, image, priority } = req.body;
+        if (!name || !description || price == null || stock == null || !category) {
+            return res.status(400).json({ error: 'Missing required fields' });
+        }
+        const product = await prisma.product.create({
+            data: {
+                name: String(name),
+                description: String(description),
+                price: parseFloat(price),
+                stock: parseInt(stock),
+                category: String(category),
+                image: image || null,
+                priority: parseInt(priority) || 0,
+            },
+        });
+        res.status(201).json(product);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to create product' });
+    }
+};
+
+exports.updateProduct = async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        if (isNaN(id)) return res.status(400).json({ error: 'Invalid ID' });
+
+        const { name, description, price, stock, category, image, priority } = req.body;
+        const product = await prisma.product.update({
+            where: { id },
+            data: {
+                ...(name != null && { name: String(name) }),
+                ...(description != null && { description: String(description) }),
+                ...(price != null && { price: parseFloat(price) }),
+                ...(stock != null && { stock: parseInt(stock) }),
+                ...(category != null && { category: String(category) }),
+                ...(image !== undefined && { image: image || null }),
+                ...(priority != null && { priority: parseInt(priority) }),
+            },
+        });
+        res.json(product);
+    } catch (err) {
+        if (err.code === 'P2025') return res.status(404).json({ error: 'Product not found' });
+        console.error(err);
+        res.status(500).json({ error: 'Failed to update product' });
+    }
+};
+
+exports.deleteProduct = async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        if (isNaN(id)) return res.status(400).json({ error: 'Invalid ID' });
+        await prisma.product.delete({ where: { id } });
+        res.json({ success: true });
+    } catch (err) {
+        if (err.code === 'P2025') return res.status(404).json({ error: 'Product not found' });
+        res.status(500).json({ error: 'Failed to delete product' });
+    }
 };

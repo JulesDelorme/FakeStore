@@ -127,8 +127,32 @@ export default function OrderPage() {
                 </div>
             </div>
 
-            <div style={{ textAlign: 'center', marginTop: '40px' }}>
+            <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', marginTop: '40px' }}>
                 <button className="btn btn-outline" onClick={() => window.print()}>Imprimer le reçu</button>
+                <a
+                    href={`http://localhost:3002/api/orders/${params.id}/invoice`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-primary"
+                    onClick={e => {
+                        e.preventDefault();
+                        const token = localStorage.getItem('token');
+                        fetch(`http://localhost:3002/api/orders/${params.id}/invoice`, {
+                            headers: { Authorization: `Bearer ${token}` }
+                        })
+                            .then(r => r.blob())
+                            .then(blob => {
+                                const url = URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = `facture-${params.id}.pdf`;
+                                a.click();
+                                URL.revokeObjectURL(url);
+                            });
+                    }}
+                >
+                    Télécharger la facture PDF
+                </a>
             </div>
         </div>
     );

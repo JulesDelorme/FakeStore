@@ -3,19 +3,26 @@ const router = express.Router();
 const adminController = require('../controllers/admin');
 const { authenticate, requireAdmin } = require('../middleware/auth');
 
-// All admin routes require authentication + ADMIN role
 router.use(authenticate, requireAdmin);
 
-// DASHBOARD
+// Dashboard
 router.get('/dashboard', adminController.getDashboardData);
 
-// ORDERS
+// Orders
 router.get('/orders', adminController.getAllOrders);
 router.put('/orders/:id', adminController.updateOrderStatus);
 
-// MESSAGES & LOGS
+// Messages
 router.get('/messages', adminController.getAllMessages);
-router.get('/errors', adminController.getErrorLogs);
-router.get('/items', adminController.getItemStats);
+router.put('/messages/:id/read', adminController.markMessageRead);
+
+// Products CRUD
+router.get('/products', adminController.getAdminProducts);
+router.post('/products', adminController.createProduct);
+router.put('/products/:id', adminController.updateProduct);
+router.delete('/products/:id', adminController.deleteProduct);
+
+// Users
+router.get('/users', adminController.getAllUsers);
 
 module.exports = router;
