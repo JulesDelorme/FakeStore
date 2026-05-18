@@ -13,6 +13,8 @@ export default function ProductCard({ product }) {
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)', position: 'relative' }}>
             <button
                 onClick={() => isLoved ? removeFromWishlist(product.id) : addToWishlist(product)}
+                aria-label={`${isLoved ? 'Retirer' : 'Ajouter'} ${product.name} ${isLoved ? 'des' : 'aux'} favoris`}
+                aria-pressed={isLoved}
                 style={{
                     position: 'absolute',
                     top: '10px',
@@ -31,7 +33,7 @@ export default function ProductCard({ product }) {
                     fontSize: '1.2rem'
                 }}
             >
-                ♥
+                <span aria-hidden="true">♥</span>
             </button>
 
             <Link href={`/shop/${product.id}`} style={{ textDecoration: 'none', display: 'block' }}>
@@ -59,6 +61,7 @@ export default function ProductCard({ product }) {
                 className="btn btn-primary"
                 style={{ width: '100%', marginTop: 'auto' }}
                 onClick={() => addToCart(product)}
+                aria-label={`Ajouter ${product.name} au panier`}
             >
                 Ajouter au panier
             </button>

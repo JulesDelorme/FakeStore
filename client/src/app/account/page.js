@@ -124,15 +124,25 @@ export default function AccountPage() {
             )}
 
             {/* Tabs */}
-            <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid #222', marginBottom: '32px' }}>
+            <div role="tablist" aria-label="Sections du compte" style={{ display: 'flex', gap: '4px', borderBottom: '1px solid #222', marginBottom: '32px' }}>
                 {[['orders', 'Mes commandes'], ['addresses', 'Mes adresses'], ['profile', 'Mon profil']].map(([k, l]) => (
-                    <button key={k} onClick={() => setTab(k)} style={TAB_STYLE(tab === k)}>{l}</button>
+                    <button
+                        key={k}
+                        id={`tab-${k}`}
+                        role="tab"
+                        aria-selected={tab === k}
+                        aria-controls={`panel-${k}`}
+                        onClick={() => setTab(k)}
+                        style={TAB_STYLE(tab === k)}
+                    >
+                        {l}
+                    </button>
                 ))}
             </div>
 
             {/* ── ORDERS ── */}
             {tab === 'orders' && (
-                <div>
+                <div id="panel-orders" role="tabpanel" aria-labelledby="tab-orders">
                     <h2 style={{ marginBottom: '20px', fontSize: '1.2rem', color: '#888' }}>{orders.length} commande{orders.length !== 1 ? 's' : ''}</h2>
                     {orders.length === 0 ? (
                         <div style={{ textAlign: 'center', padding: '60px 0', color: '#555' }}>
@@ -166,7 +176,7 @@ export default function AccountPage() {
 
             {/* ── ADDRESSES ── */}
             {tab === 'addresses' && (
-                <div>
+                <div id="panel-addresses" role="tabpanel" aria-labelledby="tab-addresses">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                         <h2 style={{ fontSize: '1.2rem', color: '#888' }}>{addresses.length} adresse{addresses.length !== 1 ? 's' : ''}</h2>
                         <button onClick={() => setShowAddrForm(!showAddrForm)}
@@ -223,7 +233,7 @@ export default function AccountPage() {
 
             {/* ── PROFILE ── */}
             {tab === 'profile' && (
-                <form onSubmit={handleProfileSave} style={{ maxWidth: '480px' }}>
+                <form id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" onSubmit={handleProfileSave} style={{ maxWidth: '480px' }}>
                     <h2 style={{ marginBottom: '24px', fontSize: '1.2rem', color: '#888' }}>Informations personnelles</h2>
                     <div style={{ marginBottom: '20px' }}>
                         <label style={LABEL_STYLE}>Nom complet</label>

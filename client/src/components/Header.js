@@ -45,37 +45,54 @@ export default function Header() {
                 <SearchDropdown />
             </div>
 
-            <nav style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-                <Link href="/shop" style={{ ...isActive('/shop'), paddingBottom: '4px' }}>Catalogue</Link>
-                <Link href="/contact" style={{ ...isActive('/contact'), paddingBottom: '4px' }}>Contact</Link>
+            <nav aria-label="Navigation principale" style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+                <Link href="/shop" aria-current={pathname === '/shop' ? 'page' : undefined} style={{ ...isActive('/shop'), paddingBottom: '4px' }}>Catalogue</Link>
+                <Link href="/contact" aria-current={pathname === '/contact' ? 'page' : undefined} style={{ ...isActive('/contact'), paddingBottom: '4px' }}>Contact</Link>
                 {user?.role === 'ADMIN' && (
-                    <Link href="/admin" style={{ ...isActive('/admin'), paddingBottom: '4px', color: '#888' }}>Admin</Link>
+                    <Link href="/admin" aria-current={pathname === '/admin' ? 'page' : undefined} style={{ ...isActive('/admin'), paddingBottom: '4px', color: '#888' }}>Admin</Link>
                 )}
                 <AuthLink isActive={isActive} />
 
                 {/* Wishlist Icon */}
-                <Link href="/shop" onClick={(e) => { e.preventDefault(); alert('Wishlist Page coming soon! Items in wishlist: ' + wishlist.length); }} style={{ position: 'relative', fontSize: '1.2rem', color: wishlist.length > 0 ? 'var(--color-primary)' : 'white' }}>
-                    ♥
-                    {wishlist.length > 0 && <span style={{ position: 'absolute', top: '-5px', right: '-5px', fontSize: '0.6rem', background: 'red', borderRadius: '50%', width: '12px', height: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>{wishlist.length}</span>}
+                <Link
+                    href="/shop"
+                    onClick={(e) => { e.preventDefault(); alert('Wishlist Page coming soon! Items in wishlist: ' + wishlist.length); }}
+                    aria-label={`Liste de souhaits (${wishlist.length} article${wishlist.length !== 1 ? 's' : ''})`}
+                    style={{ position: 'relative', fontSize: '1.2rem', color: wishlist.length > 0 ? 'var(--color-primary)' : 'white' }}
+                >
+                    <span aria-hidden="true">♥</span>
+                    {wishlist.length > 0 && (
+                        <span aria-hidden="true" style={{ position: 'absolute', top: '-5px', right: '-5px', fontSize: '0.6rem', background: 'red', borderRadius: '50%', width: '12px', height: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                            {wishlist.length}
+                        </span>
+                    )}
                 </Link>
 
-                <Link href="/cart" className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px' }}>
-                    <span>Panier</span>
+                <Link
+                    href="/cart"
+                    className="btn btn-outline"
+                    aria-label={`Panier (${cartCount} article${cartCount !== 1 ? 's' : ''})`}
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px' }}
+                >
+                    <span aria-hidden="true">Panier</span>
                     {cartCount > 0 && (
-                        <span style={{
-                            background: 'white',
-                            color: 'black',
-                            borderRadius: '50%',
-                            width: '20px',
-                            height: '20px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '12px',
-                            fontWeight: 'bold'
-                        }}>
-                            {cartCount}
-                        </span>
+                        <>
+                            <span aria-hidden="true" style={{
+                                background: 'white',
+                                color: 'black',
+                                borderRadius: '50%',
+                                width: '20px',
+                                height: '20px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '12px',
+                                fontWeight: 'bold'
+                            }}>
+                                {cartCount}
+                            </span>
+                            <span className="sr-only">{cartCount} article{cartCount !== 1 ? 's' : ''} dans le panier</span>
+                        </>
                     )}
                 </Link>
             </nav>

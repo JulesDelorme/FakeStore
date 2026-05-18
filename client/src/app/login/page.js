@@ -26,24 +26,40 @@ export default function LoginPage() {
         <div className="container" style={{ padding: '80px 0', maxWidth: '400px' }}>
             <h1 style={{ textAlign: 'center', marginBottom: '30px' }}>Connexion</h1>
             <form onSubmit={handleSubmit} className="card" style={{ padding: '30px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {error && <div style={{ color: 'red', textAlign: 'center', background: 'rgba(255,0,0,0.1)', padding: '10px' }}>{error}</div>}
+                {error && (
+                    <div id="login-error" role="alert" style={{ color: 'red', textAlign: 'center', background: 'rgba(255,0,0,0.1)', padding: '10px' }}>
+                        {error}
+                    </div>
+                )}
 
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    required
-                    style={{ padding: '12px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px' }}
-                />
-                <input
-                    type="password"
-                    placeholder="Mot de passe"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    required
-                    style={{ padding: '12px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px' }}
-                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <label htmlFor="login-email" style={{ fontSize: '0.85rem', color: '#aaa' }}>Adresse email</label>
+                    <input
+                        id="login-email"
+                        type="email"
+                        placeholder="Email"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        required
+                        aria-required="true"
+                        aria-describedby={error ? 'login-error' : undefined}
+                        style={{ padding: '12px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px' }}
+                    />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <label htmlFor="login-password" style={{ fontSize: '0.85rem', color: '#aaa' }}>Mot de passe</label>
+                    <input
+                        id="login-password"
+                        type="password"
+                        placeholder="Mot de passe"
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        required
+                        aria-required="true"
+                        aria-describedby={error ? 'login-error' : undefined}
+                        style={{ padding: '12px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px' }}
+                    />
+                </div>
 
                 <button className="btn btn-primary" style={{ padding: '12px' }}>Se connecter</button>
 

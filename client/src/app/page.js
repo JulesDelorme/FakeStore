@@ -25,7 +25,7 @@ export default function Home() {
     }, []);
 
     return (
-        <main>
+        <div>
             {/* Hero / Carrousel */}
             <section style={{ position: 'relative', overflow: 'hidden', background: 'linear-gradient(135deg, #0a0a0a 0%, #111827 100%)', padding: '100px 0 80px' }}>
                 <div className="container" style={{ textAlign: 'center', position: 'relative', zIndex: 1 }}>
@@ -59,7 +59,7 @@ export default function Home() {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px' }}>
                     {(categories.length > 0 ? categories : ['Mobilier', 'Diagnostic', 'Hygiène', 'Urgence']).map(cat => (
-                        <Link href={`/shop?category=${encodeURIComponent(cat)}`} key={cat} style={{ textDecoration: 'none' }}>
+                        <Link href={`/shop?category=${encodeURIComponent(cat)}`} key={cat} aria-label={`Voir les produits de la catégorie ${cat}`} style={{ textDecoration: 'none' }}>
                             <div style={{ position: 'relative', height: '200px', borderRadius: '12px', overflow: 'hidden', border: '1px solid #222', cursor: 'pointer', transition: 'transform 0.2s, border-color 0.2s' }}
                                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.borderColor = '#4CAF50'; }}
                                 onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = '#222'; }}>
@@ -99,13 +99,13 @@ export default function Home() {
                         { icon: '📞', title: 'Support dédié', desc: 'Équipe disponible 5j/7' },
                     ].map(item => (
                         <div key={item.title}>
-                            <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>{item.icon}</div>
+                            <div style={{ fontSize: '2.5rem', marginBottom: '12px' }} aria-hidden="true">{item.icon}</div>
                             <div style={{ fontWeight: '600', marginBottom: '6px' }}>{item.title}</div>
                             <div style={{ color: '#666', fontSize: '0.9rem' }}>{item.desc}</div>
                         </div>
                     ))}
                 </div>
             </section>
-        </main>
+        </div>
     );
 }

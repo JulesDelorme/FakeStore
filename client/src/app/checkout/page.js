@@ -380,24 +380,30 @@ export default function CheckoutPage() {
         <div className="container" style={{ padding: '60px 0', display: 'flex', flexDirection: 'column', minHeight: '80vh' }}>
 
             {/* Progress Stepper */}
-            <div style={{ display: 'flex', gap: '40px', marginBottom: '60px', justifyContent: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', opacity: step >= 1 ? 1 : 0.4 }}>
-                    <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: step >= 1 ? 'white' : '#333', color: step >= 1 ? 'black' : 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>1</div>
+            <nav aria-label="Étapes du checkout" style={{ display: 'flex', gap: '40px', marginBottom: '60px', justifyContent: 'center' }}>
+                <div
+                    style={{ display: 'flex', alignItems: 'center', gap: '10px', opacity: step >= 1 ? 1 : 0.4 }}
+                    aria-current={step === 1 ? 'step' : undefined}
+                >
+                    <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: step >= 1 ? 'white' : '#333', color: step >= 1 ? 'black' : 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }} aria-hidden="true">1</div>
                     <span>Informations</span>
                 </div>
-                <div style={{ width: '50px', height: '1px', background: '#333', alignSelf: 'center' }}></div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', opacity: step >= 2 ? 1 : 0.4 }}>
-                    <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: step >= 2 ? 'white' : '#333', color: step >= 2 ? 'black' : 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>2</div>
+                <div style={{ width: '50px', height: '1px', background: '#333', alignSelf: 'center' }} aria-hidden="true"></div>
+                <div
+                    style={{ display: 'flex', alignItems: 'center', gap: '10px', opacity: step >= 2 ? 1 : 0.4 }}
+                    aria-current={step === 2 ? 'step' : undefined}
+                >
+                    <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: step >= 2 ? 'white' : '#333', color: step >= 2 ? 'black' : 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }} aria-hidden="true">2</div>
                     <span>Paiement</span>
                 </div>
-            </div>
+            </nav>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '60px' }}>
 
                 {/* Left Column: Forms */}
                 <div>
                     {step === 1 && (
-                        <form onSubmit={nextStep} style={{ animation: 'fadeIn 0.5s ease' }}>
+                        <form onSubmit={nextStep} aria-label="Informations de livraison" style={{ animation: 'fadeIn 0.5s ease' }}>
                             <h2 style={{ fontSize: '1.8rem', marginBottom: '30px' }}>Vos Coordonnées</h2>
 
                             <div style={{ marginBottom: '20px' }}>
