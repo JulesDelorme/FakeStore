@@ -6,6 +6,7 @@ import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { usePathname, useRouter } from 'next/navigation';
+import AccessibilityToggle from '@/components/AccessibilityToggle';
 
 export default function Header() {
     const { cartCount } = useCart();
@@ -46,6 +47,7 @@ export default function Header() {
             </div>
 
             <nav aria-label="Navigation principale" style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+                <AccessibilityToggle />
                 <Link href="/shop" aria-current={pathname === '/shop' ? 'page' : undefined} style={{ ...isActive('/shop'), paddingBottom: '4px' }}>Catalogue</Link>
                 <Link href="/contact" aria-current={pathname === '/contact' ? 'page' : undefined} style={{ ...isActive('/contact'), paddingBottom: '4px' }}>Contact</Link>
                 {user?.role === 'ADMIN' && (

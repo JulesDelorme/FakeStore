@@ -169,6 +169,72 @@ textarea:focus-visible {
   border-radius: 3px;
 }
 
+/* ─── Mode accessible (activé via bouton) ────────────────────────────────── */
+
+body.accessible-mode {
+  font-size: 18px;
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+}
+
+/* Liens tous soulignés */
+body.accessible-mode a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Textes secondaires plus clairs */
+body.accessible-mode {
+  --color-text-secondary: #cccccc;
+  --color-text-muted: #bbbbbb;
+  --color-border: #444444;
+}
+
+/* Focus jaune très visible */
+body.accessible-mode a:focus-visible,
+body.accessible-mode button:focus-visible,
+body.accessible-mode input:focus-visible,
+body.accessible-mode select:focus-visible,
+body.accessible-mode textarea:focus-visible {
+  outline: 3px solid #FFD700;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* Boutons plus grands et plus espacés */
+body.accessible-mode .btn {
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Inputs plus grands */
+body.accessible-mode input,
+body.accessible-mode select,
+body.accessible-mode textarea {
+  font-size: 1rem;
+  padding: 12px 14px;
+}
+
+/* Labels en gras */
+body.accessible-mode label {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* Espacement des titres */
+body.accessible-mode h1,
+body.accessible-mode h2,
+body.accessible-mode h3 {
+  line-height: 1.3;
+  margin-bottom: 0.75em;
+}
+
+/* Cartes produit : bordure plus visible */
+body.accessible-mode .card {
+  border-color: #555555;
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
