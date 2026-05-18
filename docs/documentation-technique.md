@@ -16,6 +16,8 @@
 7. [Génération PDF](#7-génération-pdf)
 8. [Sécurité](#8-sécurité)
 9. [Variables d'environnement](#9-variables-denvironnement)
+10. [Accessibilité](#10-accessibilité)
+11. [Tests](#11-tests)
 
 ---
 
@@ -367,3 +369,98 @@ STRIPE_SECRET_KEY=sk_test_...
 # Emails (optionnel — erreur loggée si absent)
 RESEND_API_KEY=re_...
 ```
+
+---
+
+## 10. Accessibilité
+
+### Bouton AccessibilityToggle
+
+Un composant `AccessibilityToggle` est intégré dans la barre de navigation du Header. Il permet à l'utilisateur d'activer ou désactiver le **mode accessible** en un clic.
+
+- Au clic, la classe CSS `accessible-mode` est basculée sur l'élément `<body>`.
+- L'état est persisté dans `localStorage` (clé `accessibleMode`) et restauré au chargement de la page.
+- Le bouton est visible en permanence dans la navigation et ne requiert aucune authentification.
+
+### Effets du mode accessible (`body.accessible-mode`)
+
+| Propriété | Valeur en mode accessible |
+|---|---|
+| Taille de police de base | 18px |
+| Hauteur de ligne | 1.85 |
+| Liens | Soulignés (`text-decoration: underline`) |
+| Contour de focus | 3px solid #FFD700 (jaune vif) |
+| Taille des inputs et boutons | Padding et height augmentés |
+| Labels de formulaire | `font-weight: bold` |
+| Bordures des champs | Contraste renforcé |
+
+### Composant SpeechReader
+
+Un composant `SpeechReader` est injecté dans le layout global de l'application. Il n'est **actif que lorsque le mode accessible est activé**.
+
+**Technologie :** Web Speech API native (`window.speechSynthesis`), sans dépendance externe. La langue est fixée à `fr-FR`.
+
+**Déclencheurs :**
+- `mouseover` sur un élément interactif ou de contenu
+- `focusin` (navigation clavier)
+- La lecture s'arrête sur `mouseout` et immédiatement lors de la désactivation du mode accessible.
+
+**Résolution du texte lu (ordre de priorité) :**
+1. `aria-label` de l'élément
+2. Texte référencé par `aria-labelledby`
+3. Attribut `alt` (images)
+4. `<label for="...">` associé (champs de formulaire)
+5. `textContent` de l'élément
+
+### Fonctionnalités WCAG AA existantes
+
+- **Skip link** : lien "Aller au contenu" en haut de page, visible au focus
+- **Attributs ARIA** : `aria-label`, `aria-labelledby`, `aria-expanded`, `aria-current` sur les composants interactifs
+- **Classes `sr-only`** : texte visible uniquement pour les lecteurs d'écran
+- **Styles de focus** : outline visible sur tous les éléments interactifs (renforcé en mode accessible)
+
+---
+
+## 11. Tests
+
+### Stack
+
+| Outil | Rôle |
+|---|---|
+| **Jest** | Framework de tests (runner, assertions, mocks) |
+| **Supertest** | Tests d'intégration HTTP (requêtes vers l'API Express) |
+
+### Architecture
+
+La séparation de l'application en deux fichiers est la clé de la testabilité :
+
+- `server/app.js` — exporte l'application Express configurée **sans** appeler `.listen()`. Importé par les tests via Supertest.
+- `server/server.js` — importe `app.js` et démarre le serveur (`.listen()`). N'est pas importé dans les tests.
+
+**Base de données isolée :** la configuration Jest (`server/jest.config.js`) définit une variable `TEST_DATABASE_URL` pointant vers `prisma/test.db`. Un `globalSetup` crée la base via `prisma migrate deploy` avant la suite, et un `globalTeardown` supprime le fichier après.
+
+**Mocks externes :** le SDK Resend est mocké via `jest.mock()` pour éviter tout envoi d'email réel pendant les tests.
+
+### Suites de tests
+
+| Fichier | Tests | Type | Couverture principale |
+|---|---|---|---|
+| `middleware.test.js` | 42 | Unitaire | `isValidEmail`, `isValidString`, `isValidNumber`, `sanitize` |
+| `auth.test.js` | 18 | Intégration | Inscription, connexion, adresses, profil |
+| `products.test.js` | 19 | Intégration | Pagination, filtres, CRUD, guards de rôle |
+| `orders.test.js` | 12 | Intégration | Création commande, liste, détail, facture PDF |
+| `admin.test.js` | 16 | Intégration | Dashboard, commandes, utilisateurs, messages |
+| **Total** | **107** | | |
+
+### Lancer les tests
+
+```bash
+cd server
+npm test
+```
+
+### Patterns clés
+
+- **`beforeAll` / `afterAll`** : chaque suite appelle `cleanDatabase()` pour repartir d'un état propre.
+- **`generateToken(userId, role)`** : helper partagé pour créer un JWT de test sans passer par le endpoint de login.
+- **Mock Resend** : défini en tête de fichier avec `jest.mock('../services/email')` pour que les appels à `sendEmail` soient silencieux.

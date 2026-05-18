@@ -15,6 +15,7 @@ Plateforme e-commerce full-stack pour la vente de dispositifs médicaux certifi�
 | **Stripe.js** | 9 | Intégration paiement côté client |
 | **@stripe/react-stripe-js** | 6 | Composants Stripe Elements |
 | **NProgress** | 0.2 | Barre de progression entre les pages |
+| **Web Speech API** | — | Synthèse vocale (mode accessible) |
 | **ESLint** | 9 | Linting |
 | **Node.js** | 25 (`.nvmrc`) | Runtime requis |
 
@@ -35,6 +36,8 @@ Plateforme e-commerce full-stack pour la vente de dispositifs médicaux certifi�
 | **CORS** | 2 | Politique d'origines croisées |
 | **dotenv** | 17 | Variables d'environnement |
 | **nodemon** | 3 | Rechargement automatique en développement |
+| **Jest** | — | Framework de tests |
+| **Supertest** | — | Tests d'intégration HTTP |
 
 ---
 
@@ -112,6 +115,18 @@ node node_modules/.bin/next dev
 
 ---
 
+## Tests
+
+```bash
+cd server
+npm test
+```
+
+5 suites, 107 tests : middleware (unitaires), auth, produits, commandes et admin (intégration).  
+Les services externes (Resend) sont mockés et une base `test.db` isolée est créée puis détruite automatiquement.
+
+---
+
 ## Variables d'environnement
 
 Créer un fichier `.env` dans `server/` :
@@ -150,3 +165,6 @@ RESEND_API_KEY=re_...
 - **Espace client** — historique commandes, suivi livraison, adresses, téléchargement facture PDF
 - **Admin** — dashboard KPIs + graphiques SVG, CRUD produits, gestion commandes & messages
 - **Sécurité** — rate limiting, validation des entrées, mots de passe hashés bcrypt
+- **Tests automatisés** — Jest + Supertest, 107 tests (unitaires + intégration)
+- **Mode accessible** — bouton dans le header, taille de police augmentée, contraste renforcé, liens soulignés, focus visible
+- **Synthèse vocale** — Web Speech API, lecture au survol et au focus (mode accessible uniquement, fr-FR)

@@ -40,12 +40,21 @@ gantt
     Formulaire paiement (Stripe + démo) :done,  f7,  2026-03-19, 4d
     Espace client (commandes, adresses) :done,  f8,  2026-03-23, 5d
     Dashboard admin (KPIs + graphiques) :done,  f9,  2026-03-28, 6d
+    Mode accessible (toggle + CSS)      :done,  f10, 2026-04-03, 2d
+    Synthèse vocale (SpeechReader)      :done,  f11, 2026-04-05, 1d
 
     section 🔒 Sécurité & Qualité
     Rate limiting + validation inputs   :done,  q1,  2026-04-06, 3d
     Tests manuels end-to-end            :done,  q2,  2026-04-09, 5d
     Corrections bugs                    :done,  q3,  2026-04-14, 5d
     Revue sécurité                      :done,  q4,  2026-04-19, 4d
+
+    section 🧪 Tests automatisés
+    Séparation app.js / server.js       :done,  t1,  2026-04-23, 1d
+    Tests middleware (42 unitaires)     :done,  t2,  2026-04-24, 2d
+    Tests auth + produits (37 intég.)   :done,  t3,  2026-04-26, 3d
+    Tests commandes + admin (28 intég.) :done,  t4,  2026-04-29, 3d
+    Configuration Jest + DB isolée      :done,  t5,  2026-04-29, 1d
 
     section 📧 Emails & PDF
     Service email Ethereal (dev)        :done,  e1,  2026-04-23, 2d
@@ -112,6 +121,8 @@ gantt
 | Formulaire paiement | 4 j | Stripe Elements + formulaire démo |
 | Espace client | 5 j | Commandes, suivi, adresses, profil |
 | Dashboard admin | 6 j | KPIs, graphiques SVG, CRUD produits |
+| Mode accessible | 2 j | AccessibilityToggle, CSS body.accessible-mode, localStorage |
+| Synthèse vocale | 1 j | SpeechReader, Web Speech API, fr-FR, mouseover/focusin |
 
 ---
 
@@ -123,6 +134,18 @@ gantt
 | Tests manuels E2E | 5 j | Parcours complet achat, admin, compte |
 | Corrections de bugs | 5 j | Fixes post-tests |
 | Revue sécurité | 4 j | Headers, injections, JWT, CORS |
+
+---
+
+### Phase 4b — Tests automatisés *(semaines 11–12)*
+
+| Tâche | Durée | Détail |
+|---|---|---|
+| Séparation app.js / server.js | 1 j | Exportation de l'app Express sans `.listen()` |
+| Tests middleware | 2 j | 42 tests unitaires (validation, sanitisation) |
+| Tests auth + produits | 3 j | 37 tests d'intégration via Supertest |
+| Tests commandes + admin | 3 j | 28 tests d'intégration (PDF, guards, dashboard) |
+| Configuration Jest + DB isolée | 1 j | jest.config.js, globalSetup/Teardown, mock Resend |
 
 ---
 

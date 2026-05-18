@@ -51,6 +51,7 @@ Althea Systems est une société spécialisée dans la distribution de dispositi
 | **Suivi commande** | Tracker de livraison (4 étapes), téléchargement facture PDF |
 | **Emails** | Bienvenue à l'inscription, confirmation de commande + facture |
 | **Back-office admin** | Dashboard KPIs, graphiques, CRUD produits, gestion commandes & messages |
+| **Accessibilité** | Mode accessible (bouton header, font 18px, contraste, liens soulignés, focus #FFD700), synthèse vocale Web Speech API au survol/focus (fr-FR) |
 
 ### Hors périmètre
 
@@ -131,7 +132,7 @@ Althea Systems est une société spécialisée dans la distribution de dispositi
 | Documentation technique | Architecture, API, modèles | ✅ Ce document |
 | Diagramme de Gantt | Planning du projet | ✅ `gantt.md` |
 | README | Guide de démarrage rapide | ✅ `README.md` |
-| Tests automatisés | Tests unitaires et d'intégration | 🔲 À faire |
+| Tests automatisés | Jest + Supertest — 107 tests (5 suites) | ✅ Réalisé |
 | Déploiement production | CI/CD, HTTPS, domaine | 🔲 À planifier |
 
 ---
