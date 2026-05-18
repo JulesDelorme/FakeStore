@@ -13,6 +13,7 @@ import { ViewHistoryProvider } from '@/context/ViewHistoryContext';
 import ChatWidget from '@/components/ChatWidget';
 import Footer from '@/components/Footer';
 import ProgressBar from '@/components/ProgressBar';
+import SpeechReader from '@/components/SpeechReader';
 import { Suspense } from 'react';
 
 export default function RootLayout({ children }) {
@@ -33,6 +34,7 @@ export default function RootLayout({ children }) {
                 <Suspense fallback={null}>
                   <ProgressBar />
                 </Suspense>
+                <SpeechReader />
                 <Footer />
                 <ChatWidget />
               </CartProvider>
