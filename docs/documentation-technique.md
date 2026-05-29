@@ -62,6 +62,100 @@
 
 ## 2. Modèles de données
 
+### Schéma de la base de données
+
+```mermaid
+erDiagram
+    User {
+        Int     id         PK
+        String  email      "unique"
+        String  password   "bcrypt"
+        String  name
+        String  role       "USER | ADMIN"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    Address {
+        Int     id         PK
+        Int     userId     FK
+        String  firstName
+        String  lastName
+        String  street
+        String  address2
+        String  city
+        String  region
+        String  zip
+        String  country    "défaut: France"
+        String  phone
+        Boolean isDefault
+        DateTime createdAt
+    }
+
+    Product {
+        Int     id          PK
+        String  name
+        String  description
+        Float   price
+        Int     stock
+        String  category
+        String  image       "nullable"
+        Int     priority
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    Order {
+        Int     id               PK
+        Int     userId           FK "nullable"
+        Float   total
+        String  status           "Processing | Shipped | Delivered"
+        String  shippingAddress  "JSON sérialisé, nullable"
+        String  stripePaymentId  "nullable"
+        DateTime createdAt
+    }
+
+    OrderItem {
+        Int     id        PK
+        Int     orderId   FK
+        Int     productId FK "nullable"
+        String  name      "snapshot au moment de l'achat"
+        Int     quantity
+        Float   price
+    }
+
+    ContactMessage {
+        Int     id        PK
+        String  email
+        String  subject
+        String  message
+        Boolean read
+        DateTime createdAt
+    }
+
+    Review {
+        Int     id        PK
+        Int     productId FK
+        Int     userId    FK "nullable"
+        String  userName
+        Int     rating    "1–5"
+        String  comment
+        DateTime createdAt
+    }
+
+    User      ||--o{ Address   : "possède"
+    User      ||--o{ Order     : "passe"
+    User      ||--o{ Review    : "rédige"
+    Order     ||--o{ OrderItem : "contient"
+    Product   ||--o{ OrderItem : "référencé dans"
+    Product   ||--o{ Review    : "reçoit"
+```
+
+> **Base de données :** SQLite (fichier local) pilotée via **Prisma ORM**.  
+> Fichier de schéma : `server/prisma/schema.prisma`
+
+---
+
 ### User
 | Champ | Type | Description |
 |---|---|---|

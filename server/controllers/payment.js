@@ -3,7 +3,7 @@ dotenv.config();
 
 const stripeKey = process.env.STRIPE_SECRET_KEY;
 
-if (!stripeKey || stripeKey.includes('REPLACE')) {
+if (process.env.NODE_ENV !== 'test' && (!stripeKey || stripeKey.includes('REPLACE'))) {
     console.warn('⚠️  STRIPE_SECRET_KEY is not configured! Payment will fail.');
     console.warn('   Get your test key at: https://dashboard.stripe.com/test/apikeys');
 }

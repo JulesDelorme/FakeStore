@@ -1,7 +1,6 @@
 'use client';
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { fetchAPI } from '@/lib/api';
 
 const AuthContext = createContext();
 
@@ -11,49 +10,28 @@ export function AuthProvider({ children }) {
     const router = useRouter();
 
     useEffect(() => {
-        // Hydrate from localStorage
+        // Restore non-sensitive user info (name, role, id) from localStorage for UI hydration.
+        // The actual auth token lives in an httpOnly cookie — JS never touches it.
         const storedUser = localStorage.getItem('user');
-        const token = localStorage.getItem('token');
-        if (storedUser && token) {
-            setUser(JSON.parse(storedUser));
+        if (storedUser) {
+            try { setUser(JSON.parse(storedUser)); } catch { localStorage.removeItem('user'); }
         }
         setLoading(false);
     }, []);
 
     const login = async (email, password) => {
         try {
-            const res = await fetch('http://localhost:3002/api/auth/login', {
+            // Use relative URL → goes through Next.js proxy → same-origin cookie
+            const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
+                credentials: 'include',
+                body: JSON.stringify({ email, password }),
             });
             const data = await res.json();
-
             if (!res.ok) throw new Error(data.error);
 
             setUser(data.user);
-            localStorage.setItem('token', data.token);
-            localStorage.setItem('user', JSON.stringify(data.user));
-            return true;
-        } catch (err) {
-            console.error(err);
-            return false; // Fail
-        }
-    };
-
-    const register = async (name, email, password) => {
-        try {
-            const res = await fetch('http://localhost:3002/api/auth/register', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, email, password })
-            });
-            const data = await res.json();
-
-            if (!res.ok) throw new Error(data.error);
-
-            setUser(data.user);
-            localStorage.setItem('token', data.token);
             localStorage.setItem('user', JSON.stringify(data.user));
             return true;
         } catch (err) {
@@ -62,9 +40,34 @@ export function AuthProvider({ children }) {
         }
     };
 
-    const logout = () => {
+    const register = async (name, email, password) => {
+        try {
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ name, email, password }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error);
+
+            setUser(data.user);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            return true;
+        } catch (err) {
+            console.error(err);
+            return false;
+        }
+    };
+
+    const logout = async () => {
+        try {
+            await fetch('/api/auth/logout', {
+                method: 'POST',
+                credentials: 'include',
+            });
+        } catch { /* ignore network errors on logout */ }
         setUser(null);
-        localStorage.removeItem('token');
         localStorage.removeItem('user');
         router.push('/');
     };

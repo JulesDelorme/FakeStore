@@ -98,9 +98,33 @@ export default function AccountPage() {
 
     const handleDeleteAddress = async (id) => {
         if (!confirm('Supprimer cette adresse ?')) return;
-        await fetchAPI(`/auth/addresses/${id}`, { method: 'DELETE' });
-        await loadAddresses();
-        showMsg('Adresse supprimée');
+        try {
+            await fetchAPI(`/auth/addresses/${id}`, { method: 'DELETE' });
+            await loadAddresses();
+            showMsg('Adresse supprimée');
+        } catch (err) {
+            showMsg(err.message || 'Impossible de supprimer cette adresse.', true);
+        }
+    };
+
+    const handleCancelOrder = async (orderId) => {
+        if (!confirm('Annuler cette commande ? Cette action est irréversible.')) return;
+        try {
+            await fetchAPI(`/orders/${orderId}/cancel`, { method: 'POST' });
+            showMsg('Commande annulée avec succès.');
+            loadOrders();
+        } catch (err) {
+            showMsg(err.message || 'Impossible d\'annuler cette commande.', true);
+        }
+    };
+
+    const handleResendVerification = async () => {
+        try {
+            await fetchAPI('/auth/resend-verification', { method: 'POST' });
+            showMsg('Email de vérification renvoyé. Vérifiez votre boîte mail.');
+        } catch (err) {
+            showMsg(err.message || 'Erreur lors de l\'envoi.', true);
+        }
     };
 
     if (loading || !user) return <div className="container" style={{ padding: '80px 0', textAlign: 'center', color: '#666' }}>Chargement...</div>;
@@ -115,6 +139,16 @@ export default function AccountPage() {
                 </div>
                 <button onClick={logout} style={{ padding: '10px 20px', background: 'none', border: '1px solid rgba(244,67,54,0.4)', borderRadius: '8px', color: '#f44', cursor: 'pointer' }}>Déconnexion</button>
             </div>
+
+            {/* Email not verified banner */}
+            {user && user.emailVerified === false && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: 'rgba(255,152,0,0.08)', border: '1px solid rgba(255,152,0,0.3)', borderRadius: '8px', color: '#FF9800', marginBottom: '20px', fontSize: '0.9rem', gap: '12px', flexWrap: 'wrap' }}>
+                    <span>⚠️ Votre adresse email n'est pas vérifiée.</span>
+                    <button onClick={handleResendVerification} style={{ background: 'none', border: '1px solid rgba(255,152,0,0.5)', borderRadius: '6px', color: '#FF9800', padding: '6px 14px', cursor: 'pointer', fontSize: '0.85rem', flexShrink: 0 }}>
+                        Renvoyer l'email
+                    </button>
+                </div>
+            )}
 
             {/* Feedback banner */}
             {feedback && (
@@ -152,22 +186,34 @@ export default function AccountPage() {
                     ) : (
                         <div style={{ display: 'grid', gap: '12px' }}>
                             {orders.map(order => (
-                                <Link href={`/account/orders/${order.id}`} key={order.id} style={{ textDecoration: 'none' }}>
-                                    <div style={{ background: '#111', border: '1px solid #222', borderRadius: '10px', padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', transition: 'border-color 0.2s' }}
-                                        onMouseEnter={e => e.currentTarget.style.borderColor = '#444'}
-                                        onMouseLeave={e => e.currentTarget.style.borderColor = '#222'}>
-                                        <div>
-                                            <div style={{ fontWeight: '600', marginBottom: '4px' }}>Commande #{order.id}</div>
-                                            <div style={{ color: '#666', fontSize: '0.85rem' }}>{new Date(order.createdAt).toLocaleDateString('fr-FR')} · {order.items?.length || 0} article{order.items?.length !== 1 ? 's' : ''}</div>
+                                <div key={order.id} style={{ background: '#111', border: '1px solid #222', borderRadius: '10px', overflow: 'hidden' }}>
+                                    <Link href={`/account/orders/${order.id}`} style={{ textDecoration: 'none', display: 'block', padding: '20px', transition: 'background 0.2s' }}
+                                        onMouseEnter={e => e.currentTarget.style.background = '#161616'}
+                                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <div>
+                                                <div style={{ fontWeight: '600', marginBottom: '4px', color: 'white' }}>Commande #{order.id}</div>
+                                                <div style={{ color: '#666', fontSize: '0.85rem' }}>{new Date(order.createdAt).toLocaleDateString('fr-FR')} · {order.items?.length || 0} article{order.items?.length !== 1 ? 's' : ''}</div>
+                                            </div>
+                                            <div style={{ textAlign: 'right' }}>
+                                                <div style={{ fontWeight: 'bold', color: '#4CAF50', marginBottom: '4px' }}>{order.total.toFixed(2)} €</div>
+                                                <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '0.8rem', background: order.status === 'Delivered' ? 'rgba(76,175,80,0.15)' : order.status === 'Cancelled' ? 'rgba(244,67,54,0.15)' : 'rgba(255,152,0,0.15)', color: order.status === 'Delivered' ? '#4CAF50' : order.status === 'Cancelled' ? '#f66' : '#FF9800' }}>
+                                                    {order.status}
+                                                </span>
+                                            </div>
                                         </div>
-                                        <div style={{ textAlign: 'right' }}>
-                                            <div style={{ fontWeight: 'bold', color: '#4CAF50', marginBottom: '4px' }}>{order.total.toFixed(2)} €</div>
-                                            <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '0.8rem', background: order.status === 'Delivered' ? 'rgba(76,175,80,0.15)' : 'rgba(255,152,0,0.15)', color: order.status === 'Delivered' ? '#4CAF50' : '#FF9800' }}>
-                                                {order.status}
-                                            </span>
+                                    </Link>
+                                    {order.status === 'Processing' && (
+                                        <div style={{ borderTop: '1px solid #1a1a1a', padding: '10px 20px', display: 'flex', justifyContent: 'flex-end' }}>
+                                            <button
+                                                onClick={() => handleCancelOrder(order.id)}
+                                                style={{ background: 'none', border: '1px solid rgba(244,67,54,0.3)', borderRadius: '6px', color: '#f66', padding: '6px 14px', cursor: 'pointer', fontSize: '0.8rem' }}
+                                            >
+                                                Annuler la commande
+                                            </button>
                                         </div>
-                                    </div>
-                                </Link>
+                                    )}
+                                </div>
                             ))}
                         </div>
                     )}

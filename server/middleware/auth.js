@@ -5,13 +5,16 @@ const jwt = require('jsonwebtoken');
  * Attaches the decoded user payload (userId, role) to `req.user`.
  */
 function authenticate(req, res, next) {
-    const authHeader = req.headers.authorization;
+    // Prefer httpOnly cookie; fall back to Bearer header (for tests and API clients)
+    const token = req.cookies?.token || (
+        req.headers.authorization?.startsWith('Bearer ')
+            ? req.headers.authorization.split(' ')[1]
+            : null
+    );
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!token) {
         return res.status(401).json({ error: 'Access denied. No token provided.' });
     }
-
-    const token = authHeader.split(' ')[1];
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');

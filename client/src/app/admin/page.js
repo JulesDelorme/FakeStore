@@ -169,25 +169,33 @@ function DashboardContent() {
     const [deleteConfirm, setDeleteConfirm] = useState(null);
 
     const loadDashboard = async () => {
-        const data = await fetchAPI('/admin/dashboard');
-        setDashData(data);
+        try {
+            const data = await fetchAPI('/admin/dashboard');
+            setDashData(data);
+        } catch (err) { console.error('Dashboard load error:', err.message); }
     };
 
     const loadOrders = async () => {
-        const data = await fetchAPI('/admin/orders');
-        setOrders(data.orders || []);
+        try {
+            const data = await fetchAPI('/admin/orders');
+            setOrders(data.orders || []);
+        } catch (err) { console.error('Orders load error:', err.message); }
     };
 
     const loadMessages = async () => {
-        const data = await fetchAPI('/admin/messages');
-        setMessages(Array.isArray(data) ? data : []);
+        try {
+            const data = await fetchAPI('/admin/messages');
+            setMessages(Array.isArray(data) ? data : []);
+        } catch (err) { console.error('Messages load error:', err.message); }
     };
 
     const loadProducts = async (page = 1, q = productSearch) => {
-        const params = new URLSearchParams({ page, limit: 15, ...(q && { q }) });
-        const data = await fetchAPI(`/admin/products?${params}`);
-        setProducts(data.products || []);
-        setProductPagination(data.pagination || {});
+        try {
+            const params = new URLSearchParams({ page, limit: 15, ...(q && { q }) });
+            const data = await fetchAPI(`/admin/products?${params}`);
+            setProducts(data.products || []);
+            setProductPagination(data.pagination || {});
+        } catch (err) { console.error('Products load error:', err.message); }
     };
 
     useEffect(() => {
@@ -200,14 +208,22 @@ function DashboardContent() {
     }, [activeTab]);
 
     const handleOrderStatus = async (id, status) => {
-        await fetchAPI(`/admin/orders/${id}`, { method: 'PUT', body: JSON.stringify({ status }) });
-        loadOrders();
+        try {
+            await fetchAPI(`/admin/orders/${id}`, { method: 'PUT', body: JSON.stringify({ status }) });
+            loadOrders();
+        } catch (err) {
+            alert(err.message || 'Impossible de mettre à jour le statut.');
+        }
     };
 
     const handleDeleteProduct = async (id) => {
-        await fetchAPI(`/admin/products/${id}`, { method: 'DELETE' });
-        setDeleteConfirm(null);
-        loadProducts(productPagination.page);
+        try {
+            await fetchAPI(`/admin/products/${id}`, { method: 'DELETE' });
+            setDeleteConfirm(null);
+            loadProducts(productPagination.page);
+        } catch (err) {
+            alert(err.message || 'Impossible de supprimer ce produit.');
+        }
     };
 
     const handleProductSaved = () => {
@@ -216,8 +232,12 @@ function DashboardContent() {
     };
 
     const handleMarkRead = async (id) => {
-        await fetchAPI(`/admin/messages/${id}/read`, { method: 'PUT' });
-        loadMessages();
+        try {
+            await fetchAPI(`/admin/messages/${id}/read`, { method: 'PUT' });
+            loadMessages();
+        } catch (err) {
+            console.error('Mark read error:', err.message);
+        }
     };
 
     const TABS = [

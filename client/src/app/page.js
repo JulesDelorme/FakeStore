@@ -15,7 +15,7 @@ export default function Home() {
 
     useEffect(() => {
         // Fetch distinct categories from the product catalog
-        fetch('http://localhost:3002/api/products?limit=100')
+        fetch('/api/products?limit=100')
             .then(r => r.json())
             .then(data => {
                 const cats = [...new Set((data.products || []).map(p => p.category))].filter(Boolean);

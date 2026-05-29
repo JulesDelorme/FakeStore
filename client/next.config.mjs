@@ -1,5 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Proxy /api/* → Express server so cookies stay same-origin (no cross-port SameSite issues)
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: 'http://localhost:3002/api/:path*',
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

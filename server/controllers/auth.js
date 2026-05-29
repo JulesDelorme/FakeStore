@@ -2,7 +2,23 @@ const prisma = require('../prisma/client');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { isValidEmail, isValidString, sanitize } = require('../middleware/validate');
-const { sendWelcome } = require('../services/email');
+const crypto = require('crypto');
+const { sendWelcome, sendPasswordReset, sendEmailVerification } = require('../services/email');
+
+// Cookie config — httpOnly so JS cannot read it (XSS protection)
+function cookieOptions() {
+    return {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
+    };
+}
+
+exports.logout = (_req, res) => {
+    res.clearCookie('token', cookieOptions());
+    res.json({ success: true });
+};
 
 exports.register = async (req, res) => {
     try {
@@ -39,10 +55,17 @@ exports.register = async (req, res) => {
         });
 
         const token = jwt.sign({ userId: newUser.id, role: newUser.role }, process.env.JWT_SECRET || 'secret', { expiresIn: '7d' });
-        res.json({ token, user: { id: newUser.id, email: newUser.email, name: newUser.name, role: newUser.role } });
+        res.cookie('token', token, cookieOptions());
+        res.json({ user: { id: newUser.id, email: newUser.email, name: newUser.name, role: newUser.role, emailVerified: false } });
 
-        // Send welcome email (non-blocking)
+        // Send welcome + verification emails (non-blocking)
         sendWelcome({ name: newUser.name, email: newUser.email });
+        const verificationToken = crypto.randomBytes(32).toString('hex');
+        await prisma.emailVerificationToken.create({
+            data: { token: verificationToken, userId: newUser.id, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+        });
+        const verificationUrl = `${process.env.CLIENT_URL || 'http://localhost:3000'}/verify-email?token=${verificationToken}`;
+        sendEmailVerification({ email: newUser.email, name: newUser.name, verificationUrl });
     } catch (err) {
         console.error('Register error:', err.message);
         res.status(500).json({ error: 'Internal server error' });
@@ -135,9 +158,106 @@ exports.login = async (req, res) => {
         }
 
         const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET || 'secret', { expiresIn: '7d' });
-        res.json({ token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
+        res.cookie('token', token, cookieOptions());
+        res.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerified: user.emailVerified } });
     } catch (err) {
         console.error('Login error:', err.message);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// ─── Forgot password ──────────────────────────────────────────────────────────
+exports.forgotPassword = async (req, res) => {
+    // Always respond 200 to avoid leaking whether an email exists
+    res.json({ message: 'Si un compte existe avec cet email, un lien de réinitialisation a été envoyé.' });
+
+    try {
+        const email = req.body.email?.trim().toLowerCase();
+        if (!email || !isValidEmail(email)) return;
+
+        const user = await prisma.user.findUnique({ where: { email } });
+        if (!user) return;
+
+        // Delete any existing reset tokens for this user
+        await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
+
+        const resetToken = crypto.randomBytes(32).toString('hex');
+        await prisma.passwordResetToken.create({
+            data: { token: resetToken, userId: user.id, expiresAt: new Date(Date.now() + 60 * 60 * 1000) }, // 1h
+        });
+
+        const resetUrl = `${process.env.CLIENT_URL || 'http://localhost:3000'}/reset-password?token=${resetToken}`;
+        await sendPasswordReset({ email: user.email, name: user.name, resetUrl });
+    } catch (err) {
+        console.error('Forgot password error:', err.message);
+    }
+};
+
+// ─── Reset password ───────────────────────────────────────────────────────────
+exports.resetPassword = async (req, res) => {
+    try {
+        const { token, password } = req.body;
+        if (!token || !isValidString(password, { min: 6 })) {
+            return res.status(400).json({ error: 'Token et mot de passe (min. 6 caractères) requis.' });
+        }
+
+        const record = await prisma.passwordResetToken.findUnique({ where: { token } });
+        if (!record || record.expiresAt < new Date()) {
+            return res.status(400).json({ error: 'Lien invalide ou expiré. Veuillez refaire une demande.' });
+        }
+
+        const hashed = await bcrypt.hash(password, 10);
+        await prisma.user.update({ where: { id: record.userId }, data: { password: hashed } });
+        await prisma.passwordResetToken.delete({ where: { token } });
+
+        res.json({ message: 'Mot de passe mis à jour avec succès.' });
+    } catch (err) {
+        console.error('Reset password error:', err.message);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// ─── Verify email ─────────────────────────────────────────────────────────────
+exports.verifyEmail = async (req, res) => {
+    try {
+        const { token } = req.query;
+        if (!token) return res.status(400).json({ error: 'Token manquant.' });
+
+        const record = await prisma.emailVerificationToken.findUnique({ where: { token } });
+        if (!record || record.expiresAt < new Date()) {
+            return res.status(400).json({ error: 'Lien invalide ou expiré.' });
+        }
+
+        await prisma.user.update({ where: { id: record.userId }, data: { emailVerified: true } });
+        await prisma.emailVerificationToken.delete({ where: { token } });
+
+        res.json({ message: 'Email vérifié avec succès.' });
+    } catch (err) {
+        console.error('Verify email error:', err.message);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// ─── Resend verification email ────────────────────────────────────────────────
+exports.resendVerification = async (req, res) => {
+    try {
+        const userId = req.user.userId;
+        const user = await prisma.user.findUnique({ where: { id: userId } });
+        if (!user) return res.status(404).json({ error: 'Utilisateur introuvable.' });
+        if (user.emailVerified) return res.status(400).json({ error: 'Email déjà vérifié.' });
+
+        await prisma.emailVerificationToken.deleteMany({ where: { userId } });
+
+        const verificationToken = crypto.randomBytes(32).toString('hex');
+        await prisma.emailVerificationToken.create({
+            data: { token: verificationToken, userId, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+        });
+        const verificationUrl = `${process.env.CLIENT_URL || 'http://localhost:3000'}/verify-email?token=${verificationToken}`;
+        sendEmailVerification({ email: user.email, name: user.name, verificationUrl });
+
+        res.json({ message: 'Email de vérification renvoyé.' });
+    } catch (err) {
+        console.error('Resend verification error:', err.message);
         res.status(500).json({ error: 'Internal server error' });
     }
 };

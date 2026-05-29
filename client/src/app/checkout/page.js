@@ -29,11 +29,11 @@ const CARD_ELEMENT_STYLE = {
 
 // ─── Shared: create order on backend ───────────────────────────────────────
 async function createOrder({ cart, total, formData, stripePaymentId }) {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
     const user = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user') || 'null') : null;
-    const res = await fetch('http://localhost:3002/api/orders', {
+    const res = await fetch('/api/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             userId: user?.id || null,
             items: cart,
@@ -53,7 +53,7 @@ async function createOrder({ cart, total, formData, stripePaymentId }) {
 }
 
 // ─── Demo Payment Form (no Stripe) ─────────────────────────────────────────
-function DemoPaymentForm({ formData, total, cart, setStep }) {
+function DemoPaymentForm({ formData, total, cart, setStep, clearCart }) {
     const [isProcessing, setIsProcessing] = useState(false);
     const [paymentError, setPaymentError] = useState(null);
     const [card, setCard] = useState({ number: '', expiry: '', cvc: '', name: '' });
@@ -65,6 +65,7 @@ function DemoPaymentForm({ formData, total, cart, setStep }) {
         try {
             await new Promise(r => setTimeout(r, 1200)); // simulate processing
             await createOrder({ cart, total, formData, stripePaymentId: 'demo_' + Date.now() });
+            clearCart();
             setStep(3);
         } catch (err) {
             setPaymentError(err.message);
@@ -141,7 +142,7 @@ function DemoPaymentForm({ formData, total, cart, setStep }) {
 }
 
 // ─── Stripe Payment Form (uses Stripe hooks, must be inside <Elements>) ────
-function PaymentForm({ formData, total, cart, setStep, setFormData }) {
+function PaymentForm({ formData, total, cart, setStep, setFormData, clearCart }) {
     const stripe = useStripe();
     const elements = useElements();
     const [isProcessing, setIsProcessing] = useState(false);
@@ -159,7 +160,7 @@ function PaymentForm({ formData, total, cart, setStep, setFormData }) {
         setIsProcessing(true);
         setPaymentError(null);
         try {
-            const response = await fetch('http://localhost:3002/api/payment/create-payment-intent', {
+            const response = await fetch('/api/payment/create-payment-intent', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ amount: total }),
@@ -180,6 +181,7 @@ function PaymentForm({ formData, total, cart, setStep, setFormData }) {
 
             if (paymentIntent.status === 'succeeded') {
                 await createOrder({ cart, total, formData, stripePaymentId: paymentIntent.id });
+                clearCart();
                 setStep(3);
             }
         } catch (err) {
@@ -341,7 +343,7 @@ function PaymentForm({ formData, total, cart, setStep, setFormData }) {
 
 // ─── Main Checkout Page ───
 export default function CheckoutPage() {
-    const { cart, cartTotal } = useCart();
+    const { cart, cartTotal, clearCart } = useCart();
     const [step, setStep] = useState(1);
     const [formData, setFormData] = useState({
         email: '', firstName: '', lastName: '', address: '', city: '', zip: '', country: 'France',
@@ -459,7 +461,7 @@ export default function CheckoutPage() {
 
                     {step === 2 && (
                         IS_DEMO
-                            ? <DemoPaymentForm formData={formData} total={total} cart={cart} setStep={setStep} />
+                            ? <DemoPaymentForm formData={formData} total={total} cart={cart} setStep={setStep} clearCart={clearCart} />
                             : <Elements stripe={stripePromise} options={{
                                 appearance: {
                                     theme: 'night',
@@ -479,6 +481,7 @@ export default function CheckoutPage() {
                                     cart={cart}
                                     setStep={setStep}
                                     setFormData={setFormData}
+                                    clearCart={clearCart}
                                 />
                             </Elements>
                     )}

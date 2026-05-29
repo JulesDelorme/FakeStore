@@ -51,7 +51,7 @@ export default function ProductReviews({ productId }) {
             // ensuring we send headers. 
             // If fetchAPI only does GET by default, I'll use standard fetch.
 
-            await fetch('http://localhost:3002/api/reviews', {
+            await fetch('/api/reviews', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(newReview)

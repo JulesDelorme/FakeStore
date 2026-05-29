@@ -13,14 +13,14 @@ afterAll(async () => {
 // ── POST /api/auth/register ─────────────────────────────────────────────────
 
 describe('POST /api/auth/register', () => {
-    test('200 registers a new user and returns token + user object', async () => {
+    test('200 registers a new user and returns user object (token set as httpOnly cookie)', async () => {
         const res = await request(app)
             .post('/api/auth/register')
             .send({ email: 'newuser@test.com', name: 'New User', password: 'password123' });
 
         expect(res.status).toBe(200);
-        expect(res.body).toHaveProperty('token');
-        expect(typeof res.body.token).toBe('string');
+        expect(res.body).not.toHaveProperty('token'); // token is in httpOnly cookie, not body
+        expect(res.headers['set-cookie']).toBeDefined();
         expect(res.body.user).toMatchObject({
             email: 'newuser@test.com',
             name: 'New User',
@@ -81,14 +81,14 @@ describe('POST /api/auth/login', () => {
         await createUser({ email: 'login@test.com', name: 'Login User', password: 'mypassword' });
     });
 
-    test('200 valid credentials return token + user', async () => {
+    test('200 valid credentials return user (token set as httpOnly cookie)', async () => {
         const res = await request(app)
             .post('/api/auth/login')
             .send({ email: 'login@test.com', password: 'mypassword' });
 
         expect(res.status).toBe(200);
-        expect(res.body).toHaveProperty('token');
-        expect(typeof res.body.token).toBe('string');
+        expect(res.body).not.toHaveProperty('token'); // token is in httpOnly cookie, not body
+        expect(res.headers['set-cookie']).toBeDefined();
         expect(res.body.user).toMatchObject({
             email: 'login@test.com',
             name: 'Login User',

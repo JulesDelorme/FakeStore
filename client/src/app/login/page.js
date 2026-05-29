@@ -61,6 +61,10 @@ export default function LoginPage() {
                     />
                 </div>
 
+                <div style={{ textAlign: 'right', marginTop: '-12px' }}>
+                    <Link href="/forgot-password" style={{ color: '#666', fontSize: '0.85rem' }}>Mot de passe oublié ?</Link>
+                </div>
+
                 <button className="btn btn-primary" style={{ padding: '12px' }}>Se connecter</button>
 
                 <div style={{ textAlign: 'center', color: '#888', marginTop: '10px' }}>

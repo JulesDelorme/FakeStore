@@ -3,6 +3,38 @@ const PDFDocument = require('pdfkit');
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+// ─── Retry helper ────────────────────────────────────────────────────────────
+// Retries an async fn up to maxAttempts times with exponential backoff.
+// Only retries on transient errors (network / 429 / 5xx); bails immediately on
+// 4xx client errors (bad request, invalid address, etc.).
+async function sendWithRetry(fn, { maxAttempts = 3, label = 'email' } = {}) {
+    let lastErr;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            const { data, error } = await fn();
+            if (error) {
+                const status = error.statusCode ?? error.status ?? 0;
+                const isTransient = status === 429 || status >= 500 || status === 0;
+                if (!isTransient || attempt === maxAttempts) {
+                    console.error(`📧  ${label} — erreur Resend (${status}):`, JSON.stringify(error));
+                    return;
+                }
+                lastErr = new Error(JSON.stringify(error));
+            } else {
+                console.log(`📧  ${label} envoyé (id: ${data?.id})`);
+                return;
+            }
+        } catch (err) {
+            lastErr = err;
+        }
+        const delay = 1000 * Math.pow(2, attempt - 1); // 1s, 2s, 4s
+        console.warn(`📧  ${label} — tentative ${attempt}/${maxAttempts} échouée, retry dans ${delay}ms`);
+        await new Promise(r => setTimeout(r, delay));
+    }
+    console.error(`📧  ${label} — toutes les tentatives ont échoué:`, lastErr?.message);
+}
+
+// ─── PDF builder ─────────────────────────────────────────────────────────────
 function buildInvoicePDF(order, addr) {
     return new Promise((resolve, reject) => {
         const chunks = [];
@@ -77,9 +109,87 @@ function buildInvoicePDF(order, addr) {
     });
 }
 
+// ─── Password reset email ─────────────────────────────────────────────────────
+exports.sendPasswordReset = async ({ email, name, resetUrl }) => {
+    const html = `
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#f5f5f5;font-family:Inter,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:40px 0;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+        <tr><td style="background:#0a0a0a;padding:32px 40px;">
+          <h1 style="margin:0;color:#fff;font-size:22px;letter-spacing:2px;">ALTHEA<span style="color:#4CAF50;">.SYSTEMS</span></h1>
+        </td></tr>
+        <tr><td style="padding:40px;">
+          <h2 style="margin:0 0 16px;color:#111;font-size:22px;">Réinitialisation de mot de passe</h2>
+          <p style="color:#555;font-size:15px;line-height:1.6;">Bonjour ${name},</p>
+          <p style="color:#555;font-size:15px;line-height:1.6;">Vous avez demandé à réinitialiser votre mot de passe. Cliquez sur le bouton ci-dessous. Ce lien est valable <strong>1 heure</strong>.</p>
+          <div style="text-align:center;margin:32px 0;">
+            <a href="${resetUrl}" style="background:#4CAF50;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:15px;">Réinitialiser mon mot de passe</a>
+          </div>
+          <p style="color:#999;font-size:13px;">Si vous n'avez pas fait cette demande, ignorez cet email. Votre mot de passe restera inchangé.</p>
+        </td></tr>
+        <tr><td style="background:#f0f0f0;padding:20px 40px;text-align:center;">
+          <p style="margin:0;font-size:12px;color:#999;">Althea Systems SAS · 12 Avenue de la Médecine, 75015 Paris</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+
+    await sendWithRetry(
+        () => resend.emails.send({
+            from: 'Althea Systems <onboarding@resend.dev>',
+            to: email,
+            subject: 'Réinitialisation de votre mot de passe — Althea Systems',
+            html,
+        }),
+        { label: `reset-password → ${email}` }
+    );
+};
+
+// ─── Email verification ───────────────────────────────────────────────────────
+exports.sendEmailVerification = async ({ email, name, verificationUrl }) => {
+    const html = `
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#f5f5f5;font-family:Inter,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:40px 0;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+        <tr><td style="background:#0a0a0a;padding:32px 40px;">
+          <h1 style="margin:0;color:#fff;font-size:22px;letter-spacing:2px;">ALTHEA<span style="color:#4CAF50;">.SYSTEMS</span></h1>
+        </td></tr>
+        <tr><td style="padding:40px;">
+          <h2 style="margin:0 0 16px;color:#111;font-size:22px;">Vérifiez votre adresse email</h2>
+          <p style="color:#555;font-size:15px;line-height:1.6;">Bonjour ${name},</p>
+          <p style="color:#555;font-size:15px;line-height:1.6;">Merci de confirmer votre adresse email pour activer votre compte. Ce lien est valable <strong>24 heures</strong>.</p>
+          <div style="text-align:center;margin:32px 0;">
+            <a href="${verificationUrl}" style="background:#4CAF50;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:15px;">Vérifier mon email</a>
+          </div>
+          <p style="color:#999;font-size:13px;">Si vous n'avez pas créé de compte, ignorez cet email.</p>
+        </td></tr>
+        <tr><td style="background:#f0f0f0;padding:20px 40px;text-align:center;">
+          <p style="margin:0;font-size:12px;color:#999;">Althea Systems SAS · 12 Avenue de la Médecine, 75015 Paris</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+
+    await sendWithRetry(
+        () => resend.emails.send({
+            from: 'Althea Systems <onboarding@resend.dev>',
+            to: email,
+            subject: 'Vérifiez votre adresse email — Althea Systems',
+            html,
+        }),
+        { label: `verify-email → ${email}` }
+    );
+};
+
+// ─── Welcome email ────────────────────────────────────────────────────────────
 exports.sendWelcome = async ({ name, email }) => {
-    try {
-        const html = `
+    const html = `
 <!DOCTYPE html>
 <html lang="fr">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -120,44 +230,45 @@ exports.sendWelcome = async ({ name, email }) => {
 </body>
 </html>`;
 
-        const { data, error } = await resend.emails.send({
+    await sendWithRetry(
+        () => resend.emails.send({
             from: 'Althea Systems <onboarding@resend.dev>',
             to: email,
             subject: 'Bienvenue sur Althea Systems',
             html,
-        });
-
-        if (error) {
-            console.error('📧  Resend welcome error:', error.message);
-        } else {
-            console.log(`📧  Email de bienvenue envoyé à ${email} (id: ${data.id})`);
-        }
-    } catch (err) {
-        console.error('📧  Welcome email error:', err.message);
-    }
+        }),
+        { label: `bienvenue → ${email}` }
+    );
 };
 
+// ─── Order confirmation email ─────────────────────────────────────────────────
 exports.sendOrderConfirmation = async (order, addr) => {
+    const to = addr.email;
+    if (!to || !to.includes('@')) {
+        console.warn('📧  Confirmation non envoyée : email destinataire manquant ou invalide.');
+        return;
+    }
+
+    // Build PDF — if it fails, send the email without attachment rather than dropping it entirely
+    let attachments = [];
     try {
-        const to = addr.email;
-        if (!to) {
-            console.warn('📧  Pas d\'email destinataire, confirmation non envoyée.');
-            return;
-        }
-
         const pdfBuffer = await buildInvoicePDF(order, addr);
+        attachments = [{ filename: `facture-${order.id}.pdf`, content: pdfBuffer }];
+    } catch (pdfErr) {
+        console.error(`📧  Génération PDF commande #${order.id} échouée (email envoyé sans pièce jointe):`, pdfErr.message);
+    }
 
-        const tax = order.total * 0.2;
-        const ht = order.total - tax;
+    const tax = order.total * 0.2;
+    const ht = order.total - tax;
 
-        const itemsHtml = order.items.map(item => `
+    const itemsHtml = order.items.map(item => `
             <tr>
                 <td style="padding:10px 8px;border-bottom:1px solid #eee;">${item.name}</td>
                 <td style="padding:10px 8px;border-bottom:1px solid #eee;text-align:center;">${item.quantity}</td>
                 <td style="padding:10px 8px;border-bottom:1px solid #eee;text-align:right;">${(item.price * item.quantity).toFixed(2)} €</td>
             </tr>`).join('');
 
-        const html = `
+    const html = `
 <!DOCTYPE html>
 <html lang="fr">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -202,7 +313,7 @@ exports.sendOrderConfirmation = async (order, addr) => {
             </tr>
           </table>
 
-          <p style="margin:32px 0 0;font-size:13px;color:#888;">La facture est jointe à cet email. Vous pouvez également la télécharger depuis votre espace client.</p>
+          <p style="margin:32px 0 0;font-size:13px;color:#888;">${attachments.length ? 'La facture est jointe à cet email. Vous pouvez également la télécharger depuis votre espace client.' : 'Vous pouvez télécharger votre facture depuis votre espace client.'}</p>
         </td></tr>
 
         <tr><td style="background:#f0f0f0;padding:20px 40px;text-align:center;">
@@ -215,23 +326,14 @@ exports.sendOrderConfirmation = async (order, addr) => {
 </body>
 </html>`;
 
-        const { data, error } = await resend.emails.send({
+    await sendWithRetry(
+        () => resend.emails.send({
             from: 'Althea Systems <onboarding@resend.dev>',
             to,
             subject: `Confirmation de commande #${order.id} — Althea Systems`,
             html,
-            attachments: [{
-                filename: `facture-${order.id}.pdf`,
-                content: pdfBuffer,
-            }],
-        });
-
-        if (error) {
-            console.error('📧  Resend error:', error.message);
-        } else {
-            console.log(`📧  Email de confirmation envoyé à ${to} (id: ${data.id})`);
-        }
-    } catch (err) {
-        console.error('📧  Email error:', err.message);
-    }
+            attachments,
+        }),
+        { label: `commande #${order.id} → ${to}` }
+    );
 };

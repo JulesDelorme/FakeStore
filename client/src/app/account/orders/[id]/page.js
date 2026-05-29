@@ -10,6 +10,20 @@ export default function OrderPage() {
     const router = useRouter();
     const params = useParams();
     const [order, setOrder] = useState(null);
+    const [cancelling, setCancelling] = useState(false);
+
+    const handleCancel = async () => {
+        if (!confirm('Annuler cette commande ? Cette action est irréversible.')) return;
+        setCancelling(true);
+        try {
+            const res = await fetchAPI(`/orders/${params.id}/cancel`, { method: 'POST' });
+            setOrder(o => ({ ...o, status: 'Cancelled' }));
+        } catch (err) {
+            alert(err.message || 'Impossible d\'annuler cette commande.');
+        } finally {
+            setCancelling(false);
+        }
+    };
 
     useEffect(() => {
         if (!loading && !user) {
@@ -127,18 +141,26 @@ export default function OrderPage() {
                 </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', marginTop: '40px' }}>
+            <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', marginTop: '40px', flexWrap: 'wrap' }}>
+                {order.status === 'Processing' && (
+                    <button
+                        onClick={handleCancel}
+                        disabled={cancelling}
+                        style={{ padding: '12px 24px', background: 'none', border: '1px solid rgba(244,67,54,0.4)', borderRadius: '8px', color: '#f66', cursor: 'pointer' }}
+                    >
+                        {cancelling ? 'Annulation...' : 'Annuler la commande'}
+                    </button>
+                )}
                 <button className="btn btn-outline" onClick={() => window.print()}>Imprimer le reçu</button>
                 <a
-                    href={`http://localhost:3002/api/orders/${params.id}/invoice`}
+                    href={`/api/orders/${params.id}/invoice`}
                     target="_blank"
                     rel="noreferrer"
                     className="btn btn-primary"
                     onClick={e => {
                         e.preventDefault();
-                        const token = localStorage.getItem('token');
-                        fetch(`http://localhost:3002/api/orders/${params.id}/invoice`, {
-                            headers: { Authorization: `Bearer ${token}` }
+                        fetch(`/api/orders/${params.id}/invoice`, {
+                            credentials: 'include',
                         })
                             .then(r => r.blob())
                             .then(blob => {

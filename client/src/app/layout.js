@@ -1,5 +1,6 @@
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
+import EnvCheck from '@/components/EnvCheck';
 import Header from '@/components/Header';
 
 export const metadata = {
@@ -27,6 +28,7 @@ export default function RootLayout({ children }) {
                 <a href="#main-content" className="skip-to-content">
                   Aller au contenu principal
                 </a>
+                <EnvCheck />
                 <Header />
                 <main id="main-content">
                   {children}

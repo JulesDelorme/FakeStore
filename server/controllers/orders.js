@@ -10,23 +10,56 @@ exports.createOrder = async (req, res) => {
             return res.status(400).json({ error: 'Order must contain at least one item' });
         }
 
-        const order = await prisma.order.create({
-            data: {
-                userId: userId ? parseInt(userId) : null,
-                total: parseFloat(total),
-                status: 'Processing',
-                shippingAddress: shippingAddress ? JSON.stringify(shippingAddress) : null,
-                stripePaymentId: stripePaymentId || null,
-                items: {
-                    create: items.map(item => ({
-                        productId: item.id ? parseInt(item.id) : null,
-                        name: item.name,
-                        quantity: parseInt(item.quantity) || 1,
-                        price: parseFloat(item.price),
-                    })),
+        // ── Stock check + order creation in a single transaction ──────────────
+        const order = await prisma.$transaction(async (tx) => {
+            // 1. Verify stock for every item that references a real product
+            for (const item of items) {
+                if (!item.id) continue;
+                const productId = parseInt(item.id);
+                const qty = parseInt(item.quantity) || 1;
+
+                const product = await tx.product.findUnique({ where: { id: productId } });
+                if (!product) {
+                    throw Object.assign(new Error(`Produit introuvable (id: ${productId})`), { status: 404 });
+                }
+                if (product.stock < qty) {
+                    throw Object.assign(
+                        new Error(`Stock insuffisant pour "${product.name}" (disponible: ${product.stock}, demandé: ${qty})`),
+                        { status: 409 }
+                    );
+                }
+            }
+
+            // 2. Create the order
+            const newOrder = await tx.order.create({
+                data: {
+                    userId: userId ? parseInt(userId) : null,
+                    total: parseFloat(total),
+                    status: 'Processing',
+                    shippingAddress: shippingAddress ? JSON.stringify(shippingAddress) : null,
+                    stripePaymentId: stripePaymentId || null,
+                    items: {
+                        create: items.map(item => ({
+                            productId: item.id ? parseInt(item.id) : null,
+                            name: item.name,
+                            quantity: parseInt(item.quantity) || 1,
+                            price: parseFloat(item.price),
+                        })),
+                    },
                 },
-            },
-            include: { items: true },
+                include: { items: true },
+            });
+
+            // 3. Decrement stock for each product
+            for (const item of items) {
+                if (!item.id) continue;
+                await tx.product.update({
+                    where: { id: parseInt(item.id) },
+                    data: { stock: { decrement: parseInt(item.quantity) || 1 } },
+                });
+            }
+
+            return newOrder;
         });
 
         res.status(201).json(order);
@@ -35,8 +68,9 @@ exports.createOrder = async (req, res) => {
         const addr = shippingAddress || {};
         sendOrderConfirmation(order, addr);
     } catch (err) {
+        const status = err.status || 500;
         console.error('Create order error:', err.message);
-        res.status(500).json({ error: 'Failed to create order' });
+        res.status(status).json({ error: err.message || 'Failed to create order' });
     }
 };
 
@@ -173,5 +207,43 @@ exports.downloadInvoice = async (req, res) => {
     } catch (err) {
         console.error('Invoice error:', err.message);
         res.status(500).json({ error: 'Failed to generate invoice' });
+    }
+};
+
+exports.cancelOrder = async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        if (isNaN(id)) return res.status(400).json({ error: 'Invalid order ID' });
+
+        const order = await prisma.order.findUnique({ where: { id }, include: { items: true } });
+        if (!order) return res.status(404).json({ error: 'Order not found' });
+
+        // Only the owner (or an admin) can cancel
+        const isAdmin = req.user.role === 'ADMIN';
+        if (!isAdmin && order.userId !== req.user.userId) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
+
+        if (order.status !== 'Processing') {
+            return res.status(409).json({ error: `Impossible d'annuler une commande avec le statut "${order.status}".` });
+        }
+
+        // Cancel + restore stock atomically
+        await prisma.$transaction(async (tx) => {
+            await tx.order.update({ where: { id }, data: { status: 'Cancelled' } });
+
+            for (const item of order.items) {
+                if (!item.productId) continue;
+                await tx.product.update({
+                    where: { id: item.productId },
+                    data: { stock: { increment: item.quantity } },
+                });
+            }
+        });
+
+        res.json({ message: 'Commande annulée avec succès.' });
+    } catch (err) {
+        console.error('Cancel order error:', err.message);
+        res.status(500).json({ error: 'Failed to cancel order' });
     }
 };
