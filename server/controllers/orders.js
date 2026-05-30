@@ -4,7 +4,9 @@ const { sendOrderConfirmation } = require('../services/email');
 
 exports.createOrder = async (req, res) => {
     try {
-        const { userId, items, total, shippingAddress, stripePaymentId } = req.body;
+        const { items, total, shippingAddress, stripePaymentId } = req.body;
+        // Always derive the owner from the authenticated token, never trust the request body
+        const userId = req.user?.userId ?? null;
 
         if (!items || !Array.isArray(items) || items.length === 0) {
             return res.status(400).json({ error: 'Order must contain at least one item' });
@@ -78,6 +80,11 @@ exports.getUserOrders = async (req, res) => {
     try {
         const userId = parseInt(req.params.userId);
         if (isNaN(userId)) return res.status(400).json({ error: 'Invalid user ID' });
+
+        // Only the account owner or an admin may read this user's orders
+        if (req.user.userId !== userId && req.user.role !== 'ADMIN') {
+            return res.status(403).json({ error: 'Access denied.' });
+        }
 
         const orders = await prisma.order.findMany({
             where: { userId },

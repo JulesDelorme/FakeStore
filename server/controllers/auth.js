@@ -5,19 +5,58 @@ const { isValidEmail, isValidString, sanitize } = require('../middleware/validat
 const crypto = require('crypto');
 const { sendWelcome, sendPasswordReset, sendEmailVerification } = require('../services/email');
 
-// Cookie config — httpOnly so JS cannot read it (XSS protection)
+const JWT_SECRET = process.env.JWT_SECRET || 'secret';
+const REFRESH_SECRET = process.env.REFRESH_TOKEN_SECRET || process.env.JWT_SECRET || 'refresh-secret';
+
+// Access token cookie — short-lived (15 min); invalidated quickly if stolen
 function cookieOptions() {
     return {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
+        maxAge: 15 * 60 * 1000, // 15 minutes
     };
+}
+
+// Refresh token cookie — long-lived (7 days); only sent to /api/auth/refresh
+function refreshCookieOptions() {
+    return {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        path: '/api/auth/refresh',
+    };
+}
+
+function issueTokens(res, userId, role) {
+    const token = jwt.sign({ userId, role }, JWT_SECRET, { expiresIn: '15m' });
+    const refreshToken = jwt.sign({ userId, role }, REFRESH_SECRET, { expiresIn: '7d' });
+    res.cookie('token', token, cookieOptions());
+    res.cookie('refreshToken', refreshToken, refreshCookieOptions());
 }
 
 exports.logout = (_req, res) => {
     res.clearCookie('token', cookieOptions());
+    res.clearCookie('refreshToken', { ...refreshCookieOptions() });
     res.json({ success: true });
+};
+
+// ─── Silent token refresh ─────────────────────────────────────────────────────
+exports.refresh = (req, res) => {
+    const refreshToken = req.cookies?.refreshToken;
+    if (!refreshToken) {
+        return res.status(401).json({ error: 'No refresh token.' });
+    }
+    try {
+        const decoded = jwt.verify(refreshToken, REFRESH_SECRET);
+        // Issue a fresh access token (and rotate the refresh token)
+        issueTokens(res, decoded.userId, decoded.role);
+        res.json({ success: true });
+    } catch {
+        res.clearCookie('refreshToken', refreshCookieOptions());
+        res.status(401).json({ error: 'Refresh token invalid or expired.' });
+    }
 };
 
 exports.register = async (req, res) => {
@@ -54,8 +93,7 @@ exports.register = async (req, res) => {
             }
         });
 
-        const token = jwt.sign({ userId: newUser.id, role: newUser.role }, process.env.JWT_SECRET || 'secret', { expiresIn: '7d' });
-        res.cookie('token', token, cookieOptions());
+        issueTokens(res, newUser.id, newUser.role);
         res.json({ user: { id: newUser.id, email: newUser.email, name: newUser.name, role: newUser.role, emailVerified: false } });
 
         // Send welcome + verification emails (non-blocking)
@@ -157,8 +195,7 @@ exports.login = async (req, res) => {
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
-        const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET || 'secret', { expiresIn: '7d' });
-        res.cookie('token', token, cookieOptions());
+        issueTokens(res, user.id, user.role);
         res.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerified: user.emailVerified } });
     } catch (err) {
         console.error('Login error:', err.message);

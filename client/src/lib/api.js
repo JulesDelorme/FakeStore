@@ -2,7 +2,19 @@
 // This keeps cookies same-origin (no cross-port SameSite=lax issues between :3000 and :3002).
 const API_URL = '/api';
 
-export async function fetchAPI(endpoint, options = {}) {
+/**
+ * Central fetch wrapper.
+ *
+ * On a 401 it silently tries POST /api/auth/refresh (once).
+ * If the refresh succeeds the original request is retried transparently.
+ * If it fails, an 'auth:expired' event is dispatched so AuthContext can
+ * clear the stale session and redirect to /login.
+ *
+ * @param {string}  endpoint     Path starting with '/', e.g. '/products/1'
+ * @param {object}  options      Fetch options (method, body, headers…)
+ * @param {object}  [_meta]      Internal — pass { skipRefresh: true } on retries
+ */
+export async function fetchAPI(endpoint, options = {}, { skipRefresh = false } = {}) {
     const res = await fetch(`${API_URL}${endpoint}`, {
         ...options,
         credentials: 'include',
@@ -13,7 +25,23 @@ export async function fetchAPI(endpoint, options = {}) {
     });
 
     if (!res.ok) {
-        // Try to extract a message from the JSON body; fall back to the HTTP status text
+        // ── Silent token refresh ─────────────────────────────────────────────
+        // On 401, try to silently renew the access token before giving up.
+        // skipRefresh prevents infinite loops on the refresh endpoint itself.
+        if (res.status === 401 && !skipRefresh) {
+            try {
+                const refreshRes = await fetch(`${API_URL}/auth/refresh`, {
+                    method: 'POST',
+                    credentials: 'include',
+                });
+                if (refreshRes.ok) {
+                    // New access token cookie is now set — retry the original request
+                    return fetchAPI(endpoint, options, { skipRefresh: true });
+                }
+            } catch { /* network error on refresh — fall through to auth:expired */ }
+        }
+
+        // Try to extract a human-readable message from the JSON body
         let message = `Erreur ${res.status}`;
         try {
             const body = await res.json();
@@ -23,6 +51,12 @@ export async function fetchAPI(endpoint, options = {}) {
 
         const err = new Error(message);
         err.status = res.status; // lets callers check e.g. if (err.status === 401)
+
+        // Notify AuthContext so it can clear the stale session and redirect to /login
+        if (res.status === 401 && typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('auth:expired'));
+        }
+
         throw err;
     }
 

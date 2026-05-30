@@ -1,4 +1,5 @@
 const prisma = require('../prisma/client');
+const { sendOrderStatusUpdate } = require('../services/email');
 
 // ── DASHBOARD ──────────────────────────────────────────────────────────────
 
@@ -123,10 +124,45 @@ exports.updateOrderStatus = async (req, res) => {
     }
 
     try {
-        const order = await prisma.order.update({ where: { id }, data: { status } });
-        res.json(order);
+        const existing = await prisma.order.findUnique({
+            where: { id },
+            include: {
+                user: { select: { name: true, email: true } },
+                items: true,
+            },
+        });
+        if (!existing) return res.status(404).json({ error: 'Order not found' });
+
+        // If the admin cancels an order that was not already cancelled, restore stock atomically
+        if (status === 'Cancelled' && existing.status !== 'Cancelled') {
+            await prisma.$transaction(async (tx) => {
+                await tx.order.update({ where: { id }, data: { status } });
+                for (const item of existing.items) {
+                    if (item.productId) {
+                        await tx.product.update({
+                            where: { id: item.productId },
+                            data: { stock: { increment: item.quantity } },
+                        });
+                    }
+                }
+            });
+        } else {
+            await prisma.order.update({ where: { id }, data: { status } });
+        }
+
+        const updated = await prisma.order.findUnique({ where: { id } });
+        res.json(updated);
+
+        // Send status-change email (non-blocking, skip 'Processing' — sent at order creation)
+        if (status !== 'Processing' && status !== existing.status) {
+            const addr = existing.shippingAddress ? JSON.parse(existing.shippingAddress) : {};
+            const userEmail = existing.user?.email || addr.email;
+            const userName = existing.user?.name || addr.firstName || 'Client';
+            sendOrderStatusUpdate({ order: existing, userEmail, userName, newStatus: status });
+        }
     } catch (err) {
         if (err.code === 'P2025') return res.status(404).json({ error: 'Order not found' });
+        console.error('Update order status error:', err.message);
         res.status(500).json({ error: 'Failed to update order' });
     }
 };

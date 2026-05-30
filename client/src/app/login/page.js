@@ -1,15 +1,17 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
-export default function LoginPage() {
+function LoginForm() {
     const { login } = useAuth();
     const router = useRouter();
+    const searchParams = useSearchParams();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const sessionExpired = searchParams.get('session') === 'expired';
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -25,6 +27,11 @@ export default function LoginPage() {
     return (
         <div className="container" style={{ padding: '80px 0', maxWidth: '400px' }}>
             <h1 style={{ textAlign: 'center', marginBottom: '30px' }}>Connexion</h1>
+            {sessionExpired && (
+                <div role="alert" style={{ background: 'rgba(255,165,0,0.15)', border: '1px solid orange', color: 'orange', padding: '12px', borderRadius: '6px', marginBottom: '16px', textAlign: 'center', fontSize: '0.9rem' }}>
+                    Votre session a expiré. Veuillez vous reconnecter.
+                </div>
+            )}
             <form onSubmit={handleSubmit} className="card" style={{ padding: '30px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 {error && (
                     <div id="login-error" role="alert" style={{ color: 'red', textAlign: 'center', background: 'rgba(255,0,0,0.1)', padding: '10px' }}>
@@ -72,5 +79,13 @@ export default function LoginPage() {
                 </div>
             </form>
         </div>
+    );
+}
+
+export default function LoginPage() {
+    return (
+        <Suspense>
+            <LoginForm />
+        </Suspense>
     );
 }

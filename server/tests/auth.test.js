@@ -253,6 +253,47 @@ describe('DELETE /api/auth/addresses/:id', () => {
     });
 });
 
+// ── POST /api/auth/refresh ──────────────────────────────────────────────────
+
+describe('POST /api/auth/refresh', () => {
+    test('200 issues new access + refresh cookies when refresh token is valid', async () => {
+        // Log in to obtain a refresh token cookie
+        const loginRes = await request(app)
+            .post('/api/auth/login')
+            .send({ email: 'login@test.com', password: 'mypassword' });
+
+        const cookies = loginRes.headers['set-cookie'];
+        expect(Array.isArray(cookies)).toBe(true);
+
+        // Extract the refreshToken cookie (path=/api/auth/refresh)
+        const refreshCookie = cookies.find(c => c.startsWith('refreshToken='));
+        expect(refreshCookie).toBeDefined();
+
+        const res = await request(app)
+            .post('/api/auth/refresh')
+            .set('Cookie', refreshCookie);
+
+        expect(res.status).toBe(200);
+        expect(res.body.success).toBe(true);
+        // A new access token cookie must be set
+        expect(res.headers['set-cookie']).toBeDefined();
+        const newCookies = [].concat(res.headers['set-cookie']);
+        expect(newCookies.some(c => c.startsWith('token='))).toBe(true);
+    });
+
+    test('401 without refresh token cookie', async () => {
+        const res = await request(app).post('/api/auth/refresh');
+        expect(res.status).toBe(401);
+    });
+
+    test('401 with a tampered refresh token', async () => {
+        const res = await request(app)
+            .post('/api/auth/refresh')
+            .set('Cookie', 'refreshToken=this.is.invalid');
+        expect(res.status).toBe(401);
+    });
+});
+
 // ── PUT /api/auth/profile ───────────────────────────────────────────────────
 
 describe('PUT /api/auth/profile', () => {

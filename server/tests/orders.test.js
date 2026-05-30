@@ -35,12 +35,12 @@ afterAll(async () => {
 // ── POST /api/orders ────────────────────────────────────────────────────────
 
 describe('POST /api/orders', () => {
-    test('201 creates order with items and returns order with items array', async () => {
+    test('201 creates order — userId taken from token, not body', async () => {
         const res = await request(app)
             .post('/api/orders')
             .set('Authorization', `Bearer ${userToken}`)
             .send({
-                userId,
+                // userId intentionally omitted from body — server must use token
                 total: 199.98,
                 shippingAddress: {
                     firstName: 'Jean',
@@ -59,6 +59,7 @@ describe('POST /api/orders', () => {
         expect(res.body).toHaveProperty('id');
         expect(res.body.total).toBe(199.98);
         expect(res.body.status).toBe('Processing');
+        expect(res.body.userId).toBe(userId); // must equal the token owner
         expect(Array.isArray(res.body.items)).toBe(true);
         expect(res.body.items).toHaveLength(1);
         expect(res.body.items[0]).toMatchObject({
@@ -74,11 +75,7 @@ describe('POST /api/orders', () => {
         const res = await request(app)
             .post('/api/orders')
             .set('Authorization', `Bearer ${userToken}`)
-            .send({
-                userId,
-                total: 0,
-                items: [],
-            });
+            .send({ total: 0, items: [] });
 
         expect(res.status).toBe(400);
         expect(res.body.error).toMatch(/at least one item/i);
@@ -88,7 +85,7 @@ describe('POST /api/orders', () => {
         const res = await request(app)
             .post('/api/orders')
             .set('Authorization', `Bearer ${userToken}`)
-            .send({ userId, total: 50 });
+            .send({ total: 50 });
 
         expect(res.status).toBe(400);
         expect(res.body.error).toMatch(/at least one item/i);
@@ -98,7 +95,6 @@ describe('POST /api/orders', () => {
         const res = await request(app)
             .post('/api/orders')
             .send({
-                userId,
                 total: 99.99,
                 items: [{ id: productId, name: 'Order Product', quantity: 1, price: 99.99 }],
             });
@@ -118,7 +114,6 @@ describe('GET /api/orders/user/:userId', () => {
         expect(res.status).toBe(200);
         expect(Array.isArray(res.body)).toBe(true);
         expect(res.body.length).toBeGreaterThan(0);
-        // Each order should have an items array and a status
         expect(res.body[0]).toHaveProperty('items');
         expect(res.body[0]).toHaveProperty('status');
     });
@@ -136,6 +131,21 @@ describe('GET /api/orders/user/:userId', () => {
 
         expect(res.status).toBe(200);
         expect(res.body).toHaveLength(0);
+    });
+
+    test('403 IDOR — user cannot read another user\'s orders', async () => {
+        const { user: otherUser } = await createUser({
+            email: 'other-orders@test.com',
+            name: 'Other User',
+            password: 'pass123',
+        });
+
+        const res = await request(app)
+            .get(`/api/orders/user/${otherUser.id}`)
+            .set('Authorization', `Bearer ${userToken}`); // userToken != otherUser
+
+        expect(res.status).toBe(403);
+        expect(res.body.error).toMatch(/access denied/i);
     });
 });
 

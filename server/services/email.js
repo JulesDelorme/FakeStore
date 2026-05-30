@@ -109,6 +109,86 @@ function buildInvoicePDF(order, addr) {
     });
 }
 
+// ─── Order status update email ────────────────────────────────────────────────
+const STATUS_INFO = {
+    Preparation: {
+        subject: 'Votre commande est en préparation',
+        icon: '🔧',
+        color: '#2196F3',
+        msg: 'Votre commande est en cours de préparation dans notre entrepôt. Nous vous tiendrons informé dès qu\'elle sera expédiée.',
+    },
+    Shipped: {
+        subject: 'Votre commande a été expédiée',
+        icon: '🚚',
+        color: '#FF9800',
+        msg: 'Bonne nouvelle ! Votre commande a quitté notre entrepôt. Vous devriez la recevoir dans les prochains jours.',
+    },
+    Delivered: {
+        subject: 'Votre commande a été livrée',
+        icon: '✅',
+        color: '#4CAF50',
+        msg: 'Votre commande a été livrée. Nous espérons qu\'elle vous donne entière satisfaction.',
+    },
+    Cancelled: {
+        subject: 'Votre commande a été annulée',
+        icon: '❌',
+        color: '#F44336',
+        msg: 'Votre commande a été annulée. Si vous avez des questions, n\'hésitez pas à contacter notre support.',
+    },
+};
+
+exports.sendOrderStatusUpdate = async ({ order, userEmail, userName, newStatus }) => {
+    if (!userEmail || !userEmail.includes('@')) {
+        console.warn(`📧  Statut commande #${order.id} non envoyé : email destinataire manquant.`);
+        return;
+    }
+    const info = STATUS_INFO[newStatus];
+    if (!info) return; // 'Processing' is handled at order creation — no second email
+
+    const html = `
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#f5f5f5;font-family:Inter,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:40px 0;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+        <tr><td style="background:#0a0a0a;padding:32px 40px;">
+          <h1 style="margin:0;color:#fff;font-size:22px;letter-spacing:2px;">ALTHEA<span style="color:#4CAF50;">.SYSTEMS</span></h1>
+        </td></tr>
+        <tr><td style="padding:40px;">
+          <div style="text-align:center;font-size:48px;margin-bottom:16px;">${info.icon}</div>
+          <h2 style="margin:0 0 16px;color:#111;font-size:22px;text-align:center;">${info.subject}</h2>
+          <p style="color:#555;font-size:15px;line-height:1.6;">Bonjour ${userName},</p>
+          <p style="color:#555;font-size:15px;line-height:1.6;">${info.msg}</p>
+          <div style="background:#f9f9f9;border-radius:8px;padding:16px 20px;margin:24px 0;border-left:4px solid ${info.color};">
+            <p style="margin:0;font-size:14px;color:#333;">
+              Commande <strong>#${order.id}</strong> &nbsp;·&nbsp;
+              Statut : <strong style="color:${info.color};">${newStatus}</strong>
+            </p>
+          </div>
+          <p style="margin:0;font-size:13px;color:#888;">
+            Vous pouvez suivre et télécharger votre facture depuis votre
+            <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/account" style="color:#4CAF50;">espace client</a>.
+          </p>
+        </td></tr>
+        <tr><td style="background:#f0f0f0;padding:20px 40px;text-align:center;">
+          <p style="margin:0;font-size:12px;color:#999;">Althea Systems SAS · 12 Avenue de la Médecine, 75015 Paris</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+
+    await sendWithRetry(
+        () => resend.emails.send({
+            from: 'Althea Systems <onboarding@resend.dev>',
+            to: userEmail,
+            subject: `${info.subject} — Commande #${order.id} · Althea Systems`,
+            html,
+        }),
+        { label: `statut-${newStatus} #${order.id} → ${userEmail}` }
+    );
+};
+
 // ─── Password reset email ─────────────────────────────────────────────────────
 exports.sendPasswordReset = async ({ email, name, resetUrl }) => {
     const html = `

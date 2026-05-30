@@ -19,6 +19,19 @@ export function AuthProvider({ children }) {
         setLoading(false);
     }, []);
 
+    // Global 401 handler: when fetchAPI fires 'auth:expired' (cookie missing or expired),
+    // silently clear the stale localStorage session and redirect to the login page.
+    useEffect(() => {
+        const onExpired = () => {
+            setUser(null);
+            localStorage.removeItem('user');
+            // Use location.replace so the user can't go "back" to the protected page
+            window.location.replace('/login?session=expired');
+        };
+        window.addEventListener('auth:expired', onExpired);
+        return () => window.removeEventListener('auth:expired', onExpired);
+    }, []);
+
     const login = async (email, password) => {
         try {
             // Use relative URL → goes through Next.js proxy → same-origin cookie
