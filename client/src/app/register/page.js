@@ -33,13 +33,13 @@ export default function RegisterPage() {
         }
 
         setLoading(true);
-        const success = await register(name, email, password);
+        const result = await register(name, email, password);
         setLoading(false);
 
-        if (success) {
+        if (result.success) {
             router.push('/account');
         } else {
-            setError('Erreur lors de l\'inscription. Cet email est peut-être déjà utilisé.');
+            setError(result.error || 'Erreur lors de l\'inscription. Cet email est peut-être déjà utilisé.');
         }
     };
 

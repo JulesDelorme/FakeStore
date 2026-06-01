@@ -16,11 +16,11 @@ function LoginForm() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
-        const success = await login(email, password);
-        if (success) {
-            router.push('/account'); // Redirect to dashboard
+        const result = await login(email, password);
+        if (result.success) {
+            router.push('/account');
         } else {
-            setError('Identifiants invalides');
+            setError(result.error);
         }
     };
 

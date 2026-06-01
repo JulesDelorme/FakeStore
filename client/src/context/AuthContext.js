@@ -46,10 +46,9 @@ export function AuthProvider({ children }) {
 
             setUser(data.user);
             localStorage.setItem('user', JSON.stringify(data.user));
-            return true;
+            return { success: true };
         } catch (err) {
-            console.error(err);
-            return false;
+            return { success: false, error: err.message || 'Identifiants invalides' };
         }
     };
 
@@ -66,10 +65,9 @@ export function AuthProvider({ children }) {
 
             setUser(data.user);
             localStorage.setItem('user', JSON.stringify(data.user));
-            return true;
+            return { success: true };
         } catch (err) {
-            console.error(err);
-            return false;
+            return { success: false, error: err.message || 'Erreur lors de l\'inscription' };
         }
     };
 
