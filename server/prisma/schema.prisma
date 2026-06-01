@@ -8,17 +8,19 @@ datasource db {
 }
 
 model User {
-  id            Int      @id @default(autoincrement())
-  email         String   @unique
-  password      String
-  name          String
-  role          String   @default("USER")
-  emailVerified Boolean  @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  orders        Order[]
-  addresses     Address[]
-  reviews       Review[]
+  id                       Int      @id @default(autoincrement())
+  email                    String   @unique
+  password                 String
+  name                     String
+  role                     String   @default("USER")
+  emailVerified            Boolean  @default(false)
+  twoFactorEnabled         Boolean  @default(false)
+  twoFactorSecret          String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+  orders                   Order[]
+  addresses                Address[]
+  reviews                  Review[]
   passwordResetTokens      PasswordResetToken[]
   emailVerificationTokens  EmailVerificationToken[]
 }
@@ -114,5 +116,16 @@ model Review {
   userName  String
   rating    Int
   comment   String
+  createdAt DateTime @default(now())
+}
+
+model CarouselSlide {
+  id        Int      @id @default(autoincrement())
+  title     String
+  subtitle  String   @default("")
+  image     String?
+  link      String   @default("/shop")
+  active    Boolean  @default(true)
+  position  Int      @default(0)
   createdAt DateTime @default(now())
 }

@@ -4,8 +4,10 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import SearchFacets from '@/components/SearchFacets';
 import ProductCard from '@/components/ProductCard';
 import { fetchAPI } from '@/lib/api';
+import { useLang } from '@/context/LangContext';
 
 function ShopContent() {
+    const { t } = useLang();
     const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState(null); // { page, totalPages, total, limit }
     const [loading, setLoading] = useState(true);
@@ -63,13 +65,13 @@ function ShopContent() {
 
             <section style={{ flexGrow: 1 }} aria-label="Catalogue de produits">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                    <h2>Catalogue</h2>
+                    <h2>{t('shop.title')}</h2>
                 </div>
 
                 <div aria-live="polite" aria-atomic="true" style={{ color: '#888', marginBottom: '8px', minHeight: '20px' }}>
-                    {loading ? 'Chargement...' : pagination
-                        ? `${pagination.total} produit${pagination.total !== 1 ? 's' : ''} — page ${currentPage}/${totalPages}`
-                        : `${products.length} produit${products.length !== 1 ? 's' : ''} trouvé${products.length !== 1 ? 's' : ''}`
+                    {loading ? t('shop.loading') : pagination
+                        ? `${pagination.total} ${t('shop.results')} — page ${currentPage}/${totalPages}`
+                        : `${products.length} ${t('shop.results')}`
                     }
                 </div>
 
@@ -81,7 +83,7 @@ function ShopContent() {
                         >
                             {products.map(p => <ProductCard key={p.id} product={p} />)}
                             {products.length === 0 && (
-                                <div style={{ width: '100%', textAlign: 'center', color: '#555' }}>Aucun produit trouvé.</div>
+                                <div style={{ width: '100%', textAlign: 'center', color: '#555' }}>{t('shop.no_results')}</div>
                             )}
                         </div>
 
@@ -133,7 +135,7 @@ const pageBtnStyle = (active) => ({ ...btnBase, background: active ? 'white' : '
 
 export default function ShopPage() {
     return (
-        <Suspense fallback={<div className="container" style={{ padding: '40px 0' }}>Chargement du catalogue…</div>}>
+        <Suspense fallback={<div className="container" style={{ padding: '40px 0' }}>...</div>}>
             <ShopContent />
         </Suspense>
     );

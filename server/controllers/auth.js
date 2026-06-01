@@ -4,6 +4,8 @@ const jwt = require('jsonwebtoken');
 const { isValidEmail, isValidString, sanitize } = require('../middleware/validate');
 const crypto = require('crypto');
 const { sendWelcome, sendPasswordReset, sendEmailVerification } = require('../services/email');
+const speakeasy = require('speakeasy');
+const QRCode = require('qrcode');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secret';
 const REFRESH_SECRET = process.env.REFRESH_TOKEN_SECRET || process.env.JWT_SECRET || 'refresh-secret';
@@ -29,11 +31,13 @@ function refreshCookieOptions() {
     };
 }
 
-function issueTokens(res, userId, role) {
+function issueTokens(res, userId, role, rememberMe = false) {
     const token = jwt.sign({ userId, role }, JWT_SECRET, { expiresIn: '15m' });
-    const refreshToken = jwt.sign({ userId, role }, REFRESH_SECRET, { expiresIn: '7d' });
+    const refreshExpiry = rememberMe ? '30d' : '7d';
+    const refreshMaxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
+    const refreshToken = jwt.sign({ userId, role }, REFRESH_SECRET, { expiresIn: refreshExpiry });
     res.cookie('token', token, cookieOptions());
-    res.cookie('refreshToken', refreshToken, refreshCookieOptions());
+    res.cookie('refreshToken', refreshToken, { ...refreshCookieOptions(), maxAge: refreshMaxAge });
 }
 
 exports.logout = (_req, res) => {
@@ -173,9 +177,8 @@ exports.deleteAddress = async (req, res) => {
 
 exports.login = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, rememberMe } = req.body;
 
-        // Input validation
         if (!isValidEmail(email)) {
             return res.status(400).json({ error: 'Invalid email address.' });
         }
@@ -195,10 +198,138 @@ exports.login = async (req, res) => {
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
-        issueTokens(res, user.id, user.role);
+        // If 2FA is enabled, issue a short-lived temp token instead of full auth
+        if (user.twoFactorEnabled) {
+            const tempToken = jwt.sign({ userId: user.id, role: user.role, purpose: '2fa' }, JWT_SECRET, { expiresIn: '5m' });
+            return res.json({ requires2FA: true, tempToken });
+        }
+
+        issueTokens(res, user.id, user.role, !!rememberMe);
         res.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerified: user.emailVerified } });
     } catch (err) {
         console.error('Login error:', err.message);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// ─── 2FA: Complete login after OTP verification ───────────────────────────────
+exports.completeTwoFactorLogin = async (req, res) => {
+    try {
+        const { tempToken, otp, rememberMe } = req.body;
+        if (!tempToken || !otp) return res.status(400).json({ error: 'Token and OTP are required.' });
+
+        let decoded;
+        try {
+            decoded = jwt.verify(tempToken, JWT_SECRET);
+        } catch {
+            return res.status(401).json({ error: 'Token expiré. Veuillez vous reconnecter.' });
+        }
+        if (decoded.purpose !== '2fa') return res.status(401).json({ error: 'Token invalide.' });
+
+        const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
+        if (!user || !user.twoFactorEnabled || !user.twoFactorSecret) {
+            return res.status(401).json({ error: 'Configuration 2FA invalide.' });
+        }
+
+        const verified = speakeasy.totp.verify({
+            secret: user.twoFactorSecret,
+            encoding: 'base32',
+            token: String(otp).trim(),
+            window: 1,
+        });
+
+        if (!verified) return res.status(401).json({ error: 'Code 2FA incorrect.' });
+
+        issueTokens(res, user.id, user.role, !!rememberMe);
+        res.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerified: user.emailVerified } });
+    } catch (err) {
+        console.error('2FA login error:', err.message);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// ─── 2FA: Status ─────────────────────────────────────────────────────────────
+exports.get2FAStatus = async (req, res) => {
+    try {
+        const user = await prisma.user.findUnique({ where: { id: req.user.userId }, select: { twoFactorEnabled: true } });
+        res.json({ enabled: user?.twoFactorEnabled || false });
+    } catch (err) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// ─── 2FA: Setup ──────────────────────────────────────────────────────────────
+exports.setup2FA = async (req, res) => {
+    try {
+        const userId = req.user.userId;
+        const user = await prisma.user.findUnique({ where: { id: userId } });
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        const secret = speakeasy.generateSecret({ name: `Althea Systems (${user.email})`, length: 20 });
+
+        // Store secret temporarily (not yet enabled)
+        await prisma.user.update({ where: { id: userId }, data: { twoFactorSecret: secret.base32 } });
+
+        const qrCodeDataUrl = await QRCode.toDataURL(secret.otpauth_url);
+        res.json({ secret: secret.base32, qrCode: qrCodeDataUrl });
+    } catch (err) {
+        console.error('2FA setup error:', err.message);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// ─── 2FA: Enable (verify OTP and activate) ───────────────────────────────────
+exports.enable2FA = async (req, res) => {
+    try {
+        const userId = req.user.userId;
+        const { otp } = req.body;
+        if (!otp) return res.status(400).json({ error: 'OTP is required.' });
+
+        const user = await prisma.user.findUnique({ where: { id: userId } });
+        if (!user || !user.twoFactorSecret) return res.status(400).json({ error: 'Run setup first.' });
+
+        const verified = speakeasy.totp.verify({
+            secret: user.twoFactorSecret,
+            encoding: 'base32',
+            token: String(otp).trim(),
+            window: 1,
+        });
+
+        if (!verified) return res.status(401).json({ error: 'Code incorrect.' });
+
+        await prisma.user.update({ where: { id: userId }, data: { twoFactorEnabled: true } });
+        res.json({ success: true });
+    } catch (err) {
+        console.error('2FA enable error:', err.message);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// ─── 2FA: Disable ────────────────────────────────────────────────────────────
+exports.disable2FA = async (req, res) => {
+    try {
+        const userId = req.user.userId;
+        const { otp } = req.body;
+        if (!otp) return res.status(400).json({ error: 'OTP is required.' });
+
+        const user = await prisma.user.findUnique({ where: { id: userId } });
+        if (!user || !user.twoFactorEnabled || !user.twoFactorSecret) {
+            return res.status(400).json({ error: '2FA not enabled.' });
+        }
+
+        const verified = speakeasy.totp.verify({
+            secret: user.twoFactorSecret,
+            encoding: 'base32',
+            token: String(otp).trim(),
+            window: 1,
+        });
+
+        if (!verified) return res.status(401).json({ error: 'Code incorrect.' });
+
+        await prisma.user.update({ where: { id: userId }, data: { twoFactorEnabled: false, twoFactorSecret: null } });
+        res.json({ success: true });
+    } catch (err) {
+        console.error('2FA disable error:', err.message);
         res.status(500).json({ error: 'Internal server error' });
     }
 };

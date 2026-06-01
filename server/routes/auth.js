@@ -16,4 +16,11 @@ router.get('/addresses', authenticate, authController.getAddresses);
 router.post('/addresses', authenticate, authController.addAddress);
 router.delete('/addresses/:id', authenticate, authController.deleteAddress);
 
+// 2FA routes
+router.post('/2fa/complete-login', authController.completeTwoFactorLogin);
+router.get('/2fa/status', authenticate, authController.get2FAStatus);
+router.post('/2fa/setup', authenticate, authController.setup2FA);
+router.post('/2fa/enable', authenticate, authController.enable2FA);
+router.post('/2fa/disable', authenticate, authController.disable2FA);
+
 module.exports = router;

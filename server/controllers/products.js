@@ -34,12 +34,24 @@ exports.getAllProducts = async (req, res) => {
 
         const total = await prisma.product.count({ where });
         const totalPages = Math.ceil(total / limit);
-        const products = await prisma.product.findMany({
+        let products = await prisma.product.findMany({
             where,
             orderBy,
             skip: (page - 1) * limit,
             take: limit,
         });
+
+        // Sort search results by match quality: exact > startsWith > contains
+        if (q && typeof q === 'string') {
+            const search = q.toLowerCase().trim();
+            const rank = (name) => {
+                const n = name.toLowerCase();
+                if (n === search) return 0;
+                if (n.startsWith(search)) return 1;
+                return 2;
+            };
+            products = [...products].sort((a, b) => rank(a.name) - rank(b.name));
+        }
 
         res.json({ products, pagination: { page, limit, total, totalPages } });
     } catch (err) {

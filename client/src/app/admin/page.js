@@ -155,6 +155,50 @@ function ProductModal({ product, onClose, onSave }) {
     );
 }
 
+// ── Carousel Modal ─────────────────────────────────────────────────────────
+function CarouselModal({ slide, onClose, onSave }) {
+    const [form, setForm] = useState(slide || { title: '', subtitle: '', image: '', link: '/shop', active: true, position: 0 });
+    const [saving, setSaving] = useState(false);
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        await onSave(slide, form);
+        setSaving(false);
+    };
+    const inputStyle = { width: '100%', padding: '10px 12px', background: '#111', border: '1px solid #333', borderRadius: '6px', color: 'white', fontSize: '0.95rem', boxSizing: 'border-box' };
+    return (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={onClose}>
+            <div style={{ background: '#1a1a1a', border: '1px solid #333', borderRadius: '12px', padding: '32px', width: '100%', maxWidth: '480px' }} onClick={e => e.stopPropagation()}>
+                <h2 style={{ marginBottom: '24px' }}>{slide ? 'Modifier la slide' : 'Nouvelle slide'}</h2>
+                <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '14px' }}>
+                    {[['Titre *', 'title', true], ['Sous-titre', 'subtitle', false], ['Image URL', 'image', false], ['Lien (ex: /shop)', 'link', false]].map(([lbl, field, req]) => (
+                        <div key={field}>
+                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', color: '#aaa' }}>{lbl}</label>
+                            <input required={req} value={form[field] || ''} onChange={e => setForm({ ...form, [field]: e.target.value })} style={inputStyle} />
+                        </div>
+                    ))}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', color: '#aaa' }}>Position</label>
+                            <input type="number" min="0" value={form.position} onChange={e => setForm({ ...form, position: parseInt(e.target.value) || 0 })} style={inputStyle} />
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', paddingTop: '24px' }}>
+                            <input type="checkbox" id="slide-active" checked={form.active} onChange={e => setForm({ ...form, active: e.target.checked })} style={{ accentColor: '#4CAF50' }} />
+                            <label htmlFor="slide-active" style={{ color: '#aaa', fontSize: '0.9rem', cursor: 'pointer' }}>Active</label>
+                        </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+                        <button type="button" onClick={onClose} style={{ flex: 1, padding: '12px', background: 'none', border: '1px solid #444', borderRadius: '8px', color: '#aaa', cursor: 'pointer' }}>Annuler</button>
+                        <button type="submit" disabled={saving} style={{ flex: 2, padding: '12px', background: saving ? '#333' : '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer', fontWeight: 'bold' }}>
+                            {saving ? 'Sauvegarde...' : 'Sauvegarder'}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}
+
 // ── Main Dashboard ──────────────────────────────────────────────────────────
 function DashboardContent() {
     const [activeTab, setActiveTab] = useState('dashboard');
@@ -164,9 +208,15 @@ function DashboardContent() {
     const [products, setProducts] = useState([]);
     const [productPagination, setProductPagination] = useState({ page: 1, total: 0, totalPages: 1 });
     const [loading, setLoading] = useState(true);
-    const [productModal, setProductModal] = useState(null); // null | 'new' | product object
+    const [productModal, setProductModal] = useState(null);
     const [productSearch, setProductSearch] = useState('');
     const [deleteConfirm, setDeleteConfirm] = useState(null);
+    // Bulk select
+    const [selectedOrders, setSelectedOrders] = useState(new Set());
+    const [selectedProducts, setSelectedProducts] = useState(new Set());
+    // Carousel
+    const [carouselSlides, setCarouselSlides] = useState([]);
+    const [carouselModal, setCarouselModal] = useState(null); // null | 'new' | slide object
 
     const loadDashboard = async () => {
         try {
@@ -198,8 +248,15 @@ function DashboardContent() {
         } catch (err) { console.error('Products load error:', err.message); }
     };
 
+    const loadCarousel = async () => {
+        try {
+            const data = await fetchAPI('/carousel/all');
+            setCarouselSlides(Array.isArray(data) ? data : []);
+        } catch { /* carousel not seeded yet */ }
+    };
+
     useEffect(() => {
-        Promise.all([loadDashboard(), loadOrders(), loadMessages()])
+        Promise.all([loadDashboard(), loadOrders(), loadMessages(), loadCarousel()])
             .finally(() => setLoading(false));
     }, []);
 
@@ -240,11 +297,53 @@ function DashboardContent() {
         }
     };
 
+    const handleBulkDeleteOrders = async () => {
+        if (!confirm(`Supprimer ${selectedOrders.size} commande(s) ?`)) return;
+        try {
+            await Promise.all([...selectedOrders].map(id => fetchAPI(`/admin/orders/${id}`, { method: 'DELETE' })));
+            setSelectedOrders(new Set());
+            loadOrders();
+        } catch (err) { alert(err.message); }
+    };
+
+    const handleBulkDeleteProducts = async () => {
+        if (!confirm(`Supprimer ${selectedProducts.size} produit(s) ?`)) return;
+        try {
+            await Promise.all([...selectedProducts].map(id => fetchAPI(`/admin/products/${id}`, { method: 'DELETE' })));
+            setSelectedProducts(new Set());
+            loadProducts(1);
+        } catch (err) { alert(err.message); }
+    };
+
+    const handleCarouselDelete = async (id) => {
+        if (!confirm('Supprimer cette slide ?')) return;
+        try {
+            await fetchAPI(`/carousel/${id}`, { method: 'DELETE' });
+            loadCarousel();
+        } catch (err) { alert(err.message); }
+    };
+
+    const handleCarouselSave = async (slide, form) => {
+        try {
+            if (slide) {
+                await fetchAPI(`/carousel/${slide.id}`, { method: 'PUT', body: JSON.stringify(form) });
+            } else {
+                await fetchAPI('/carousel', { method: 'POST', body: JSON.stringify(form) });
+            }
+            setCarouselModal(null);
+            loadCarousel();
+        } catch (err) { alert(err.message); }
+    };
+
+    const toggleOrder = (id) => setSelectedOrders(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s; });
+    const toggleProduct = (id) => setSelectedProducts(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s; });
+
     const TABS = [
         { key: 'dashboard', label: 'Dashboard' },
         { key: 'orders', label: 'Commandes' },
         { key: 'products', label: 'Produits' },
         { key: 'messages', label: 'Messages' },
+        { key: 'carousel', label: 'Carousel' },
     ];
 
     if (loading) return <div style={{ padding: '60px', textAlign: 'center', color: '#888' }}>Chargement...</div>;
@@ -347,10 +446,26 @@ function DashboardContent() {
 
             {/* ── ORDERS TAB ── */}
             {activeTab === 'orders' && (
+                <div>
+                    {selectedOrders.size > 0 && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 16px', background: 'rgba(244,67,54,0.08)', border: '1px solid rgba(244,67,54,0.2)', borderRadius: '8px', marginBottom: '12px' }}>
+                            <span style={{ color: '#f66', fontSize: '0.9rem' }}>{selectedOrders.size} sélectionné(s)</span>
+                            <button onClick={handleBulkDeleteOrders} style={{ padding: '6px 16px', background: '#f44', border: 'none', borderRadius: '6px', color: 'white', cursor: 'pointer', fontSize: '0.85rem' }}>
+                                Supprimer la sélection
+                            </button>
+                            <button onClick={() => setSelectedOrders(new Set())} style={{ padding: '6px 12px', background: 'none', border: '1px solid #444', borderRadius: '6px', color: '#aaa', cursor: 'pointer', fontSize: '0.85rem' }}>
+                                Désélectionner
+                            </button>
+                        </div>
+                    )}
                 <div style={{ background: '#111', borderRadius: '12px', border: '1px solid #222', overflow: 'hidden' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
                         <thead style={{ background: '#1a1a1a' }}>
                             <tr>
+                                <th style={{ padding: '14px 16px', width: '40px' }}>
+                                    <input type="checkbox" onChange={e => setSelectedOrders(e.target.checked ? new Set(orders.map(o => o.id)) : new Set())}
+                                        checked={selectedOrders.size === orders.length && orders.length > 0} style={{ accentColor: '#4CAF50' }} />
+                                </th>
                                 {['ID', 'Client', 'Date', 'Total', 'Statut', 'Action'].map(h => (
                                     <th key={h} style={{ padding: '14px 16px', textAlign: 'left', color: '#888', fontWeight: '500' }}>{h}</th>
                                 ))}
@@ -358,10 +473,13 @@ function DashboardContent() {
                         </thead>
                         <tbody>
                             {orders.length === 0 && (
-                                <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center', color: '#666' }}>Aucune commande</td></tr>
+                                <tr><td colSpan={7} style={{ padding: '40px', textAlign: 'center', color: '#666' }}>Aucune commande</td></tr>
                             )}
                             {orders.map(order => (
-                                <tr key={order.id} style={{ borderBottom: '1px solid #1a1a1a' }}>
+                                <tr key={order.id} style={{ borderBottom: '1px solid #1a1a1a', background: selectedOrders.has(order.id) ? 'rgba(76,175,80,0.04)' : 'transparent' }}>
+                                    <td style={{ padding: '14px 16px' }}>
+                                        <input type="checkbox" checked={selectedOrders.has(order.id)} onChange={() => toggleOrder(order.id)} style={{ accentColor: '#4CAF50' }} />
+                                    </td>
                                     <td style={{ padding: '14px 16px', color: '#888' }}>#{order.id}</td>
                                     <td style={{ padding: '14px 16px' }}>
                                         {order.user?.name || order.shippingAddress?.firstName || 'Invité'}
@@ -385,12 +503,13 @@ function DashboardContent() {
                         </tbody>
                     </table>
                 </div>
+                </div>
             )}
 
             {/* ── PRODUCTS TAB ── */}
             {activeTab === 'products' && (
                 <div>
-                    <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
+                    <div style={{ display: 'flex', gap: '12px', marginBottom: selectedProducts.size > 0 ? '10px' : '20px' }}>
                         <input
                             placeholder="Rechercher un produit..."
                             value={productSearch}
@@ -402,11 +521,22 @@ function DashboardContent() {
                             + Nouveau produit
                         </button>
                     </div>
+                    {selectedProducts.size > 0 && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 16px', background: 'rgba(244,67,54,0.08)', border: '1px solid rgba(244,67,54,0.2)', borderRadius: '8px', marginBottom: '12px' }}>
+                            <span style={{ color: '#f66', fontSize: '0.9rem' }}>{selectedProducts.size} sélectionné(s)</span>
+                            <button onClick={handleBulkDeleteProducts} style={{ padding: '6px 16px', background: '#f44', border: 'none', borderRadius: '6px', color: 'white', cursor: 'pointer', fontSize: '0.85rem' }}>Supprimer</button>
+                            <button onClick={() => setSelectedProducts(new Set())} style={{ padding: '6px 12px', background: 'none', border: '1px solid #444', borderRadius: '6px', color: '#aaa', cursor: 'pointer', fontSize: '0.85rem' }}>Désélectionner</button>
+                        </div>
+                    )}
 
                     <div style={{ background: '#111', borderRadius: '12px', border: '1px solid #222', overflow: 'hidden' }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
                             <thead style={{ background: '#1a1a1a' }}>
                                 <tr>
+                                    <th style={{ padding: '14px 16px', width: '40px' }}>
+                                        <input type="checkbox" onChange={e => setSelectedProducts(e.target.checked ? new Set(products.map(p => p.id)) : new Set())}
+                                            checked={selectedProducts.size === products.length && products.length > 0} style={{ accentColor: '#4CAF50' }} />
+                                    </th>
                                     {['Nom', 'Catégorie', 'Prix', 'Stock', 'Priorité', 'Actions'].map(h => (
                                         <th key={h} style={{ padding: '14px 16px', textAlign: 'left', color: '#888', fontWeight: '500' }}>{h}</th>
                                     ))}
@@ -414,10 +544,13 @@ function DashboardContent() {
                             </thead>
                             <tbody>
                                 {products.length === 0 && (
-                                    <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center', color: '#666' }}>Aucun produit</td></tr>
+                                    <tr><td colSpan={7} style={{ padding: '40px', textAlign: 'center', color: '#666' }}>Aucun produit</td></tr>
                                 )}
                                 {products.map(p => (
-                                    <tr key={p.id} style={{ borderBottom: '1px solid #1a1a1a' }}>
+                                    <tr key={p.id} style={{ borderBottom: '1px solid #1a1a1a', background: selectedProducts.has(p.id) ? 'rgba(76,175,80,0.04)' : 'transparent' }}>
+                                        <td style={{ padding: '12px 16px' }}>
+                                            <input type="checkbox" checked={selectedProducts.has(p.id)} onChange={() => toggleProduct(p.id)} style={{ accentColor: '#4CAF50' }} />
+                                        </td>
                                         <td style={{ padding: '12px 16px' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                                 {p.image && <img src={p.image} alt="" style={{ width: '36px', height: '36px', borderRadius: '6px', objectFit: 'cover', background: '#333' }} />}
@@ -465,6 +598,46 @@ function DashboardContent() {
                     <div style={{ textAlign: 'center', marginTop: '12px', color: '#666', fontSize: '0.85rem' }}>
                         {productPagination.total} produit{productPagination.total !== 1 ? 's' : ''} au total
                     </div>
+                </div>
+            )}
+
+            {/* ── CAROUSEL TAB ── */}
+            {activeTab === 'carousel' && (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                        <h2 style={{ fontSize: '1.1rem', color: '#888' }}>{carouselSlides.length} slide{carouselSlides.length !== 1 ? 's' : ''}</h2>
+                        <button onClick={() => setCarouselModal('new')} style={{ padding: '10px 20px', background: '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer', fontWeight: 'bold' }}>
+                            + Nouvelle slide
+                        </button>
+                    </div>
+                    <div style={{ display: 'grid', gap: '12px' }}>
+                        {carouselSlides.length === 0 && <p style={{ color: '#666', textAlign: 'center', padding: '40px' }}>Aucune slide. Créez-en une pour personnaliser la page d'accueil.</p>}
+                        {carouselSlides.map(slide => (
+                            <div key={slide.id} style={{ background: '#111', border: `1px solid ${slide.active ? '#2a4a2a' : '#222'}`, borderRadius: '10px', padding: '20px', display: 'flex', gap: '20px', alignItems: 'center' }}>
+                                {slide.image && <img src={slide.image} alt="" style={{ width: '80px', height: '50px', objectFit: 'cover', borderRadius: '6px', background: '#222', flexShrink: 0 }} />}
+                                {!slide.image && <div style={{ width: '80px', height: '50px', background: '#222', borderRadius: '6px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#444', fontSize: '1.5rem' }}>▶</div>}
+                                <div style={{ flex: 1 }}>
+                                    <div style={{ fontWeight: '600', color: 'white', marginBottom: '2px' }}>{slide.title}</div>
+                                    {slide.subtitle && <div style={{ color: '#666', fontSize: '0.85rem' }}>{slide.subtitle}</div>}
+                                    <div style={{ color: '#555', fontSize: '0.8rem', marginTop: '4px' }}>→ {slide.link} · pos. {slide.position}</div>
+                                </div>
+                                <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '0.8rem', background: slide.active ? 'rgba(76,175,80,0.15)' : 'rgba(100,100,100,0.15)', color: slide.active ? '#4CAF50' : '#666' }}>
+                                    {slide.active ? 'Actif' : 'Inactif'}
+                                </span>
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button onClick={() => setCarouselModal(slide)} style={{ padding: '6px 14px', background: 'rgba(33,150,243,0.15)', border: '1px solid rgba(33,150,243,0.3)', borderRadius: '6px', color: '#2196F3', cursor: 'pointer', fontSize: '0.85rem' }}>Modifier</button>
+                                    <button onClick={() => handleCarouselDelete(slide.id)} style={{ padding: '6px 14px', background: 'rgba(244,67,54,0.1)', border: '1px solid rgba(244,67,54,0.3)', borderRadius: '6px', color: '#f44', cursor: 'pointer', fontSize: '0.85rem' }}>Supprimer</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    {carouselModal !== null && (
+                        <CarouselModal
+                            slide={carouselModal === 'new' ? null : carouselModal}
+                            onClose={() => setCarouselModal(null)}
+                            onSave={handleCarouselSave}
+                        />
+                    )}
                 </div>
             )}
 

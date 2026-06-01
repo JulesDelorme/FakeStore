@@ -32,23 +32,45 @@ export function AuthProvider({ children }) {
         return () => window.removeEventListener('auth:expired', onExpired);
     }, []);
 
-    const login = async (email, password) => {
+    const login = async (email, password, rememberMe = false) => {
         try {
-            // Use relative URL → goes through Next.js proxy → same-origin cookie
             const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ email, password }),
+                body: JSON.stringify({ email, password, rememberMe }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error);
+
+            // 2FA required — return tempToken for second step
+            if (data.requires2FA) {
+                return { success: true, requires2FA: true, tempToken: data.tempToken };
+            }
 
             setUser(data.user);
             localStorage.setItem('user', JSON.stringify(data.user));
             return { success: true };
         } catch (err) {
             return { success: false, error: err.message || 'Identifiants invalides' };
+        }
+    };
+
+    const completeTwoFactorLogin = async (tempToken, otp, rememberMe = false) => {
+        try {
+            const res = await fetch('/api/auth/2fa/complete-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ tempToken, otp, rememberMe }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error);
+            setUser(data.user);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            return { success: true };
+        } catch (err) {
+            return { success: false, error: err.message || 'Code 2FA incorrect' };
         }
     };
 
@@ -84,7 +106,7 @@ export function AuthProvider({ children }) {
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+        <AuthContext.Provider value={{ user, loading, login, register, logout, completeTwoFactorLogin }}>
             {children}
         </AuthContext.Provider>
     );

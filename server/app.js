@@ -17,8 +17,8 @@ app.use(express.json());
 // Serve uploaded images as static files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Rate limiters — disabled in test environment to avoid hitting limits
-const isTest = process.env.NODE_ENV === 'test';
+// Rate limiters — only active in production
+const isTest = process.env.NODE_ENV !== 'production';
 const noop = (_req, _res, next) => next();
 
 let apiLimiter, authLimiter, paymentLimiter, contactLimiter;
@@ -51,6 +51,7 @@ app.use('/api/contact', contactLimiter, require('./routes/contact'));
 app.use('/api/newsletter', contactLimiter, require('./routes/newsletter'));
 app.use('/api/reviews', require('./routes/reviews'));
 app.use('/api/payment', paymentLimiter, require('./routes/payment'));
+app.use('/api/carousel', require('./routes/carousel'));
 
 // Global error handler — catches unhandled errors from routes
 app.use((err, _req, res, _next) => {

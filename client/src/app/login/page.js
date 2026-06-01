@@ -1,22 +1,50 @@
 'use client';
-import { useState, useEffect, Suspense } from 'react';
+import { useState, Suspense } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { useLang } from '@/context/LangContext';
 
 function LoginForm() {
-    const { login } = useAuth();
+    const { login, completeTwoFactorLogin } = useAuth();
+    const { t } = useLang();
     const router = useRouter();
     const searchParams = useSearchParams();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [rememberMe, setRememberMe] = useState(false);
     const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    // 2FA step
+    const [needs2FA, setNeeds2FA] = useState(false);
+    const [tempToken, setTempToken] = useState('');
+    const [otp, setOtp] = useState('');
+
     const sessionExpired = searchParams.get('session') === 'expired';
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
-        const result = await login(email, password);
+        setLoading(true);
+        const result = await login(email, password, rememberMe);
+        setLoading(false);
+        if (!result.success) {
+            setError(result.error);
+        } else if (result.requires2FA) {
+            setTempToken(result.tempToken);
+            setNeeds2FA(true);
+        } else {
+            router.push('/account');
+        }
+    };
+
+    const handle2FA = async (e) => {
+        e.preventDefault();
+        setError('');
+        setLoading(true);
+        const result = await completeTwoFactorLogin(tempToken, otp, rememberMe);
+        setLoading(false);
         if (result.success) {
             router.push('/account');
         } else {
@@ -24,9 +52,47 @@ function LoginForm() {
         }
     };
 
+    if (needs2FA) {
+        return (
+            <div className="container" style={{ padding: '80px 0', maxWidth: '400px' }}>
+                <h1 style={{ textAlign: 'center', marginBottom: '8px' }}>Vérification 2FA</h1>
+                <p style={{ textAlign: 'center', color: '#666', marginBottom: '30px', fontSize: '0.9rem' }}>
+                    Entrez le code de votre application d'authentification.
+                </p>
+                <form onSubmit={handle2FA} className="card" style={{ padding: '30px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    {error && (
+                        <div role="alert" style={{ color: 'red', textAlign: 'center', background: 'rgba(255,0,0,0.1)', padding: '10px', borderRadius: '4px' }}>
+                            {error}
+                        </div>
+                    )}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <label style={{ fontSize: '0.85rem', color: '#aaa' }}>Code à 6 chiffres</label>
+                        <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={otp}
+                            onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            required
+                            autoFocus
+                            placeholder="000000"
+                            style={{ padding: '16px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px', fontSize: '1.5rem', textAlign: 'center', letterSpacing: '0.3em' }}
+                        />
+                    </div>
+                    <button className="btn btn-primary" style={{ padding: '12px' }} disabled={loading || otp.length < 6}>
+                        {loading ? 'Vérification...' : 'Confirmer'}
+                    </button>
+                    <button type="button" onClick={() => { setNeeds2FA(false); setOtp(''); setError(''); }} style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', fontSize: '0.85rem' }}>
+                        ← Retour à la connexion
+                    </button>
+                </form>
+            </div>
+        );
+    }
+
     return (
         <div className="container" style={{ padding: '80px 0', maxWidth: '400px' }}>
-            <h1 style={{ textAlign: 'center', marginBottom: '30px' }}>Connexion</h1>
+            <h1 style={{ textAlign: 'center', marginBottom: '30px' }}>{t('auth.login_title')}</h1>
             {sessionExpired && (
                 <div role="alert" style={{ background: 'rgba(255,165,0,0.15)', border: '1px solid orange', color: 'orange', padding: '12px', borderRadius: '6px', marginBottom: '16px', textAlign: 'center', fontSize: '0.9rem' }}>
                     Votre session a expiré. Veuillez vous reconnecter.
@@ -34,48 +100,57 @@ function LoginForm() {
             )}
             <form onSubmit={handleSubmit} className="card" style={{ padding: '30px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 {error && (
-                    <div id="login-error" role="alert" style={{ color: 'red', textAlign: 'center', background: 'rgba(255,0,0,0.1)', padding: '10px' }}>
+                    <div id="login-error" role="alert" style={{ color: 'red', textAlign: 'center', background: 'rgba(255,0,0,0.1)', padding: '10px', borderRadius: '4px' }}>
                         {error}
                     </div>
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label htmlFor="login-email" style={{ fontSize: '0.85rem', color: '#aaa' }}>Adresse email</label>
+                    <label htmlFor="login-email" style={{ fontSize: '0.85rem', color: '#aaa' }}>{t('auth.email')}</label>
                     <input
                         id="login-email"
                         type="email"
-                        placeholder="Email"
+                        placeholder={t('auth.email')}
                         value={email}
                         onChange={e => setEmail(e.target.value)}
                         required
-                        aria-required="true"
                         aria-describedby={error ? 'login-error' : undefined}
                         style={{ padding: '12px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px' }}
                     />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label htmlFor="login-password" style={{ fontSize: '0.85rem', color: '#aaa' }}>Mot de passe</label>
+                    <label htmlFor="login-password" style={{ fontSize: '0.85rem', color: '#aaa' }}>{t('auth.password')}</label>
                     <input
                         id="login-password"
                         type="password"
-                        placeholder="Mot de passe"
+                        placeholder={t('auth.password')}
                         value={password}
                         onChange={e => setPassword(e.target.value)}
                         required
-                        aria-required="true"
                         aria-describedby={error ? 'login-error' : undefined}
                         style={{ padding: '12px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px' }}
                     />
                 </div>
 
-                <div style={{ textAlign: 'right', marginTop: '-12px' }}>
-                    <Link href="/forgot-password" style={{ color: '#666', fontSize: '0.85rem' }}>Mot de passe oublié ?</Link>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '-8px' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.85rem', color: '#aaa' }}>
+                        <input
+                            type="checkbox"
+                            checked={rememberMe}
+                            onChange={e => setRememberMe(e.target.checked)}
+                            style={{ accentColor: 'var(--color-primary)' }}
+                        />
+                        {t('auth.remember_me')}
+                    </label>
+                    <Link href="/forgot-password" style={{ color: '#666', fontSize: '0.85rem' }}>{t('auth.forgot')}</Link>
                 </div>
 
-                <button className="btn btn-primary" style={{ padding: '12px' }}>Se connecter</button>
+                <button className="btn btn-primary" style={{ padding: '12px' }} disabled={loading}>
+                    {loading ? '...' : t('auth.login_btn')}
+                </button>
 
                 <div style={{ textAlign: 'center', color: '#888', marginTop: '10px' }}>
-                    Pas encore de compte ? <Link href="/register" style={{ color: 'var(--color-primary)' }}>S'inscrire</Link>
+                    {t('auth.no_account')} <Link href="/register" style={{ color: 'var(--color-primary)' }}>{t('nav.register')}</Link>
                 </div>
             </form>
         </div>

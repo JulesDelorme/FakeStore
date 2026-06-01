@@ -9,10 +9,10 @@ const apiLimiter = rateLimit({
     message: { error: 'Too many requests from this IP, please try again later.' },
 });
 
-// Strict limiter for auth endpoints — 10 attempts per 15 minutes
+// Strict limiter for auth endpoints — 50 attempts per 15 minutes
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 10,
+    max: 50,
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'Too many login attempts, please try again later.' },

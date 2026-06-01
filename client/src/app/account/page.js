@@ -1,6 +1,7 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useCart } from '@/context/CartContext';
 import { useRouter } from 'next/navigation';
 import { fetchAPI } from '@/lib/api';
 import Link from 'next/link';
@@ -29,8 +30,17 @@ const INPUT_STYLE = {
 
 const LABEL_STYLE = { display: 'block', marginBottom: '6px', fontSize: '0.85rem', color: '#aaa' };
 
+const STATUS_COLORS = {
+    Delivered: { bg: 'rgba(76,175,80,0.15)', color: '#4CAF50' },
+    Cancelled: { bg: 'rgba(244,67,54,0.15)', color: '#f66' },
+    Processing: { bg: 'rgba(255,152,0,0.15)', color: '#FF9800' },
+    Preparation: { bg: 'rgba(33,150,243,0.15)', color: '#2196F3' },
+    Shipped: { bg: 'rgba(156,39,176,0.15)', color: '#9C27B0' },
+};
+
 export default function AccountPage() {
     const { user, loading, logout } = useAuth();
+    const { addToCart } = useCart();
     const router = useRouter();
     const [tab, setTab] = useState('orders');
     const [orders, setOrders] = useState([]);
@@ -41,12 +51,26 @@ export default function AccountPage() {
     const [feedback, setFeedback] = useState(null);
     const [saving, setSaving] = useState(false);
 
+    // Order filters
+    const [orderSearch, setOrderSearch] = useState('');
+    const [orderStatusFilter, setOrderStatusFilter] = useState('all');
+    const [orderYearFilter, setOrderYearFilter] = useState('all');
+
+    // 2FA state
+    const [twoFAEnabled, setTwoFAEnabled] = useState(false);
+    const [twoFASetupData, setTwoFASetupData] = useState(null);
+    const [twoFAOtp, setTwoFAOtp] = useState('');
+    const [twoFALoading, setTwoFALoading] = useState(false);
+    const [twoFADisableOtp, setTwoFADisableOtp] = useState('');
+    const [showDisable2FA, setShowDisable2FA] = useState(false);
+
     useEffect(() => {
         if (!loading && !user) router.push('/login');
         if (user) {
             setProfileForm(f => ({ ...f, name: user.name, email: user.email }));
             loadOrders();
             loadAddresses();
+            load2FAStatus();
         }
     }, [user, loading]);
 
@@ -56,9 +80,43 @@ export default function AccountPage() {
     const loadAddresses = () =>
         fetchAPI('/auth/addresses').then(setAddresses).catch(console.error);
 
+    const load2FAStatus = async () => {
+        try {
+            const data = await fetchAPI('/auth/2fa/status');
+            setTwoFAEnabled(data.enabled);
+        } catch {
+            // endpoint might not exist yet — ignore
+        }
+    };
+
     const showMsg = (text, isError = false) => {
         setFeedback({ text, isError });
         setTimeout(() => setFeedback(null), 3500);
+    };
+
+    // Filtered orders
+    const filteredOrders = useMemo(() => {
+        return orders.filter(o => {
+            const matchSearch = !orderSearch ||
+                String(o.id).includes(orderSearch) ||
+                o.items?.some(i => i.name.toLowerCase().includes(orderSearch.toLowerCase()));
+            const matchStatus = orderStatusFilter === 'all' || o.status === orderStatusFilter;
+            const matchYear = orderYearFilter === 'all' || new Date(o.createdAt).getFullYear() === parseInt(orderYearFilter);
+            return matchSearch && matchStatus && matchYear;
+        });
+    }, [orders, orderSearch, orderStatusFilter, orderYearFilter]);
+
+    const orderYears = useMemo(() => {
+        const years = [...new Set(orders.map(o => new Date(o.createdAt).getFullYear()))].sort((a, b) => b - a);
+        return years;
+    }, [orders]);
+
+    const handleRenewOrder = (order) => {
+        if (!order.items?.length) return;
+        order.items.forEach(item => {
+            addToCart({ id: item.productId || item.id, name: item.name, price: item.price }, item.quantity);
+        });
+        showMsg(`${order.items.length} article(s) ajouté(s) au panier`);
     };
 
     const handleProfileSave = async (e) => {
@@ -127,6 +185,51 @@ export default function AccountPage() {
         }
     };
 
+    // 2FA handlers
+    const handle2FASetup = async () => {
+        setTwoFALoading(true);
+        try {
+            const data = await fetchAPI('/auth/2fa/setup', { method: 'POST' });
+            setTwoFASetupData(data);
+        } catch (err) {
+            showMsg(err.message || 'Erreur lors de la configuration 2FA', true);
+        } finally {
+            setTwoFALoading(false);
+        }
+    };
+
+    const handle2FAEnable = async (e) => {
+        e.preventDefault();
+        setTwoFALoading(true);
+        try {
+            await fetchAPI('/auth/2fa/enable', { method: 'POST', body: JSON.stringify({ otp: twoFAOtp }) });
+            setTwoFAEnabled(true);
+            setTwoFASetupData(null);
+            setTwoFAOtp('');
+            showMsg('2FA activé avec succès !');
+        } catch (err) {
+            showMsg(err.message || 'Code incorrect', true);
+        } finally {
+            setTwoFALoading(false);
+        }
+    };
+
+    const handle2FADisable = async (e) => {
+        e.preventDefault();
+        setTwoFALoading(true);
+        try {
+            await fetchAPI('/auth/2fa/disable', { method: 'POST', body: JSON.stringify({ otp: twoFADisableOtp }) });
+            setTwoFAEnabled(false);
+            setShowDisable2FA(false);
+            setTwoFADisableOtp('');
+            showMsg('2FA désactivé.');
+        } catch (err) {
+            showMsg(err.message || 'Code incorrect', true);
+        } finally {
+            setTwoFALoading(false);
+        }
+    };
+
     if (loading || !user) return <div className="container" style={{ padding: '80px 0', textAlign: 'center', color: '#666' }}>Chargement...</div>;
 
     return (
@@ -140,7 +243,6 @@ export default function AccountPage() {
                 <button onClick={logout} style={{ padding: '10px 20px', background: 'none', border: '1px solid rgba(244,67,54,0.4)', borderRadius: '8px', color: '#f44', cursor: 'pointer' }}>Déconnexion</button>
             </div>
 
-            {/* Email not verified banner */}
             {user && user.emailVerified === false && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: 'rgba(255,152,0,0.08)', border: '1px solid rgba(255,152,0,0.3)', borderRadius: '8px', color: '#FF9800', marginBottom: '20px', fontSize: '0.9rem', gap: '12px', flexWrap: 'wrap' }}>
                     <span>⚠️ Votre adresse email n'est pas vérifiée.</span>
@@ -150,7 +252,6 @@ export default function AccountPage() {
                 </div>
             )}
 
-            {/* Feedback banner */}
             {feedback && (
                 <div style={{ padding: '12px 16px', background: feedback.isError ? 'rgba(244,67,54,0.1)' : 'rgba(76,175,80,0.1)', border: `1px solid ${feedback.isError ? 'rgba(244,67,54,0.3)' : 'rgba(76,175,80,0.3)'}`, borderRadius: '8px', color: feedback.isError ? '#f66' : '#4CAF50', marginBottom: '24px', fontSize: '0.9rem' }}>
                     {feedback.text}
@@ -158,63 +259,94 @@ export default function AccountPage() {
             )}
 
             {/* Tabs */}
-            <div role="tablist" aria-label="Sections du compte" style={{ display: 'flex', gap: '4px', borderBottom: '1px solid #222', marginBottom: '32px' }}>
+            <div role="tablist" style={{ display: 'flex', gap: '4px', borderBottom: '1px solid #222', marginBottom: '32px' }}>
                 {[['orders', 'Mes commandes'], ['addresses', 'Mes adresses'], ['profile', 'Mon profil']].map(([k, l]) => (
-                    <button
-                        key={k}
-                        id={`tab-${k}`}
-                        role="tab"
-                        aria-selected={tab === k}
-                        aria-controls={`panel-${k}`}
-                        onClick={() => setTab(k)}
-                        style={TAB_STYLE(tab === k)}
-                    >
-                        {l}
-                    </button>
+                    <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} style={TAB_STYLE(tab === k)}>{l}</button>
                 ))}
             </div>
 
             {/* ── ORDERS ── */}
             {tab === 'orders' && (
-                <div id="panel-orders" role="tabpanel" aria-labelledby="tab-orders">
-                    <h2 style={{ marginBottom: '20px', fontSize: '1.2rem', color: '#888' }}>{orders.length} commande{orders.length !== 1 ? 's' : ''}</h2>
-                    {orders.length === 0 ? (
+                <div>
+                    {/* Filter bar */}
+                    <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', flexWrap: 'wrap' }}>
+                        <input
+                            type="text"
+                            placeholder="Rechercher une commande..."
+                            value={orderSearch}
+                            onChange={e => setOrderSearch(e.target.value)}
+                            style={{ flex: 1, minWidth: '180px', padding: '9px 14px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: 'white', fontSize: '0.9rem' }}
+                        />
+                        <select value={orderStatusFilter} onChange={e => setOrderStatusFilter(e.target.value)}
+                            style={{ padding: '9px 14px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: 'white', fontSize: '0.9rem' }}>
+                            <option value="all">Tous les statuts</option>
+                            {['Processing', 'Preparation', 'Shipped', 'Delivered', 'Cancelled'].map(s => (
+                                <option key={s} value={s}>{s}</option>
+                            ))}
+                        </select>
+                        {orderYears.length > 0 && (
+                            <select value={orderYearFilter} onChange={e => setOrderYearFilter(e.target.value)}
+                                style={{ padding: '9px 14px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: 'white', fontSize: '0.9rem' }}>
+                                <option value="all">Toutes les années</option>
+                                {orderYears.map(y => <option key={y} value={y}>{y}</option>)}
+                            </select>
+                        )}
+                    </div>
+
+                    <h2 style={{ marginBottom: '16px', fontSize: '1.1rem', color: '#888' }}>
+                        {filteredOrders.length} / {orders.length} commande{orders.length !== 1 ? 's' : ''}
+                    </h2>
+
+                    {filteredOrders.length === 0 ? (
                         <div style={{ textAlign: 'center', padding: '60px 0', color: '#555' }}>
-                            <p style={{ marginBottom: '20px' }}>Aucune commande pour le moment.</p>
-                            <Link href="/shop" className="btn btn-primary">Découvrir le catalogue</Link>
+                            {orders.length === 0
+                                ? <><p style={{ marginBottom: '20px' }}>Aucune commande pour le moment.</p><Link href="/shop" className="btn btn-primary">Découvrir le catalogue</Link></>
+                                : <p>Aucune commande ne correspond aux filtres.</p>
+                            }
                         </div>
                     ) : (
                         <div style={{ display: 'grid', gap: '12px' }}>
-                            {orders.map(order => (
-                                <div key={order.id} style={{ background: '#111', border: '1px solid #222', borderRadius: '10px', overflow: 'hidden' }}>
-                                    <Link href={`/account/orders/${order.id}`} style={{ textDecoration: 'none', display: 'block', padding: '20px', transition: 'background 0.2s' }}
-                                        onMouseEnter={e => e.currentTarget.style.background = '#161616'}
-                                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                            <div>
-                                                <div style={{ fontWeight: '600', marginBottom: '4px', color: 'white' }}>Commande #{order.id}</div>
-                                                <div style={{ color: '#666', fontSize: '0.85rem' }}>{new Date(order.createdAt).toLocaleDateString('fr-FR')} · {order.items?.length || 0} article{order.items?.length !== 1 ? 's' : ''}</div>
+                            {filteredOrders.map(order => {
+                                const sc = STATUS_COLORS[order.status] || STATUS_COLORS.Processing;
+                                return (
+                                    <div key={order.id} style={{ background: '#111', border: '1px solid #222', borderRadius: '10px', overflow: 'hidden' }}>
+                                        <Link href={`/account/orders/${order.id}`} style={{ textDecoration: 'none', display: 'block', padding: '20px', transition: 'background 0.2s' }}
+                                            onMouseEnter={e => e.currentTarget.style.background = '#161616'}
+                                            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                <div>
+                                                    <div style={{ fontWeight: '600', marginBottom: '4px', color: 'white' }}>Commande #{order.id}</div>
+                                                    <div style={{ color: '#666', fontSize: '0.85rem' }}>
+                                                        {new Date(order.createdAt).toLocaleDateString('fr-FR')} · {order.items?.length || 0} article{order.items?.length !== 1 ? 's' : ''}
+                                                    </div>
+                                                </div>
+                                                <div style={{ textAlign: 'right' }}>
+                                                    <div style={{ fontWeight: 'bold', color: '#4CAF50', marginBottom: '4px' }}>{order.total.toFixed(2)} €</div>
+                                                    <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '0.8rem', background: sc.bg, color: sc.color }}>
+                                                        {order.status}
+                                                    </span>
+                                                </div>
                                             </div>
-                                            <div style={{ textAlign: 'right' }}>
-                                                <div style={{ fontWeight: 'bold', color: '#4CAF50', marginBottom: '4px' }}>{order.total.toFixed(2)} €</div>
-                                                <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '0.8rem', background: order.status === 'Delivered' ? 'rgba(76,175,80,0.15)' : order.status === 'Cancelled' ? 'rgba(244,67,54,0.15)' : 'rgba(255,152,0,0.15)', color: order.status === 'Delivered' ? '#4CAF50' : order.status === 'Cancelled' ? '#f66' : '#FF9800' }}>
-                                                    {order.status}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </Link>
-                                    {order.status === 'Processing' && (
-                                        <div style={{ borderTop: '1px solid #1a1a1a', padding: '10px 20px', display: 'flex', justifyContent: 'flex-end' }}>
+                                        </Link>
+                                        <div style={{ borderTop: '1px solid #1a1a1a', padding: '10px 20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                                             <button
-                                                onClick={() => handleCancelOrder(order.id)}
-                                                style={{ background: 'none', border: '1px solid rgba(244,67,54,0.3)', borderRadius: '6px', color: '#f66', padding: '6px 14px', cursor: 'pointer', fontSize: '0.8rem' }}
+                                                onClick={() => handleRenewOrder(order)}
+                                                style={{ background: 'none', border: '1px solid rgba(76,175,80,0.4)', borderRadius: '6px', color: '#4CAF50', padding: '6px 14px', cursor: 'pointer', fontSize: '0.8rem' }}
                                             >
-                                                Annuler la commande
+                                                ↺ Re-commander
                                             </button>
+                                            {order.status === 'Processing' && (
+                                                <button
+                                                    onClick={() => handleCancelOrder(order.id)}
+                                                    style={{ background: 'none', border: '1px solid rgba(244,67,54,0.3)', borderRadius: '6px', color: '#f66', padding: '6px 14px', cursor: 'pointer', fontSize: '0.8rem' }}
+                                                >
+                                                    Annuler
+                                                </button>
+                                            )}
                                         </div>
-                                    )}
-                                </div>
-                            ))}
+                                    </div>
+                                );
+                            })}
                         </div>
                     )}
                 </div>
@@ -222,11 +354,10 @@ export default function AccountPage() {
 
             {/* ── ADDRESSES ── */}
             {tab === 'addresses' && (
-                <div id="panel-addresses" role="tabpanel" aria-labelledby="tab-addresses">
+                <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                         <h2 style={{ fontSize: '1.2rem', color: '#888' }}>{addresses.length} adresse{addresses.length !== 1 ? 's' : ''}</h2>
-                        <button onClick={() => setShowAddrForm(!showAddrForm)}
-                            style={{ padding: '8px 18px', background: '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer' }}>
+                        <button onClick={() => setShowAddrForm(!showAddrForm)} style={{ padding: '8px 18px', background: '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer' }}>
                             {showAddrForm ? '− Fermer' : '+ Ajouter'}
                         </button>
                     </div>
@@ -267,8 +398,7 @@ export default function AccountPage() {
                                     <div>{addr.country}</div>
                                     {addr.phone && <div style={{ color: '#666', fontSize: '0.85rem', marginTop: '4px' }}>{addr.phone}</div>}
                                 </div>
-                                <button onClick={() => handleDeleteAddress(addr.id)}
-                                    style={{ padding: '6px 14px', background: 'rgba(244,67,54,0.1)', border: '1px solid rgba(244,67,54,0.3)', borderRadius: '6px', color: '#f44', cursor: 'pointer', fontSize: '0.85rem', flexShrink: 0 }}>
+                                <button onClick={() => handleDeleteAddress(addr.id)} style={{ padding: '6px 14px', background: 'rgba(244,67,54,0.1)', border: '1px solid rgba(244,67,54,0.3)', borderRadius: '6px', color: '#f44', cursor: 'pointer', fontSize: '0.85rem', flexShrink: 0 }}>
                                     Supprimer
                                 </button>
                             </div>
@@ -279,33 +409,104 @@ export default function AccountPage() {
 
             {/* ── PROFILE ── */}
             {tab === 'profile' && (
-                <form id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" onSubmit={handleProfileSave} style={{ maxWidth: '480px' }}>
-                    <h2 style={{ marginBottom: '24px', fontSize: '1.2rem', color: '#888' }}>Informations personnelles</h2>
-                    <div style={{ marginBottom: '20px' }}>
-                        <label style={LABEL_STYLE}>Nom complet</label>
-                        <input style={INPUT_STYLE} value={profileForm.name} onChange={e => setProfileForm({ ...profileForm, name: e.target.value })} />
-                    </div>
-                    <div style={{ marginBottom: '32px' }}>
-                        <label style={LABEL_STYLE}>Adresse email</label>
-                        <input style={INPUT_STYLE} type="email" value={profileForm.email} onChange={e => setProfileForm({ ...profileForm, email: e.target.value })} />
-                    </div>
+                <div style={{ maxWidth: '480px' }}>
+                    <form onSubmit={handleProfileSave}>
+                        <h2 style={{ marginBottom: '24px', fontSize: '1.2rem', color: '#888' }}>Informations personnelles</h2>
+                        <div style={{ marginBottom: '20px' }}>
+                            <label style={LABEL_STYLE}>Nom complet</label>
+                            <input style={INPUT_STYLE} value={profileForm.name} onChange={e => setProfileForm({ ...profileForm, name: e.target.value })} />
+                        </div>
+                        <div style={{ marginBottom: '32px' }}>
+                            <label style={LABEL_STYLE}>Adresse email</label>
+                            <input style={INPUT_STYLE} type="email" value={profileForm.email} onChange={e => setProfileForm({ ...profileForm, email: e.target.value })} />
+                        </div>
 
-                    <h3 style={{ marginBottom: '16px', fontSize: '1rem', color: '#888', borderTop: '1px solid #222', paddingTop: '24px' }}>Changer le mot de passe</h3>
-                    <p style={{ color: '#555', fontSize: '0.85rem', marginBottom: '16px' }}>Laissez vide si vous ne souhaitez pas changer votre mot de passe.</p>
-                    <div style={{ marginBottom: '16px' }}>
-                        <label style={LABEL_STYLE}>Mot de passe actuel</label>
-                        <input style={INPUT_STYLE} type="password" value={profileForm.currentPassword} onChange={e => setProfileForm({ ...profileForm, currentPassword: e.target.value })} />
-                    </div>
-                    <div style={{ marginBottom: '32px' }}>
-                        <label style={LABEL_STYLE}>Nouveau mot de passe</label>
-                        <input style={INPUT_STYLE} type="password" value={profileForm.newPassword} onChange={e => setProfileForm({ ...profileForm, newPassword: e.target.value })} />
-                    </div>
+                        <h3 style={{ marginBottom: '16px', fontSize: '1rem', color: '#888', borderTop: '1px solid #222', paddingTop: '24px' }}>Changer le mot de passe</h3>
+                        <p style={{ color: '#555', fontSize: '0.85rem', marginBottom: '16px' }}>Laissez vide si vous ne souhaitez pas changer votre mot de passe.</p>
+                        <div style={{ marginBottom: '16px' }}>
+                            <label style={LABEL_STYLE}>Mot de passe actuel</label>
+                            <input style={INPUT_STYLE} type="password" value={profileForm.currentPassword} onChange={e => setProfileForm({ ...profileForm, currentPassword: e.target.value })} />
+                        </div>
+                        <div style={{ marginBottom: '32px' }}>
+                            <label style={LABEL_STYLE}>Nouveau mot de passe</label>
+                            <input style={INPUT_STYLE} type="password" value={profileForm.newPassword} onChange={e => setProfileForm({ ...profileForm, newPassword: e.target.value })} />
+                        </div>
 
-                    <button type="submit" disabled={saving}
-                        style={{ padding: '13px 32px', background: saving ? '#333' : '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: saving ? 'default' : 'pointer', fontWeight: 'bold', fontSize: '1rem' }}>
-                        {saving ? 'Sauvegarde...' : 'Sauvegarder les modifications'}
-                    </button>
-                </form>
+                        <button type="submit" disabled={saving} style={{ padding: '13px 32px', background: saving ? '#333' : '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: saving ? 'default' : 'pointer', fontWeight: 'bold', fontSize: '1rem' }}>
+                            {saving ? 'Sauvegarde...' : 'Sauvegarder les modifications'}
+                        </button>
+                    </form>
+
+                    {/* 2FA Section */}
+                    <div style={{ marginTop: '40px', borderTop: '1px solid #222', paddingTop: '28px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                            <div>
+                                <h3 style={{ fontSize: '1rem', marginBottom: '4px' }}>Double authentification (2FA)</h3>
+                                <p style={{ color: '#666', fontSize: '0.85rem' }}>
+                                    {twoFAEnabled ? '✅ Activé — votre compte est protégé.' : 'Protégez votre compte avec un code TOTP.'}
+                                </p>
+                            </div>
+                            {twoFAEnabled ? (
+                                <button onClick={() => setShowDisable2FA(!showDisable2FA)} style={{ padding: '8px 16px', background: 'rgba(244,67,54,0.1)', border: '1px solid rgba(244,67,54,0.3)', borderRadius: '8px', color: '#f66', cursor: 'pointer', fontSize: '0.85rem' }}>
+                                    Désactiver
+                                </button>
+                            ) : (
+                                <button onClick={handle2FASetup} disabled={twoFALoading || !!twoFASetupData} style={{ padding: '8px 16px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: '#aaa', cursor: 'pointer', fontSize: '0.85rem' }}>
+                                    {twoFALoading ? '...' : 'Configurer'}
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Setup flow */}
+                        {twoFASetupData && !twoFAEnabled && (
+                            <div style={{ background: '#111', border: '1px solid #333', borderRadius: '10px', padding: '20px', marginTop: '16px' }}>
+                                <p style={{ color: '#aaa', fontSize: '0.85rem', marginBottom: '16px' }}>
+                                    1. Scannez ce QR code avec Google Authenticator ou Authy
+                                </p>
+                                <img src={twoFASetupData.qrCode} alt="QR Code 2FA" style={{ width: '180px', height: '180px', borderRadius: '8px', display: 'block', marginBottom: '16px' }} />
+                                <p style={{ color: '#555', fontSize: '0.8rem', marginBottom: '20px' }}>
+                                    Code manuel: <code style={{ color: '#aaa', letterSpacing: '0.1em' }}>{twoFASetupData.secret}</code>
+                                </p>
+                                <p style={{ color: '#aaa', fontSize: '0.85rem', marginBottom: '10px' }}>2. Entrez le code à 6 chiffres pour confirmer</p>
+                                <form onSubmit={handle2FAEnable} style={{ display: 'flex', gap: '10px' }}>
+                                    <input
+                                        type="text"
+                                        inputMode="numeric"
+                                        maxLength={6}
+                                        value={twoFAOtp}
+                                        onChange={e => setTwoFAOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                                        placeholder="000000"
+                                        style={{ ...INPUT_STYLE, width: '120px', textAlign: 'center', letterSpacing: '0.2em', fontSize: '1.1rem' }}
+                                    />
+                                    <button type="submit" disabled={twoFAOtp.length < 6 || twoFALoading} style={{ padding: '12px 20px', background: '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer', fontWeight: 'bold' }}>
+                                        {twoFALoading ? '...' : 'Activer'}
+                                    </button>
+                                </form>
+                            </div>
+                        )}
+
+                        {/* Disable flow */}
+                        {showDisable2FA && twoFAEnabled && (
+                            <form onSubmit={handle2FADisable} style={{ background: '#111', border: '1px solid rgba(244,67,54,0.2)', borderRadius: '10px', padding: '20px', marginTop: '16px', display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
+                                <div style={{ flex: 1 }}>
+                                    <label style={{ ...LABEL_STYLE, marginBottom: '8px' }}>Code de votre application pour confirmer</label>
+                                    <input
+                                        type="text"
+                                        inputMode="numeric"
+                                        maxLength={6}
+                                        value={twoFADisableOtp}
+                                        onChange={e => setTwoFADisableOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                                        placeholder="000000"
+                                        style={{ ...INPUT_STYLE, textAlign: 'center', letterSpacing: '0.2em', fontSize: '1.1rem' }}
+                                    />
+                                </div>
+                                <button type="submit" disabled={twoFADisableOtp.length < 6 || twoFALoading} style={{ padding: '12px 20px', background: 'rgba(244,67,54,0.15)', border: '1px solid rgba(244,67,54,0.3)', borderRadius: '8px', color: '#f66', cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+                                    {twoFALoading ? '...' : 'Confirmer la désactivation'}
+                                </button>
+                            </form>
+                        )}
+                    </div>
+                </div>
             )}
         </div>
     );

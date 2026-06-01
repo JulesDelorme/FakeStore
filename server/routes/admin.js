@@ -11,6 +11,7 @@ router.get('/dashboard', adminController.getDashboardData);
 // Orders
 router.get('/orders', adminController.getAllOrders);
 router.put('/orders/:id', adminController.updateOrderStatus);
+router.delete('/orders/:id', adminController.deleteOrder);
 
 // Messages
 router.get('/messages', adminController.getAllMessages);

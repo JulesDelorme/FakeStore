@@ -270,6 +270,19 @@ exports.deleteProduct = async (req, res) => {
 
 // ── USERS ─────────────────────────────────────────────────────────────────
 
+exports.deleteOrder = async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        if (isNaN(id)) return res.status(400).json({ error: 'Invalid ID' });
+        await prisma.orderItem.deleteMany({ where: { orderId: id } });
+        await prisma.order.delete({ where: { id } });
+        res.json({ success: true });
+    } catch (err) {
+        if (err.code === 'P2025') return res.status(404).json({ error: 'Order not found' });
+        res.status(500).json({ error: 'Failed to delete order' });
+    }
+};
+
 exports.getAllUsers = async (req, res) => {
     const users = await prisma.user.findMany({
         select: { id: true, name: true, email: true, role: true, createdAt: true },

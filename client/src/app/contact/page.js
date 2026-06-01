@@ -1,7 +1,9 @@
 'use client';
 import { useState } from 'react';
+import { useLang } from '@/context/LangContext';
 
 export default function ContactPage() {
+    const { t } = useLang();
     const [showChat, setShowChat] = useState(false);
     const [step, setStep] = useState('form');
 

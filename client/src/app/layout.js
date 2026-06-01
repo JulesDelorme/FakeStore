@@ -11,6 +11,7 @@ export const metadata = {
 import { AuthProvider } from '@/context/AuthContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { ViewHistoryProvider } from '@/context/ViewHistoryContext';
+import { LangProvider } from '@/context/LangContext';
 import ChatWidget from '@/components/ChatWidget';
 import Footer from '@/components/Footer';
 import ProgressBar from '@/components/ProgressBar';
@@ -21,6 +22,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" suppressHydrationWarning={true}>
       <body suppressHydrationWarning={true}>
+        <LangProvider>
         <AuthProvider>
           <WishlistProvider>
             <ViewHistoryProvider>
@@ -43,6 +45,7 @@ export default function RootLayout({ children }) {
             </ViewHistoryProvider>
           </WishlistProvider>
         </AuthProvider>
+        </LangProvider>
       </body>
     </html>
   )
