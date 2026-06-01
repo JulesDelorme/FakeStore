@@ -164,6 +164,8 @@ erDiagram
 | `password` | String | Hash bcrypt |
 | `name` | String | Nom complet |
 | `role` | String | `USER` ou `ADMIN` |
+| `twoFactorEnabled` | Boolean | 2FA TOTP activé (défaut: false) |
+| `twoFactorSecret` | String? | Secret TOTP base32 (nullable) |
 | `createdAt` | DateTime | Date de création |
 
 ### Product
@@ -230,6 +232,18 @@ erDiagram
 | `rating` | Int | Note (1–5) |
 | `comment` | String | Avis texte |
 
+### CarouselSlide
+| Champ | Type | Description |
+|---|---|---|
+| `id` | Int (PK) | Identifiant |
+| `title` | String | Titre affiché |
+| `subtitle` | String | Sous-titre (défaut: vide) |
+| `image` | String? | URL de l'image de fond |
+| `link` | String | Lien du bouton CTA (défaut: /shop) |
+| `active` | Boolean | Affiché ou masqué |
+| `position` | Int | Ordre d'affichage |
+| `createdAt` | DateTime | Date de création |
+
 ---
 
 ## 3. API REST
@@ -241,28 +255,37 @@ Base URL : `http://localhost:3002/api`
 | Méthode | Endpoint | Auth | Description |
 |---|---|---|---|
 | POST | `/auth/register` | ✗ | Créer un compte |
-| POST | `/auth/login` | ✗ | Se connecter |
+| POST | `/auth/login` | ✗ | Se connecter (retourne `requires2FA` si 2FA actif) |
+| POST | `/auth/refresh` | Cookie | Rafraîchir le token d'accès |
+| POST | `/auth/logout` | ✗ | Se déconnecter (efface cookies) |
 | PUT | `/auth/profile` | JWT | Modifier profil / mot de passe |
 | GET | `/auth/addresses` | JWT | Lister les adresses |
 | POST | `/auth/addresses` | JWT | Ajouter une adresse |
 | DELETE | `/auth/addresses/:id` | JWT | Supprimer une adresse |
-
-**POST /auth/register**
-```json
-// Body
-{ "email": "user@example.com", "name": "Jean Dupont", "password": "motdepasse" }
-
-// Response 200
-{ "token": "eyJ...", "user": { "id": 1, "email": "...", "name": "...", "role": "USER" } }
-```
+| POST | `/auth/2fa/complete-login` | ✗ | Finaliser le login 2FA (OTP + tempToken) |
+| GET | `/auth/2fa/status` | JWT | Vérifier si 2FA est activé |
+| POST | `/auth/2fa/setup` | JWT | Générer secret + QR code |
+| POST | `/auth/2fa/enable` | JWT | Activer la 2FA (confirmation OTP) |
+| POST | `/auth/2fa/disable` | JWT | Désactiver la 2FA (confirmation OTP) |
 
 **POST /auth/login**
 ```json
 // Body
-{ "email": "user@example.com", "password": "motdepasse" }
+{ "email": "user@example.com", "password": "motdepasse", "rememberMe": true }
 
-// Response 200
-{ "token": "eyJ...", "user": { "id": 1, "email": "...", "name": "...", "role": "USER" } }
+// Response 200 — login direct (2FA non activé)
+{ "user": { "id": 1, "email": "...", "name": "...", "role": "USER" } }
+// Les tokens sont envoyés en cookies HttpOnly (token 15min, refreshToken 7j ou 30j si rememberMe)
+
+// Response 200 — 2FA requis
+{ "requires2FA": true, "tempToken": "eyJ..." }
+```
+
+**POST /auth/2fa/complete-login**
+```json
+// Body
+{ "tempToken": "eyJ...", "otp": "123456", "rememberMe": false }
+// Response 200 : { "user": { ... } } + cookies auth
 ```
 
 ---
@@ -342,16 +365,27 @@ Base URL : `http://localhost:3002/api`
 
 | Méthode | Endpoint | Description |
 |---|---|---|
-| GET | `/admin/dashboard` | KPIs, ventes quotidiennes, top produits |
-| GET | `/admin/orders` | Toutes les commandes |
-| PUT | `/admin/orders/:id` | Modifier le statut d'une commande |
-| GET | `/admin/products` | Tous les produits (paginés) |
+| GET | `/admin/dashboard` | KPIs, ventes quotidiennes, top produits, messages récents |
+| GET | `/admin/orders` | Toutes les commandes (paginées) |
+| PUT | `/admin/orders/:id` | Modifier le statut (restaure le stock si Cancelled) |
+| DELETE | `/admin/orders/:id` | Supprimer une commande |
+| GET | `/admin/products` | Tous les produits (paginés, filtrables) |
 | POST | `/admin/products` | Créer un produit |
 | PUT | `/admin/products/:id` | Modifier un produit |
 | DELETE | `/admin/products/:id` | Supprimer un produit |
 | GET | `/admin/messages` | Messages de contact |
 | PUT | `/admin/messages/:id/read` | Marquer comme lu |
 | GET | `/admin/users` | Tous les utilisateurs |
+
+### Carousel — `/carousel`
+
+| Méthode | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/carousel` | ✗ | Slides actifs (homepage) |
+| GET | `/carousel/all` | Admin | Tous les slides |
+| POST | `/carousel` | Admin | Créer un slide |
+| PUT | `/carousel/:id` | Admin | Modifier un slide |
+| DELETE | `/carousel/:id` | Admin | Supprimer un slide |
 
 ---
 
@@ -367,17 +401,31 @@ Base URL : `http://localhost:3002/api`
 
 ## 4. Authentification
 
-Le système utilise des **JSON Web Tokens (JWT)** avec une durée de validité de 7 jours.
+Le système utilise deux **JSON Web Tokens (JWT)** en cookies HttpOnly :
+- **Access token** : 15 minutes, cookie `token`
+- **Refresh token** : 7 jours (ou 30 jours si "Se souvenir de moi"), cookie `refreshToken`
 
 ```
-[Client] POST /auth/login { email, password }
+[Client] POST /auth/login { email, password, rememberMe }
     → [Serveur] vérifie bcrypt hash
-    → génère JWT signé avec JWT_SECRET
-    → retourne { token, user }
+    → si 2FA activé : retourne { requires2FA: true, tempToken (5min) }
+    → sinon : issueTokens() — pose cookies httpOnly token + refreshToken
+    → retourne { user }
 
-[Client] stocke token dans localStorage
-[Client] envoie Authorization: Bearer <token> dans chaque requête protégée
-[Serveur] middleware authenticate() décode le JWT et injecte req.user
+[Client] n'a pas besoin de stocker le token — il est dans les cookies HttpOnly
+[Navigateur] envoie automatiquement les cookies à chaque requête same-site
+[Serveur] middleware authenticate() lit req.cookies.token et vérifie le JWT
+
+[Client] POST /auth/refresh (automatique quand l'access token expire)
+    → [Serveur] vérifie refreshToken cookie → émet un nouvel access token
+```
+
+### Flux 2FA (double facteur TOTP)
+
+```
+1. Login → serveur détecte twoFactorEnabled=true → retourne { requires2FA, tempToken }
+2. Client affiche champ OTP → POST /auth/2fa/complete-login { tempToken, otp, rememberMe }
+3. Serveur vérifie TOTP avec speakeasy.totp.verify() → émet tokens si valide
 ```
 
 Les routes admin vérifient en plus `req.user.role === 'ADMIN'` via le middleware `requireAdmin`.
@@ -433,12 +481,14 @@ Accessible via :
 
 | Mesure | Détail |
 |---|---|
-| **Rate limiting** | 100 req/15 min par IP (express-rate-limit) |
+| **Rate limiting** | Actif uniquement en `NODE_ENV=production` — 100 req/15min global, 50 auth, 5 paiement |
 | **Mots de passe** | Hashés avec bcrypt (coût 10) |
-| **JWT** | Signés avec secret, expiration 7 jours |
+| **JWT HttpOnly** | Access token 15min + refresh token 7j/30j en cookies HttpOnly (protégé XSS) |
+| **2FA TOTP** | `speakeasy` + QR code `qrcode`, fenêtre de ±1 step (tolérance horloge) |
 | **Validation des entrées** | Email, longueur min/max, sanitisation XSS |
 | **CORS** | Restreint à `CORS_ORIGIN` (défaut: localhost:3000) |
 | **Variables sensibles** | Jamais en dur dans le code, toujours via `.env` |
+| **Annulation commande** | Transaction Prisma atomique — restauration du stock garantie |
 
 ---
 
@@ -452,17 +502,21 @@ DATABASE_URL="file:./prisma/dev.db"
 
 # Authentification
 JWT_SECRET="votre_secret_jwt_complexe"
+JWT_REFRESH_SECRET="votre_secret_refresh_complexe"
 
 # Serveur
 PORT=3002
+NODE_ENV=development
 CORS_ORIGIN="http://localhost:3000"
 
 # Stripe (optionnel — mode démo si absent)
 STRIPE_SECRET_KEY=sk_test_...
 
-# Emails (optionnel — erreur loggée si absent)
+# Emails (requis au démarrage — placeholder suffisant en dev)
 RESEND_API_KEY=re_...
 ```
+
+> **Note dev :** en `NODE_ENV=development` le rate limiting est désactivé. En production, passer `NODE_ENV=production`.
 
 ---
 

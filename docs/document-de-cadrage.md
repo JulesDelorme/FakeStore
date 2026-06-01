@@ -43,15 +43,17 @@ Althea Systems est une société spécialisée dans la distribution de dispositi
 
 | Domaine | Fonctionnalités |
 |---|---|
-| **Catalogue** | Affichage produits, filtres par catégorie, recherche, tri, pagination |
+| **Catalogue** | Affichage produits, filtres par catégorie, recherche (priorité exacte → préfixe → contenu), tri, pagination |
 | **Fiche produit** | Description, prix, stock, avis clients, produits similaires |
-| **Panier** | Ajout/suppression, calcul TVA, livraison gratuite |
-| **Checkout** | Formulaire livraison, paiement Stripe, mode démo |
-| **Compte client** | Inscription, connexion, profil, historique commandes, adresses |
-| **Suivi commande** | Tracker de livraison (4 étapes), téléchargement facture PDF |
-| **Emails** | Bienvenue à l'inscription, confirmation de commande + facture |
-| **Back-office admin** | Dashboard KPIs, graphiques, CRUD produits, gestion commandes & messages |
-| **Accessibilité** | Mode accessible (bouton header, font 18px, contraste, liens soulignés, focus #FFD700), synthèse vocale Web Speech API au survol/focus (fr-FR) |
+| **Panier** | Ajout/suppression, calcul TVA, livraison gratuite, persistance localStorage |
+| **Checkout** | Formulaire livraison, paiement Stripe, checkout invité (sans compte) |
+| **Compte client** | Inscription, connexion, profil, historique commandes filtrable, re-commander, adresses |
+| **Suivi commande** | Tracker de livraison (5 étapes), téléchargement facture PDF |
+| **Emails** | Bienvenue, confirmation commande + facture PDF, changement de statut, reset mot de passe |
+| **Back-office admin** | Dashboard KPIs, graphiques, CRUD produits + commandes (bulk delete), gestion carousel homepage, messages |
+| **Authentification** | JWT HttpOnly cookies, refresh token, Remember me (30j), 2FA TOTP (speakeasy + QR code) |
+| **Internationalisation** | FR / EN / AR avec support RTL automatique, sélecteur de langue dans le header |
+| **Accessibilité** | Mode accessible (font 18px, contraste, focus #FFD700), synthèse vocale Web Speech API (fr-FR) |
 
 ### Hors périmètre
 
@@ -124,10 +126,11 @@ Althea Systems est une société spécialisée dans la distribution de dispositi
 
 | Livrable | Description | Statut |
 |---|---|---|
-| Application web (frontend) | Next.js déployé sur Vercel | ✅ Développé |
-| API REST (backend) | Express + Prisma + SQLite | ✅ Développé |
-| Back-office admin | Dashboard + CRUD | ✅ Développé |
-| Système d'emails | Bienvenue + confirmation commande | ✅ Développé |
+| Application web (frontend) | Next.js — i18n FR/EN/AR, RTL, carousel, filtres compte | ✅ Développé |
+| API REST (backend) | Express + Prisma + SQLite — 9 domaines | ✅ Développé |
+| Back-office admin | Dashboard + CRUD + carousel + bulk actions | ✅ Développé |
+| Authentification avancée | JWT HttpOnly + 2FA TOTP + Remember me | ✅ Développé |
+| Système d'emails | Bienvenue, confirmation, statut, reset MDP | ✅ Développé |
 | Génération factures PDF | Téléchargement + pièce jointe | ✅ Développé |
 | Documentation technique | Architecture, API, modèles | ✅ Ce document |
 | Diagramme de Gantt | Planning du projet | ✅ `gantt.md` |

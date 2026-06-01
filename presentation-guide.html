@@ -836,10 +836,10 @@ router.<span class="fn">delete</span>(
 
 <table>
   <tr><th>Limiteur</th><th>Route</th><th>Limite</th><th>Raison</th></tr>
-  <tr><td><code>apiLimiter</code></td><td>Toutes <code>/api/*</code></td><td>200 req / 15 min</td><td>Protection générale DoS</td></tr>
-  <tr><td><code>authLimiter</code></td><td><code>/api/auth/*</code></td><td>10 req / 15 min</td><td>Blocage brute force mots de passe</td></tr>
+  <tr><td><code>apiLimiter</code></td><td>Toutes <code>/api/*</code></td><td>100 req / 15 min</td><td>Protection générale DoS</td></tr>
+  <tr><td><code>authLimiter</code></td><td><code>/api/auth/*</code></td><td>50 req / 15 min</td><td>Blocage brute force mots de passe</td></tr>
   <tr><td><code>paymentLimiter</code></td><td><code>/api/payment/*</code></td><td>5 req / 15 min</td><td>Prévention fraude carte</td></tr>
-  <tr><td><code>contactLimiter</code></td><td><code>/api/contact/*</code></td><td>20 req / 15 min</td><td>Anti-spam formulaire</td></tr>
+  <tr><td><code>contactLimiter</code></td><td><code>/api/contact/*</code></td><td>5 / heure</td><td>Anti-spam formulaire</td></tr>
 </table>
 
 
@@ -972,10 +972,10 @@ res.<span class="fn">json</span>({ clientSecret<span class="op">:</span> pi.clie
 <h3>Les 4 contextes du projet</h3>
 <table>
   <tr><th>Context</th><th>Données partagées</th><th>Utilisé par</th></tr>
-  <tr><td><code>AuthContext</code></td><td>user, loading, login(), register(), logout()</td><td>Header, pages privées, checkout</td></tr>
+  <tr><td><code>AuthContext</code></td><td>user, login(), register(), logout(), completeTwoFactorLogin()</td><td>Header, pages privées, checkout</td></tr>
   <tr><td><code>CartContext</code></td><td>cart[], addToCart(), removeFromCart(), clearCart(), cartTotal</td><td>Header (compteur), panier, checkout</td></tr>
+  <tr><td><code>LangContext</code></td><td>lang, changeLang(), t(key), isRTL</td><td>Toute l'application (i18n FR/EN/AR)</td></tr>
   <tr><td><code>WishlistContext</code></td><td>wishlist[], toggleWishlist()</td><td>Fiches produits, compte</td></tr>
-  <tr><td><code>ViewHistoryContext</code></td><td>history[], addToHistory()</td><td>Produits récemment vus</td></tr>
 </table>
 
 <div class="code-block">

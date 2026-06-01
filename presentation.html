@@ -332,6 +332,8 @@
     <span class="badge badge-green">Stripe API</span>
     <span class="badge badge-orange">JWT Auth</span>
     <span class="badge badge-orange">bcrypt</span>
+    <span class="badge badge-orange">2FA TOTP</span>
+    <span class="badge badge-blue">i18n FR/EN/AR</span>
   </div>
 </div>
 
@@ -377,15 +379,16 @@
       <div class="card-icon">🔧</div>
       <h3 style="margin-bottom:8px">Back-office &amp; Qualité</h3>
       <div class="toc-item" onclick="goTo(12)"><span class="toc-num">13</span> Back-office admin</div>
-      <div class="toc-item" onclick="goTo(13)"><span class="toc-num">14</span> Bugs corrigés</div>
-      <div class="toc-item" onclick="goTo(14)"><span class="toc-num">15</span> Avant / Après (diff)</div>
+      <div class="toc-item" onclick="goTo(13)"><span class="toc-num">14</span> Nouvelles fonctionnalités</div>
+      <div class="toc-item" onclick="goTo(14)"><span class="toc-num">15</span> Bugs corrigés</div>
+      <div class="toc-item" onclick="goTo(15)"><span class="toc-num">16</span> Avant / Après (diff)</div>
     </div>
 
     <div class="card">
       <div class="card-icon">📋</div>
       <h3 style="margin-bottom:8px">Bilan</h3>
-      <div class="toc-item" onclick="goTo(15)"><span class="toc-num">16</span> Livrables</div>
-      <div class="toc-item" onclick="goTo(16)"><span class="toc-num">17</span> Bilan &amp; Perspectives</div>
+      <div class="toc-item" onclick="goTo(16)"><span class="toc-num">17</span> Livrables</div>
+      <div class="toc-item" onclick="goTo(17)"><span class="toc-num">18</span> Bilan &amp; Perspectives</div>
     </div>
 
   </div>
@@ -954,10 +957,10 @@ module.exports <span class="op">=</span> <span class="op">{</span> roundCurrency
   <div class="eyebrow">Administration</div>
   <h2 style="margin-bottom:24px">Back-Office Admin</h2>
   <div class="cards col4" style="max-width:980px; margin-bottom:20px">
-    <div class="card"><div class="card-icon">📦</div><h3>Produits</h3><p>Lister, créer, modifier, supprimer. Tri par priorité pour mise en avant homepage.</p></div>
-    <div class="card"><div class="card-icon">📋</div><h3>Commandes</h3><p>Vue globale, détail client, changement de statut PENDING → PAID → SHIPPED.</p></div>
+    <div class="card"><div class="card-icon">📦</div><h3>Produits</h3><p>Lister, créer, modifier, supprimer. Bulk delete. Tri par priorité pour mise en avant homepage.</p></div>
+    <div class="card"><div class="card-icon">📋</div><h3>Commandes</h3><p>Vue globale, détail client, changement de statut, bulk delete. Restauration stock à l'annulation.</p></div>
     <div class="card"><div class="card-icon">💬</div><h3>Messages</h3><p>Formulaires de contact reçus, marquage lu/non-lu, historique chatbot.</p></div>
-    <div class="card"><div class="card-icon">👥</div><h3>Utilisateurs</h3><p>Liste des comptes, consultation profil, promotion admin.</p></div>
+    <div class="card"><div class="card-icon">🖼️</div><h3>Carousel</h3><p>Gestion des slides de la homepage : titre, image, lien, position, actif/inactif.</p></div>
   </div>
   <div class="cards col2" style="max-width:700px">
     <div class="card">
@@ -967,8 +970,48 @@ module.exports <span class="op">=</span> <span class="op">{</span> roundCurrency
     </div>
     <div class="card">
       <div class="card-icon">📊</div>
-      <h3>Dashboard — évolution prévue</h3>
-      <p>Histogramme ventes/jour, camembert par catégorie, paniers moyens. Base de données prête pour les requêtes d'agrégation Prisma.</p>
+      <h3>Dashboard Analytics</h3>
+      <p>Histogramme ventes/jour, camembert par catégorie, top produits, messages récents. Requêtes d'agrégation Prisma.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S11b — NOUVELLES FONCTIONNALITÉS
+════════════════════════════════════════════ -->
+<div class="slide" id="s11b">
+  <div class="eyebrow">Fonctionnalités avancées</div>
+  <h2 style="margin-bottom:24px">Nouvelles fonctionnalités implémentées</h2>
+  <div class="cards col3" style="max-width:980px">
+    <div class="card">
+      <div class="card-icon">🌍</div>
+      <h3>i18n — FR / EN / AR</h3>
+      <p><code>LangContext</code> avec <code>t(key)</code>, persistance localStorage, support RTL automatique pour l'arabe via <code>document.dir = 'rtl'</code>. Sélecteur de langue dans le Header.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔐</div>
+      <h3>2FA — Authentification à deux facteurs</h3>
+      <p>TOTP via <code>speakeasy</code>, QR code <code>qrcode</code>, token temporaire 5 min pour la 2ème étape, setup/enable/disable depuis l'espace client.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🖼️</div>
+      <h3>Carousel homepage dynamique</h3>
+      <p>Slides gérés depuis le back-office admin (titre, image, lien, position). Auto-avance 5s, navigation par points. Modèle <code>CarouselSlide</code> en BDD.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">☑️</div>
+      <h3>Bulk actions admin</h3>
+      <p>Sélection multiple (Set React) sur commandes et produits. Tout sélectionner / désélectionner. Suppression en masse.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔁</div>
+      <h3>Filtres & Re-commander</h3>
+      <p>Historique commandes filtrable (recherche, statut, année). Bouton "Re-commander" qui ajoute tous les articles d'une commande dans le panier.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔑</div>
+      <h3>Remember me + Priorité recherche</h3>
+      <p>Refresh token 30j si "Se souvenir de moi". Recherche triée : correspondance exacte → début de mot → contenu. Rate limiting désactivé hors production.</p>
     </div>
   </div>
 </div>
@@ -1124,21 +1167,22 @@ exports.<span class="fn">createOrder</span> <span class="op">=</span> <span clas
       <ul class="feat-list">
         <li><span class="check">✓</span><div><div class="label">Catalogue complet avec recherche facettée</div></div></li>
         <li><span class="check">✓</span><div><div class="label">Checkout Stripe end-to-end sécurisé</div></div></li>
-        <li><span class="check">✓</span><div><div class="label">Auth JWT + rôles admin/user</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Auth JWT + 2FA TOTP + Remember me</div></div></li>
         <li><span class="check">✓</span><div><div class="label">Persistance Prisma — commandes en SQLite</div></div></li>
-        <li><span class="check">✓</span><div><div class="label">Back-office administration</div></div></li>
-        <li><span class="check">✓</span><div><div class="label">Chatbot + formulaire de contact</div></div></li>
-        <li><span class="check">✓</span><div><div class="label">Architecture modulaire et code propre</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Back-office avec carousel, bulk actions, dashboard</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">i18n FR / EN / AR avec support RTL</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Emails transactionnels (Resend) + Factures PDF</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Cookies HttpOnly pour les tokens JWT</div></div></li>
       </ul>
     </div>
     <div style="flex:1; text-align:left;">
       <div style="font-size:.68rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--orange); margin-bottom:10px;">Évolutions possibles →</div>
       <ul class="feat-list">
-        <li><span class="future">→</span><div><div class="label">Tokens en cookies HttpOnly</div><div class="sub">Protection XSS renforcée vs localStorage</div></div></li>
-        <li><span class="future">→</span><div><div class="label">Emails transactionnels</div><div class="sub">Confirmation commande, reset mot de passe</div></div></li>
-        <li><span class="future">→</span><div><div class="label">i18n — support multilingue + RTL</div><div class="sub">FR / EN + arabe, hébreu</div></div></li>
-        <li><span class="future">→</span><div><div class="label">Dashboard analytics</div><div class="sub">Histogrammes ventes, camembert catégories</div></div></li>
         <li><span class="future">→</span><div><div class="label">Déploiement cloud</div><div class="sub">Vercel + Railway + PostgreSQL</div></div></li>
+        <li><span class="future">→</span><div><div class="label">Programme de fidélité / codes promo</div><div class="sub">Coupon Stripe, remises utilisateur</div></div></li>
+        <li><span class="future">→</span><div><div class="label">Application mobile</div><div class="sub">React Native ou PWA</div></div></li>
+        <li><span class="future">→</span><div><div class="label">Export comptable</div><div class="sub">FEC, CSV pour la comptabilité</div></div></li>
+        <li><span class="future">→</span><div><div class="label">Paiement mémorisé</div><div class="sub">Stripe Customer API + cartes enregistrées</div></div></li>
       </ul>
     </div>
   </div>
@@ -1371,6 +1415,15 @@ exports.<span class="fn">createOrder</span> <span class="op">=</span> <span clas
     <strong>Côté serveur — requireAdmin() :</strong> le middleware vérifie le rôle encodé dans le JWT. Même si quelqu'un a un token valide USER, toutes les routes <em>/api/admin/...</em> renverront 403.<br><br>
     <em>"Ne jamais faire confiance au client"</em> — c'est le principe de base de la sécurité web. La protection côté serveur est la seule qui compte vraiment.
     <div class="tip">💡 Pour tester le back-office : connectez-vous avec admin@althea.com / admin123</div>`,
+
+    // S11b — Nouvelles fonctionnalités
+    `<strong>Fonctionnalités avancées — sprint final</strong><br>
+    Ces 6 fonctionnalités ont été ajoutées après le MVP initial pour répondre aux exigences du cahier des charges "Moyen" et "Faible".<br><br>
+    <strong>i18n :</strong> LangContext avec un objet de traductions imbriqué — <code>t('home.hero_title')</code>. L'arabe (AR) bascule <code>document.dir = 'rtl'</code> au niveau du layout global. Persistance dans localStorage.<br><br>
+    <strong>2FA :</strong> Flux en deux étapes — login normal → si 2FA activé, retourne un <em>tempToken</em> JWT 5 min → le client saisit le code TOTP → <em>completeTwoFactorLogin</em> émet les vrais tokens. Setup depuis l'espace compte avec QR code scannable.<br><br>
+    <strong>Remember me :</strong> Le refresh token passe de 7j à 30j si la case est cochée. Un seul paramètre booléen dans <code>issueTokens(res, userId, role, rememberMe)</code>.<br><br>
+    <strong>Bulk admin :</strong> <code>Set</code> React pour stocker les IDs sélectionnés — <code>Set.has()</code> est O(1). Mise à jour atomique avec spread : <code>new Set([...prev, id])</code>.
+    <div class="tip">💡 Question jury : "Pourquoi Set et pas Array ?" → Set garantit l'unicité et les opérations has/add/delete en O(1) plutôt que O(n) pour Array.includes().</div>`,
 
     // S12 — Bugs corrigés
     `<strong>Démarche qualité</strong><br>
