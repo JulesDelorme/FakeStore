@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Althea Systems — Guide technique</title>
+<style>
+  /* ── Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent: #3a54c4;
+    --accent-light: #eef0fc;
+    --green: #1a7f4b;
+    --green-light: #eaf7ef;
+    --orange: #b85c00;
+    --orange-light: #fff4e6;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --gray: #64748b;
+    --gray-light: #f8fafc;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --muted: #64748b;
+  }
+
+  html { font-size: 14px; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: var(--text);
+    background: white;
+    line-height: 1.7;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+
+  /* ── Print ── */
+  @media print {
+    body { padding: 0; font-size: 11.5px; }
+    .page-break { page-break-before: always; }
+    .no-break    { page-break-inside: avoid; }
+    a { text-decoration: none; color: inherit; }
+    .print-hide { display: none; }
+    pre, .code-block { page-break-inside: avoid; }
+  }
+
+  /* ── Cover ── */
+  .cover {
+    text-align: center;
+    padding: 60px 0 50px;
+    border-bottom: 3px solid var(--accent);
+    margin-bottom: 48px;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 20px;
+  }
+  .cover h1 {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .cover h2 {
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--muted);
+    margin-bottom: 28px;
+    border: none;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .cover-tags { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .tag {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: .72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1.5px solid var(--border);
+    color: var(--gray);
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--gray-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 48px;
+  }
+  .toc-title {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .toc ol { padding-left: 20px; columns: 2; column-gap: 32px; }
+  .toc li { font-family: 'Segoe UI', sans-serif; font-size: .88rem; margin-bottom: 5px; color: var(--muted); }
+  .toc li span { color: var(--text); }
+
+  /* ── Section headers ── */
+  h2 {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 48px 0 6px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent);
+    letter-spacing: -.01em;
+  }
+  h2 .section-num {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    margin-right: 10px;
+    vertical-align: middle;
+    font-family: 'Segoe UI', sans-serif;
+    letter-spacing: .04em;
+  }
+  h3 {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 24px 0 8px;
+  }
+  h4 {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 16px 0 6px;
+  }
+
+  /* ── Body text ── */
+  p { margin-bottom: 12px; }
+  ul, ol { padding-left: 22px; margin-bottom: 12px; }
+  li { margin-bottom: 5px; }
+  strong { font-weight: 700; }
+  em { font-style: italic; color: var(--muted); }
+
+  /* ── Code ── */
+  code {
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: .83em;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+  .code-block {
+    background: #0f1117;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 14px 0;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: #1a1d27;
+    border-bottom: 1px solid #2a2d3a;
+  }
+  .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .code-filename { font-family: 'SF Mono', monospace; font-size: .72rem; color: #6b7a99; margin-left: 4px; }
+  pre {
+    padding: 14px 16px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: .82rem;
+    line-height: 1.65;
+    color: #abb2bf;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  /* syntax */
+  .kw  { color: #c792ea; }
+  .str { color: #c3e88d; }
+  .fn  { color: #82aaff; }
+  .cmt { color: #546e7a; font-style: italic; }
+  .num { color: #f78c6c; }
+  .op  { color: #89ddff; }
+  .tp  { color: #ffcb6b; }
+
+  /* ── Callout boxes ── */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: .88rem;
+    line-height: 1.6;
+  }
+  .callout-icon { font-size: 1.1rem; margin-right: 8px; }
+  .callout.info    { background: var(--accent-light); border-left: 4px solid var(--accent); }
+  .callout.success { background: var(--green-light);  border-left: 4px solid var(--green); }
+  .callout.warning { background: var(--orange-light); border-left: 4px solid var(--orange); }
+  .callout.danger  { background: var(--red-light);    border-left: 4px solid var(--red); }
+  .callout-title   { font-weight: 700; display: block; margin-bottom: 4px; }
+
+  /* ── Comparison table ── */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .compare-box { border-radius: 8px; padding: 14px 16px; font-family: 'Segoe UI', sans-serif; font-size: .85rem; }
+  .compare-box.bad  { background: var(--red-light);   border: 1px solid #fca5a5; }
+  .compare-box.good { background: var(--green-light); border: 1px solid #86efac; }
+  .compare-box h4   { margin: 0 0 8px; font-size: .82rem; }
+  .compare-box.bad  h4 { color: var(--red); }
+  .compare-box.good h4 { color: var(--green); }
+
+  /* ── Schema diagram ── */
+  .schema {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .schema-table {
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    flex: 1;
+    min-width: 160px;
+  }
+  .schema-table-header {
+    background: var(--accent);
+    color: white;
+    font-size: .78rem;
+    font-weight: 700;
+    padding: 6px 12px;
+  }
+  .schema-field {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 12px;
+    font-size: .75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .schema-field:last-child { border-bottom: none; }
+  .field-name { color: var(--text); font-weight: 500; }
+  .field-type { color: var(--accent); font-family: monospace; }
+  .field-pk   { color: var(--orange); font-weight: 700; }
+  .field-fk   { color: var(--green); }
+
+  /* ── Flow ── */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 14px 0;
+    flex-wrap: wrap;
+  }
+  .flow-box {
+    background: var(--gray-light);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: .8rem;
+    font-weight: 600;
+    text-align: center;
+    flex: 1;
+    min-width: 80px;
+  }
+  .flow-box.hl { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .flow-box sub { display: block; font-weight: 400; font-size: .68rem; color: var(--muted); margin-top: 2px; }
+  .flow-arrow { color: var(--muted); font-size: 1.2rem; padding: 0 4px; flex-shrink: 0; }
+
+  /* ── HTTP table ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: .85rem;
+  }
+  th {
+    background: var(--gray-light);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  td { padding: 8px 12px; border: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #fafafa; }
+  .method { font-family: monospace; font-size: .8rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+  .get    { background: #dbeafe; color: #1d4ed8; }
+  .post   { background: #dcfce7; color: #15803d; }
+  .put    { background: #fef9c3; color: #854d0e; }
+  .delete { background: #fee2e2; color: #991b1b; }
+
+  /* ── Separator ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: .78rem;
+    color: var(--muted);
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Print button ── */
+  .print-btn {
+    position: fixed;
+    top: 20px; right: 20px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(58,84,196,.3);
+    z-index: 100;
+  }
+  .print-btn:hover { background: #2c44a8; }
+</style>
+</head>
+<body>
+
+<button class="print-btn print-hide" onclick="window.print()">🖨️ Exporter en PDF</button>
+
+<!-- ══════════════════════════════════════════
+     COUVERTURE
+══════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">Bachelor CPI — Développement 2025-2026</div>
+  <h1>Althea Systems</h1>
+  <h2>Guide technique — Concepts & Architecture</h2>
+  <div class="cover-tags">
+    <span class="tag">CORS</span>
+    <span class="tag">CRUD</span>
+    <span class="tag">REST API</span>
+    <span class="tag">JWT</span>
+    <span class="tag">bcrypt</span>
+    <span class="tag">Prisma ORM</span>
+    <span class="tag">Rate Limiting</span>
+    <span class="tag">Stripe</span>
+    <span class="tag">React Context</span>
+    <span class="tag">Middleware</span>
+    <span class="tag">SQLite</span>
+  </div>
+</div>
+
+<!-- TABLE DES MATIÈRES -->
+<div class="toc">
+  <div class="toc-title">Table des matières</div>
+  <ol>
+    <li><span>CORS — Cross-Origin Resource Sharing</span></li>
+    <li><span>CRUD — Les 4 opérations de base</span></li>
+    <li><span>REST API — Architecture et conventions</span></li>
+    <li><span>JWT — JSON Web Token</span></li>
+    <li><span>bcrypt — Hachage des mots de passe</span></li>
+    <li><span>Middleware — Pipeline Express.js</span></li>
+    <li><span>Rate Limiting — Protection des routes</span></li>
+    <li><span>Prisma ORM — Base de données</span></li>
+    <li><span>Stripe — Flux de paiement</span></li>
+    <li><span>React Context — État global</span></li>
+    <li><span>Authentification vs Autorisation</span></li>
+    <li><span>Architecture du projet</span></li>
+  </ol>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     1. CORS
+══════════════════════════════════════════ -->
+<h2><span class="section-num">01</span>CORS — Cross-Origin Resource Sharing</h2>
+
+<h3>Qu'est-ce que CORS ?</h3>
+<p>Les navigateurs web appliquent une règle de sécurité appelée <strong>Same-Origin Policy</strong> (politique de même origine) : un site web sur <code>http://localhost:3000</code> n'a normalement pas le droit de faire des requêtes vers <code>http://localhost:3002</code>, car l'origine (port) est différente. CORS est le mécanisme qui permet à un serveur d'autoriser explicitement certaines origines à accéder à ses ressources.</p>
+
+<div class="callout warning">
+  <span class="callout-title"><span class="callout-icon">⚠️</span>Pourquoi c'est important dans Althea Systems</span>
+  Le frontend Next.js tourne sur le port 3000, l'API Express sur le port 3002. Sans configuration CORS, tous les appels API depuis le navigateur seraient bloqués — l'application ne fonctionnerait pas.
+</div>
+
+<h3>Configuration dans le projet</h3>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dot" style="background:#ff5f57"></div>
+    <div class="code-dot" style="background:#febc2e"></div>
+    <div class="code-dot" style="background:#28c840"></div>
+    <span class="code-filename">server/server.js</span>
+  </div>
+<pre><span class="cmt">// On autorise uniquement l'origine connue, pas toutes les origines (*)</span>
+app.<span class="fn">use</span>(<span class="fn">cors</span>({
+  origin<span class="op">:</span> process.env.<span class="tp">CORS_ORIGIN</span> <span class="op">||</span> <span class="str">'http://localhost:3000'</span><span class="op">,</span>
+  credentials<span class="op">:</span> <span class="kw">true</span>   <span class="cmt">// permet l'envoi de cookies</span>
+}));</pre>
+</div>
+
+<h3>Comment ça fonctionne concrètement</h3>
+<div class="flow-diagram">
+  <div class="flow-box">Navigateur<sub>localhost:3000</sub></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box hl">Requête HTTP<sub>OPTIONS (preflight)</sub></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box">Serveur<sub>localhost:3002</sub></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box hl">Réponse<sub>Access-Control-Allow-Origin</sub></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box">Requête autorisée ✓</div>
+</div>
+
+<p>Pour les requêtes complexes (POST avec JSON), le navigateur envoie d'abord une requête <strong>preflight</strong> de type OPTIONS pour demander au serveur si l'opération est autorisée. Si le serveur répond avec les bons headers CORS, la vraie requête est envoyée.</p>
+
+<div class="compare">
+  <div class="compare-box bad">
+    <h4>❌ CORS trop permissif (à éviter)</h4>
+    <code>origin: '*'</code><br>
+    Autorise n'importe quel site à appeler votre API — dangereux en production.
+  </div>
+  <div class="compare-box good">
+    <h4>✓ CORS restreint (notre approche)</h4>
+    <code>origin: 'http://localhost:3000'</code><br>
+    Seul notre frontend peut appeler l'API. En production, on mettrait l'URL de production.
+  </div>
+</div>
+
+<h4>Headers CORS importants</h4>
+<table>
+  <tr><th>Header</th><th>Rôle</th><th>Valeur dans notre projet</th></tr>
+  <tr><td><code>Access-Control-Allow-Origin</code></td><td>Quelle origine est autorisée</td><td><code>http://localhost:3000</code></td></tr>
+  <tr><td><code>Access-Control-Allow-Methods</code></td><td>Méthodes HTTP autorisées</td><td>GET, POST, PUT, DELETE</td></tr>
+  <tr><td><code>Access-Control-Allow-Credentials</code></td><td>Cookies autorisés</td><td><code>true</code></td></tr>
+</table>
+
+<div class="callout info">
+  <span class="callout-title"><span class="callout-icon">💡</span>Astuce proxy utilisée dans le projet</span>
+  Pour éviter les problèmes CORS en développement, on a aussi configuré un <strong>proxy dans Next.js</strong> (<code>next.config.mjs</code>) : toutes les requêtes vers <code>/api/*</code> sont redirigées vers <code>localhost:3002/api/*</code>. Depuis le navigateur, tout semble venir de la même origine — CORS n'est plus un problème.
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     2. CRUD
+══════════════════════════════════════════ -->
+<div class="page-break"></div>
+<h2><span class="section-num">02</span>CRUD — Les 4 opérations de base</h2>
+
+<h3>Définition</h3>
+<p><strong>CRUD</strong> est l'acronyme des 4 opérations fondamentales sur les données : <strong>C</strong>reate, <strong>R</strong>ead, <strong>U</strong>pdate, <strong>D</strong>elete. Ces 4 opérations correspondent directement aux méthodes HTTP d'une API REST et aux commandes SQL.</p>
+
+<table>
+  <tr><th>CRUD</th><th>HTTP</th><th>SQL</th><th>Prisma</th><th>Exemple dans le projet</th></tr>
+  <tr>
+    <td><strong>Create</strong></td>
+    <td><span class="method post">POST</span></td>
+    <td><code>INSERT</code></td>
+    <td><code>prisma.order.create()</code></td>
+    <td>Créer une commande après paiement</td>
+  </tr>
+  <tr>
+    <td><strong>Read</strong></td>
+    <td><span class="method get">GET</span></td>
+    <td><code>SELECT</code></td>
+    <td><code>prisma.order.findMany()</code></td>
+    <td>Lister les commandes d'un utilisateur</td>
+  </tr>
+  <tr>
+    <td><strong>Update</strong></td>
+    <td><span class="method put">PUT/PATCH</span></td>
+    <td><code>UPDATE</code></td>
+    <td><code>prisma.order.update()</code></td>
+    <td>Changer le statut d'une commande (admin)</td>
+  </tr>
+  <tr>
+    <td><strong>Delete</strong></td>
+    <td><span class="method delete">DELETE</span></td>
+    <td><code>DELETE</code></td>
+    <td><code>prisma.product.delete()</code></td>
+    <td>Supprimer un produit depuis le back-office</td>
+  </tr>
+</table>
+
+<h3>Exemple concret — CRUD Produits dans le back-office</h3>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dot" style="background:#ff5f57"></div>
+    <div class="code-dot" style="background:#febc2e"></div>
+    <div class="code-dot" style="background:#28c840"></div>
+    <span class="code-filename">server/routes/admin.js — les 4 opérations</span>
+  </div>
+<pre><span class="cmt">// READ — lire tous les produits</span>
+router.<span class="fn">get</span>(<span class="str">'/products'</span><span class="op">,</span> authenticate<span class="op">,</span> requireAdmin<span class="op">,</span> adminController.<span class="fn">getProducts</span>);
+
+<span class="cmt">// CREATE — ajouter un nouveau produit</span>
+router.<span class="fn">post</span>(<span class="str">'/products'</span><span class="op">,</span> authenticate<span class="op">,</span> requireAdmin<span class="op">,</span> adminController.<span class="fn">createProduct</span>);
+
+<span class="cmt">// UPDATE — modifier un produit existant</span>
+router.<span class="fn">put</span>(<span class="str">'/products/:id'</span><span class="op">,</span> authenticate<span class="op">,</span> requireAdmin<span class="op">,</span> adminController.<span class="fn">updateProduct</span>);
+
+<span class="cmt">// DELETE — supprimer un produit</span>
+router.<span class="fn">delete</span>(<span class="str">'/products/:id'</span><span class="op">,</span> authenticate<span class="op">,</span> requireAdmin<span class="op">,</span> adminController.<span class="fn">deleteProduct</span>);</pre>
+</div>
+
+<h3>CRUD et base de données — avec Prisma</h3>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dot" style="background:#ff5f57"></div>
+    <div class="code-dot" style="background:#febc2e"></div>
+    <div class="code-dot" style="background:#28c840"></div>
+    <span class="code-filename">Exemples Prisma — les 4 opérations</span>
+  </div>
+<pre><span class="cmt">// CREATE</span>
+<span class="kw">const</span> order <span class="op">=</span> <span class="kw">await</span> prisma.order.<span class="fn">create</span>({ data<span class="op">: {</span> userId<span class="op">,</span> total<span class="op">,</span> status<span class="op">:</span> <span class="str">'PENDING'</span> <span class="op">}</span> });
+
+<span class="cmt">// READ — un seul enregistrement</span>
+<span class="kw">const</span> order <span class="op">=</span> <span class="kw">await</span> prisma.order.<span class="fn">findUnique</span>({ where<span class="op">: {</span> id<span class="op">:</span> orderId <span class="op">}</span> });
+
+<span class="cmt">// READ — plusieurs enregistrements avec filtre et tri</span>
+<span class="kw">const</span> orders <span class="op">=</span> <span class="kw">await</span> prisma.order.<span class="fn">findMany</span>({
+  where<span class="op">: {</span> userId <span class="op">},</span>
+  orderBy<span class="op">: {</span> createdAt<span class="op">:</span> <span class="str">'desc'</span> <span class="op">},</span>
+});
+
+<span class="cmt">// UPDATE</span>
+<span class="kw">await</span> prisma.order.<span class="fn">update</span>({ where<span class="op">: {</span> id <span class="op">},</span> data<span class="op">: {</span> status<span class="op">:</span> <span class="str">'PAID'</span> <span class="op">}</span> });
+
+<span class="cmt">// DELETE</span>
+<span class="kw">await</span> prisma.product.<span class="fn">delete</span>({ where<span class="op">: {</span> id <span class="op">}</span> });</pre>
+</div>
+
+<div class="callout success">
+  <span class="callout-title"><span class="callout-icon">✓</span>Prisma génère le SQL automatiquement</span>
+  <code>prisma.order.create()</code> génère <code>INSERT INTO "Order" (...) VALUES (...)</code> sans que vous ayez à écrire du SQL. Et si vous faites une faute dans le nom d'un champ, l'erreur apparaît à l'écriture du code, pas à l'exécution.
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     3. REST API
+══════════════════════════════════════════ -->
+<div class="page-break"></div>
+<h2><span class="section-num">03</span>REST API — Architecture et conventions</h2>
+
+<h3>Qu'est-ce qu'une API REST ?</h3>
+<p><strong>REST</strong> (Representational State Transfer) est un style d'architecture pour les API web. Une API REST expose des <strong>ressources</strong> (utilisateurs, produits, commandes) via des URLs, et utilise les méthodes HTTP standard pour les manipuler.</p>
+
+<h4>Les 6 contraintes REST</h4>
+<ul>
+  <li><strong>Stateless</strong> : chaque requête contient toutes les informations nécessaires (le JWT est envoyé à chaque requête, le serveur ne garde pas de session).</li>
+  <li><strong>Interface uniforme</strong> : URLs cohérentes, méthodes HTTP standardisées.</li>
+  <li><strong>Client-Serveur</strong> : le frontend et le backend sont séparés et indépendants.</li>
+  <li><strong>Mise en cache</strong> : les réponses peuvent être cachées (ex: liste des produits).</li>
+  <li><strong>Système en couches</strong> : le client ne sait pas s'il parle directement au serveur ou à un proxy.</li>
+  <li><strong>Code à la demande</strong> (optionnel) : le serveur peut envoyer du code exécutable.</li>
+</ul>
+
+<h3>Les 8 routes API du projet</h3>
+<table>
+  <tr><th>Domaine</th><th>Méthode</th><th>Endpoint</th><th>Description</th><th>Auth</th></tr>
+  <tr><td><strong>Auth</strong></td><td><span class="method post">POST</span></td><td><code>/api/auth/register</code></td><td>Créer un compte</td><td>Non</td></tr>
+  <tr><td><strong>Auth</strong></td><td><span class="method post">POST</span></td><td><code>/api/auth/login</code></td><td>Se connecter</td><td>Non</td></tr>
+  <tr><td><strong>Produits</strong></td><td><span class="method get">GET</span></td><td><code>/api/products</code></td><td>Catalogue avec filtres</td><td>Non</td></tr>
+  <tr><td><strong>Produits</strong></td><td><span class="method get">GET</span></td><td><code>/api/products/:id</code></td><td>Détail d'un produit</td><td>Non</td></tr>
+  <tr><td><strong>Commandes</strong></td><td><span class="method post">POST</span></td><td><code>/api/orders</code></td><td>Créer une commande</td><td>JWT</td></tr>
+  <tr><td><strong>Commandes</strong></td><td><span class="method get">GET</span></td><td><code>/api/orders/user/:userId</code></td><td>Commandes d'un user</td><td>JWT</td></tr>
+  <tr><td><strong>Paiement</strong></td><td><span class="method post">POST</span></td><td><code>/api/payment/create-payment-intent</code></td><td>Initialiser Stripe</td><td>Non</td></tr>
+  <tr><td><strong>Admin</strong></td><td><span class="method get">GET</span></td><td><code>/api/admin/products</code></td><td>Gestion produits</td><td>ADMIN</td></tr>
+  <tr><td><strong>Reviews</strong></td><td><span class="method post">POST</span></td><td><code>/api/reviews</code></td><td>Poster un avis</td><td>JWT</td></tr>
+  <tr><td><strong>Contact</strong></td><td><span class="method post">POST</span></td><td><code>/api/contact</code></td><td>Envoyer un message</td><td>Non</td></tr>
+</table>
+
+<h3>Structure d'une requête / réponse</h3>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dot" style="background:#ff5f57"></div>
+    <span class="code-filename">Exemple — POST /api/orders</span>
+  </div>
+<pre><span class="cmt">// Requête envoyée par le client</span>
+<span class="tp">POST</span> /api/orders  HTTP/1.1
+Authorization<span class="op">:</span> Bearer eyJhbGciOiJIUzI1NiJ9...
+Content-Type<span class="op">:</span> application/json
+
+{
+  <span class="str">"items"</span><span class="op">:</span> [{ <span class="str">"productId"</span><span class="op">:</span> <span class="num">5</span>, <span class="str">"quantity"</span><span class="op">:</span> <span class="num">2</span> }],
+  <span class="str">"shippingAddress"</span><span class="op">:</span> { <span class="str">"city"</span><span class="op">:</span> <span class="str">"Paris"</span><span class="op">,</span> <span class="str">"zip"</span><span class="op">:</span> <span class="str">"75001"</span> },
+  <span class="str">"stripePaymentId"</span><span class="op">:</span> <span class="str">"pi_3Qx..."</span>
+}
+
+<span class="cmt">// Réponse du serveur — 201 Created</span>
+{
+  <span class="str">"id"</span><span class="op">:</span> <span class="num">42</span>,
+  <span class="str">"userId"</span><span class="op">:</span> <span class="num">7</span>,
+  <span class="str">"total"</span><span class="op">:</span> <span class="num">13440.00</span>,
+  <span class="str">"status"</span><span class="op">:</span> <span class="str">"PENDING"</span>,
+  <span class="str">"createdAt"</span><span class="op">:</span> <span class="str">"2025-06-01T14:32:10.000Z"</span>
+}</pre>
+</div>
+
+<div class="callout info">
+  <span class="callout-title"><span class="callout-icon">💡</span>Codes HTTP utilisés dans le projet</span>
+  <code>200 OK</code> — succès · <code>201 Created</code> — ressource créée · <code>400 Bad Request</code> — données invalides · <code>401 Unauthorized</code> — token manquant/invalide · <code>403 Forbidden</code> — accès refusé (non-admin) · <code>404 Not Found</code> — ressource introuvable · <code>500 Internal Server Error</code> — erreur serveur
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     4. JWT
+══════════════════════════════════════════ -->
+<div class="page-break"></div>
+<h2><span class="section-num">04</span>JWT — JSON Web Token</h2>
+
+<h3>Qu'est-ce qu'un JWT ?</h3>
+<p>Un <strong>JSON Web Token</strong> est une chaîne de caractères encodée en Base64 qui contient des informations (claims) signées cryptographiquement. Il permet à un serveur de vérifier l'identité d'un utilisateur sans avoir à stocker de session en base de données.</p>
+
+<h4>Structure d'un JWT — 3 parties séparées par un point</h4>
+<div class="code-block">
+  <div class="code-header">
+    <span class="code-filename">Structure d'un JWT</span>
+  </div>
+<pre><span class="cmt">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</span>   <span class="fn">← Header (algo + type)</span>
+<span class="op">.</span>
+<span class="str">eyJ1c2VySWQiOjcsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzE3MjUyMzAwfQ</span>   <span class="fn">← Payload (données)</span>
+<span class="op">.</span>
+<span class="kw">SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</span>   <span class="fn">← Signature (vérification)</span></pre>
+</div>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="code-filename">Payload décodé (les informations contenues)</span>
+  </div>
+<pre>{
+  <span class="str">"userId"</span><span class="op">:</span> <span class="num">7</span>,        <span class="cmt">// id de l'utilisateur</span>
+  <span class="str">"role"</span><span class="op">:</span> <span class="str">"USER"</span>,      <span class="cmt">// rôle (USER ou ADMIN)</span>
+  <span class="str">"iat"</span><span class="op">:</span> <span class="num">1717252300</span>,  <span class="cmt">// issued at — date de création</span>
+  <span class="str">"exp"</span><span class="op">:</span> <span class="num">1717857100</span>   <span class="cmt">// expires — date d'expiration (7 jours)</span>
+}</pre>
+</div>
+
+<h3>Création et vérification dans le projet</h3>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dot" style="background:#ff5f57"></div>
+    <span class="code-filename">server/controllers/auth.js</span>
+  </div>
+<pre><span class="cmt">// Création du token lors du login / register</span>
+<span class="kw">const</span> token <span class="op">=</span> jwt.<span class="fn">sign</span>(
+  { userId<span class="op">:</span> user.id, role<span class="op">:</span> user.role },   <span class="cmt">// payload</span>
+  process.env.<span class="tp">JWT_SECRET</span>,                   <span class="cmt">// clé secrète</span>
+  { expiresIn<span class="op">:</span> <span class="str">'7d'</span> }                        <span class="cmt">// durée de vie</span>
+);
+
+<span class="cmt">// Vérification dans le middleware authenticate()</span>
+<span class="kw">const</span> decoded <span class="op">=</span> jwt.<span class="fn">verify</span>(token, process.env.<span class="tp">JWT_SECRET</span>);
+req.user <span class="op">=</span> decoded;  <span class="cmt">// { userId: 7, role: "USER", iat: ..., exp: ... }</span></pre>
+</div>
+
+<div class="compare">
+  <div class="compare-box bad">
+    <h4>❌ Sessions côté serveur (ancienne approche)</h4>
+    Le serveur stocke les sessions en mémoire ou en base. Si le serveur redémarre, toutes les sessions sont perdues. Ne scale pas sur plusieurs serveurs.
+  </div>
+  <div class="compare-box good">
+    <h4>✓ JWT (notre approche)</h4>
+    Le token est stocké côté client (localStorage). Le serveur n'a besoin que de la clé secrète pour vérifier. Fonctionne avec plusieurs serveurs.
+  </div>
+</div>
+
+<div class="callout warning">
+  <span class="callout-title"><span class="callout-icon">⚠️</span>Limitation connue — localStorage</span>
+  Dans ce projet, le JWT est stocké dans <code>localStorage</code>. C'est pratique mais vulnérable aux attaques XSS (Cross-Site Scripting). En production, on stockerait le token dans un cookie <code>HttpOnly</code> — inaccessible depuis JavaScript, donc protégé contre XSS.
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     5. BCRYPT
+══════════════════════════════════════════ -->
+<h2><span class="section-num">05</span>bcrypt — Hachage des mots de passe</h2>
+
+<h3>Pourquoi ne pas stocker les mots de passe en clair ?</h3>
+<p>Si la base de données est compromise, les mots de passe en clair sont directement exposés. Le <strong>hachage</strong> transforme un mot de passe en une chaîne irréversible — même en ayant accès à la base, il est impossible de retrouver le mot de passe original.</p>
+
+<h4>Ce que fait bcrypt</h4>
+<ol>
+  <li>Il applique une fonction de hachage (dérivée de Blowfish) au mot de passe.</li>
+  <li>Il ajoute un <strong>sel aléatoire</strong> (salt) unique pour chaque mot de passe — deux mots de passe identiques produisent des hashs différents.</li>
+  <li>Il répète l'opération un nombre de fois défini par le <strong>cost factor</strong> (rounds). Dans le projet : <code>rounds = 10</code>, soit 2¹⁰ = 1024 itérations — suffisamment lent pour décourager les attaques par force brute.</li>
+</ol>
+
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dot" style="background:#ff5f57"></div>
+    <span class="code-filename">server/controllers/auth.js</span>
+  </div>
+<pre><span class="cmt">// À l'inscription — hachage du mot de passe</span>
+<span class="kw">const</span> hashedPassword <span class="op">=</span> <span class="kw">await</span> bcrypt.<span class="fn">hash</span>(password, <span class="num">10</span>);
+<span class="cmt">// hashedPassword = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"</span>
+<span class="cmt">// Le "10" dans le hash indique le nombre de rounds</span>
+
+<span class="kw">await</span> prisma.user.<span class="fn">create</span>({ data<span class="op">: {</span> email<span class="op">,</span> password<span class="op">:</span> hashedPassword <span class="op">}</span> });
+
+<span class="cmt">// Au login — comparaison avec le hash stocké</span>
+<span class="kw">const</span> isMatch <span class="op">=</span> <span class="kw">await</span> bcrypt.<span class="fn">compare</span>(password, user.password);
+<span class="cmt">// bcrypt.compare() re-hache le mot de passe fourni et compare — pas de déchiffrement</span>
+<span class="kw">if</span> <span class="op">(!</span>isMatch<span class="op">)</span> <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">401</span>).<span class="fn">json</span>({ error<span class="op">:</span> <span class="str">'Invalid credentials'</span> });</pre>
+</div>
+
+<div class="callout success">
+  <span class="callout-title"><span class="callout-icon">✓</span>Même message d'erreur pour email et mot de passe</span>
+  Le projet renvoie "Invalid credentials" que l'email soit introuvable ou que le mot de passe soit incorrect. C'est intentionnel — si on distinguait les deux cas, un attaquant pourrait deviner quels emails sont enregistrés (user enumeration attack).
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     6. MIDDLEWARE
+══════════════════════════════════════════ -->
+<div class="page-break"></div>
+<h2><span class="section-num">06</span>Middleware — Pipeline Express.js</h2>
+
+<h3>Qu'est-ce qu'un middleware ?</h3>
+<p>En Express.js, un <strong>middleware</strong> est une fonction qui s'exécute entre la réception de la requête et l'envoi de la réponse. Les middlewares forment une chaîne : chacun peut modifier la requête, la réponse, ou passer la main au suivant avec <code>next()</code>.</p>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="code-filename">Anatomie d'un middleware Express</span>
+  </div>
+<pre><span class="kw">function</span> <span class="fn">monMiddleware</span>(req<span class="op">,</span> res<span class="op">,</span> next) {
+  <span class="cmt">// req   = la requête HTTP entrante</span>
+  <span class="cmt">// res   = la réponse HTTP à envoyer</span>
+  <span class="cmt">// next  = appeler pour passer au middleware suivant</span>
+
+  <span class="kw">if</span> (<span class="cmt">/* condition invalide */</span>) {
+    <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">401</span>).<span class="fn">json</span>({ error<span class="op">:</span> <span class="str">'Non autorisé'</span> }); <span class="cmt">// stoppe la chaîne</span>
+  }
+
+  <span class="fn">next</span>();  <span class="cmt">// continue vers le middleware ou controller suivant</span>
+}</pre>
+</div>
+
+<h3>Le pipeline de middlewares dans le projet</h3>
+<p>Pour une route protégée admin comme <code>DELETE /api/admin/products/:id</code>, voici la chaîne complète :</p>
+
+<div class="flow-diagram">
+  <div class="flow-box">Requête<sub>client</sub></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box hl">CORS<sub>origine ?</sub></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box hl">apiLimiter<sub>quota ?</sub></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box hl">authenticate()<sub>JWT valide ?</sub></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box hl">requireAdmin()<sub>rôle ADMIN ?</sub></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box">Controller<sub>logique métier</sub></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box">Réponse</div>
+</div>
+
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dot" style="background:#ff5f57"></div>
+    <span class="code-filename">server/routes/admin.js — middleware en chaîne</span>
+  </div>
+<pre><span class="cmt">// authenticate() et requireAdmin() sont des middlewares passés en arguments</span>
+router.<span class="fn">delete</span>(
+  <span class="str">'/products/:id'</span>,
+  authenticate,      <span class="cmt">// 1. vérifie le JWT</span>
+  requireAdmin,      <span class="cmt">// 2. vérifie le rôle ADMIN</span>
+  adminController.<span class="fn">deleteProduct</span>  <span class="cmt">// 3. exécute si tout est ok</span>
+);</pre>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     7. RATE LIMITING
+══════════════════════════════════════════ -->
+<h2><span class="section-num">07</span>Rate Limiting — Protection des routes</h2>
+
+<h3>Pourquoi limiter le débit ?</h3>
+<p>Sans rate limiting, un attaquant peut envoyer des milliers de requêtes par seconde pour : tenter de deviner des mots de passe (brute force), surcharger le serveur (DoS), ou scraper toute la base de données. Le rate limiting impose une limite sur le nombre de requêtes qu'une IP peut envoyer dans un intervalle de temps.</p>
+
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dot" style="background:#ff5f57"></div>
+    <span class="code-filename">server/middleware/rateLimiter.js</span>
+  </div>
+<pre><span class="kw">const</span> { rateLimit } <span class="op">=</span> <span class="fn">require</span>(<span class="str">'express-rate-limit'</span>);
+
+<span class="cmt">// Limiteur global — toutes les routes /api</span>
+<span class="kw">const</span> apiLimiter <span class="op">=</span> <span class="fn">rateLimit</span>({
+  windowMs<span class="op">:</span> <span class="num">15</span> <span class="op">*</span> <span class="num">60</span> <span class="op">*</span> <span class="num">1000</span>,  <span class="cmt">// fenêtre de 15 minutes</span>
+  max<span class="op">:</span> <span class="num">200</span>,                   <span class="cmt">// 200 requêtes max par IP</span>
+});
+
+<span class="cmt">// Limiteur strict — routes d'authentification (protection brute force)</span>
+<span class="kw">const</span> authLimiter <span class="op">=</span> <span class="fn">rateLimit</span>({
+  windowMs<span class="op">:</span> <span class="num">15</span> <span class="op">*</span> <span class="num">60</span> <span class="op">*</span> <span class="num">1000</span>,
+  max<span class="op">:</span> <span class="num">10</span>,  <span class="cmt">// seulement 10 tentatives de connexion par 15 min</span>
+});
+
+<span class="cmt">// Limiteur paiement — très strict (protection fraude)</span>
+<span class="kw">const</span> paymentLimiter <span class="op">=</span> <span class="fn">rateLimit</span>({
+  windowMs<span class="op">:</span> <span class="num">15</span> <span class="op">*</span> <span class="num">60</span> <span class="op">*</span> <span class="num">1000</span>,
+  max<span class="op">:</span> <span class="num">5</span>,   <span class="cmt">// 5 tentatives de paiement max par 15 min</span>
+});</pre>
+</div>
+
+<table>
+  <tr><th>Limiteur</th><th>Route</th><th>Limite</th><th>Raison</th></tr>
+  <tr><td><code>apiLimiter</code></td><td>Toutes <code>/api/*</code></td><td>200 req / 15 min</td><td>Protection générale DoS</td></tr>
+  <tr><td><code>authLimiter</code></td><td><code>/api/auth/*</code></td><td>10 req / 15 min</td><td>Blocage brute force mots de passe</td></tr>
+  <tr><td><code>paymentLimiter</code></td><td><code>/api/payment/*</code></td><td>5 req / 15 min</td><td>Prévention fraude carte</td></tr>
+  <tr><td><code>contactLimiter</code></td><td><code>/api/contact/*</code></td><td>20 req / 15 min</td><td>Anti-spam formulaire</td></tr>
+</table>
+
+
+<!-- ══════════════════════════════════════════
+     8. PRISMA ORM
+══════════════════════════════════════════ -->
+<div class="page-break"></div>
+<h2><span class="section-num">08</span>Prisma ORM — Base de données</h2>
+
+<h3>Qu'est-ce qu'un ORM ?</h3>
+<p>Un <strong>ORM</strong> (Object-Relational Mapper) fait le lien entre les objets JavaScript et les tables d'une base de données relationnelle. Au lieu d'écrire du SQL manuellement, on utilise des méthodes JavaScript — l'ORM génère le SQL correspondant.</p>
+
+<h3>Le schéma de données du projet</h3>
+<div class="schema">
+  <div class="schema-table">
+    <div class="schema-table-header">User</div>
+    <div class="schema-field"><span class="field-name field-pk">id</span><span class="field-type">Int @id</span></div>
+    <div class="schema-field"><span class="field-name">email</span><span class="field-type">String @unique</span></div>
+    <div class="schema-field"><span class="field-name">password</span><span class="field-type">String</span></div>
+    <div class="schema-field"><span class="field-name">name</span><span class="field-type">String</span></div>
+    <div class="schema-field"><span class="field-name">role</span><span class="field-type">String</span></div>
+    <div class="schema-field"><span class="field-name field-fk">orders</span><span class="field-type">Order[]</span></div>
+  </div>
+  <div class="schema-table">
+    <div class="schema-table-header">Order</div>
+    <div class="schema-field"><span class="field-name field-pk">id</span><span class="field-type">Int @id</span></div>
+    <div class="schema-field"><span class="field-name field-fk">userId</span><span class="field-type">Int (FK)</span></div>
+    <div class="schema-field"><span class="field-name">total</span><span class="field-type">Float</span></div>
+    <div class="schema-field"><span class="field-name">status</span><span class="field-type">String</span></div>
+    <div class="schema-field"><span class="field-name">stripePaymentId</span><span class="field-type">String?</span></div>
+    <div class="schema-field"><span class="field-name">shippingAddress</span><span class="field-type">String?</span></div>
+    <div class="schema-field"><span class="field-name">itemsJson</span><span class="field-type">String?</span></div>
+  </div>
+  <div class="schema-table">
+    <div class="schema-table-header">Product</div>
+    <div class="schema-field"><span class="field-name field-pk">id</span><span class="field-type">Int @id</span></div>
+    <div class="schema-field"><span class="field-name">name</span><span class="field-type">String</span></div>
+    <div class="schema-field"><span class="field-name">price</span><span class="field-type">Float</span></div>
+    <div class="schema-field"><span class="field-name">stock</span><span class="field-type">Int</span></div>
+    <div class="schema-field"><span class="field-name">category</span><span class="field-type">String</span></div>
+    <div class="schema-field"><span class="field-name">priority</span><span class="field-type">Int</span></div>
+  </div>
+  <div class="schema-table">
+    <div class="schema-table-header">Address</div>
+    <div class="schema-field"><span class="field-name field-pk">id</span><span class="field-type">Int @id</span></div>
+    <div class="schema-field"><span class="field-name field-fk">userId</span><span class="field-type">Int (FK)</span></div>
+    <div class="schema-field"><span class="field-name">street</span><span class="field-type">String</span></div>
+    <div class="schema-field"><span class="field-name">city</span><span class="field-type">String</span></div>
+    <div class="schema-field"><span class="field-name">zip</span><span class="field-type">String</span></div>
+    <div class="schema-field"><span class="field-name">country</span><span class="field-type">String</span></div>
+  </div>
+</div>
+
+<div class="callout info">
+  <span class="callout-title"><span class="callout-icon">💡</span>Clés primaires et étrangères</span>
+  <strong>Clé primaire (PK)</strong> en <span style="color:var(--orange)">orange</span> : identifiant unique de chaque enregistrement, auto-incrémenté.<br>
+  <strong>Clé étrangère (FK)</strong> en <span style="color:var(--green)">vert</span> : référence vers la clé primaire d'une autre table. <code>Order.userId</code> pointe vers <code>User.id</code> — chaque commande est liée à un utilisateur.
+</div>
+
+<h3>SQLite vs PostgreSQL</h3>
+<div class="compare">
+  <div class="compare-box bad">
+    <h4>SQLite (développement)</h4>
+    Fichier local <code>dev.db</code>, pas de serveur nécessaire. Simple et rapide à configurer. <strong>Pas adapté à la production</strong> : pas de connexions simultanées, pas de réseau.
+  </div>
+  <div class="compare-box good">
+    <h4>PostgreSQL (production)</h4>
+    Serveur dédié, connexions simultanées, backups automatiques. Avec Prisma, le changement ne nécessite que de modifier une ligne dans <code>schema.prisma</code> : <code>provider = "postgresql"</code>.
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     9. STRIPE
+══════════════════════════════════════════ -->
+<h2><span class="section-num">09</span>Stripe — Flux de paiement sécurisé</h2>
+
+<h3>Pourquoi Stripe ?</h3>
+<p>Gérer des paiements par carte bancaire soi-même nécessite d'être certifié <strong>PCI-DSS</strong> (Payment Card Industry Data Security Standard) — un processus long et coûteux. Stripe est un prestataire de paiement certifié : les données de carte ne transitent jamais par notre serveur, elles vont directement de la page au serveur Stripe.</p>
+
+<h3>Le flux PaymentIntent en détail</h3>
+<div class="flow-diagram" style="flex-wrap:wrap; gap:8px">
+  <div class="flow-box">Client<sub>saisit la carte</sub></div>
+  <div class="flow-arrow">1→</div>
+  <div class="flow-box hl">Notre serveur<sub>crée PaymentIntent</sub></div>
+  <div class="flow-arrow">2→</div>
+  <div class="flow-box hl">Stripe<sub>renvoie client_secret</sub></div>
+  <div class="flow-arrow">3→</div>
+  <div class="flow-box">Stripe.js<sub>confirme paiement</sub></div>
+  <div class="flow-arrow">4→</div>
+  <div class="flow-box">BDD<sub>crée la commande</sub></div>
+</div>
+
+<div class="callout success">
+  <span class="callout-title"><span class="callout-icon">✓</span>Pourquoi créer le PaymentIntent côté serveur ?</span>
+  Si le montant était envoyé par le client, un utilisateur malveillant pourrait modifier le prix dans les outils développeur (ex: mettre 0.01€). En créant le PaymentIntent sur le serveur, le prix est toujours calculé depuis notre catalogue — <strong>impossible à falsifier</strong>.
+</div>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="code-filename">Flux complet simplifié</span>
+  </div>
+<pre><span class="cmt">// SERVEUR — calcule le vrai prix, crée le PaymentIntent</span>
+<span class="kw">const</span> { total } <span class="op">=</span> <span class="fn">calculateOrderTotal</span>(normalizedItems); <span class="cmt">// prix du catalogue</span>
+<span class="kw">const</span> pi <span class="op">=</span> <span class="kw">await</span> stripe.paymentIntents.<span class="fn">create</span>({ amount<span class="op">:</span> total <span class="op">*</span> <span class="num">100</span>, currency<span class="op">:</span> <span class="str">'eur'</span> });
+res.<span class="fn">json</span>({ clientSecret<span class="op">:</span> pi.client_secret });
+
+<span class="cmt">// CLIENT — utilise le client_secret pour confirmer (données carte → Stripe directement)</span>
+<span class="kw">const</span> { paymentIntent } <span class="op">=</span> <span class="kw">await</span> stripe.<span class="fn">confirmCardPayment</span>(clientSecret, {
+  payment_method<span class="op">: {</span> card<span class="op">:</span> elements.<span class="fn">getElement</span>(CardNumberElement) <span class="op">}</span>
+});
+
+<span class="cmt">// Seulement si paiement confirmé → créer la commande en base</span>
+<span class="kw">if</span> (paymentIntent.status <span class="op">===</span> <span class="str">'succeeded'</span>) {
+  <span class="kw">await</span> <span class="fn">createOrder</span>({ stripePaymentId<span class="op">:</span> paymentIntent.id, ... });
+  <span class="fn">clearCart</span>();
+}</pre>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     10. REACT CONTEXT
+══════════════════════════════════════════ -->
+<div class="page-break"></div>
+<h2><span class="section-num">10</span>React Context — État global sans Redux</h2>
+
+<h3>Le problème du "prop drilling"</h3>
+<p>Sans Context, pour passer les informations de l'utilisateur connecté depuis le composant racine jusqu'à un bouton profondément imbriqué, il faudrait passer les props à travers tous les composants intermédiaires — même ceux qui n'en ont pas besoin. C'est le <strong>prop drilling</strong>.</p>
+
+<h3>Les 4 contextes du projet</h3>
+<table>
+  <tr><th>Context</th><th>Données partagées</th><th>Utilisé par</th></tr>
+  <tr><td><code>AuthContext</code></td><td>user, loading, login(), register(), logout()</td><td>Header, pages privées, checkout</td></tr>
+  <tr><td><code>CartContext</code></td><td>cart[], addToCart(), removeFromCart(), clearCart(), cartTotal</td><td>Header (compteur), panier, checkout</td></tr>
+  <tr><td><code>WishlistContext</code></td><td>wishlist[], toggleWishlist()</td><td>Fiches produits, compte</td></tr>
+  <tr><td><code>ViewHistoryContext</code></td><td>history[], addToHistory()</td><td>Produits récemment vus</td></tr>
+</table>
+
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dot" style="background:#ff5f57"></div>
+    <span class="code-filename">client/src/context/CartContext.js — structure type</span>
+  </div>
+<pre><span class="cmt">// 1. Créer le contexte</span>
+<span class="kw">const</span> CartContext <span class="op">=</span> <span class="fn">createContext</span>();
+
+<span class="cmt">// 2. Créer le Provider qui wrappe l'application</span>
+<span class="kw">export function</span> <span class="fn">CartProvider</span>({ children }) {
+  <span class="kw">const</span> [cart, setCart] <span class="op">=</span> <span class="fn">useState</span>([]);
+
+  <span class="cmt">// Persistance dans localStorage à chaque changement</span>
+  <span class="fn">useEffect</span>(() <span class="op">=></span> {
+    localStorage.<span class="fn">setItem</span>(<span class="str">'althea-cart'</span>, <span class="tp">JSON</span>.<span class="fn">stringify</span>(cart));
+  }, [cart]);
+
+  <span class="kw">const</span> <span class="fn">clearCart</span> <span class="op">=</span> () <span class="op">=></span> <span class="fn">setCart</span>([]);
+
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span>CartContext.Provider value<span class="op">={{ </span>cart<span class="op">,</span> clearCart<span class="op">,</span> <span class="cmt">/* ... */</span> <span class="op">}}&gt;</span>
+      {children}
+    <span class="op">&lt;/</span>CartContext.Provider<span class="op">&gt;</span>
+  );
+}
+
+<span class="cmt">// 3. Hook personnalisé pour consommer le contexte</span>
+<span class="kw">export const</span> <span class="fn">useCart</span> <span class="op">=</span> () <span class="op">=></span> <span class="fn">useContext</span>(CartContext);</pre>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     11. AUTHN VS AUTHZ
+══════════════════════════════════════════ -->
+<h2><span class="section-num">11</span>Authentification vs Autorisation</h2>
+
+<p>Ces deux concepts sont souvent confondus mais représentent deux étapes distinctes dans la sécurité.</p>
+
+<div class="compare">
+  <div class="compare-box" style="background:#f0f4ff; border:1px solid #c7d2fe">
+    <h4 style="color:var(--accent)">🪪 Authentification (AuthN)</h4>
+    <strong>"Qui êtes-vous ?"</strong><br>
+    Vérification de l'identité. Dans le projet : login avec email + mot de passe → obtention d'un JWT. Le middleware <code>authenticate()</code> vérifie que le JWT est valide et non expiré.
+  </div>
+  <div class="compare-box" style="background:#f0fff4; border:1px solid #a7f3d0">
+    <h4 style="color:var(--green)">🔑 Autorisation (AuthZ)</h4>
+    <strong>"Avez-vous le droit ?"</strong><br>
+    Vérification des permissions. Dans le projet : le middleware <code>requireAdmin()</code> vérifie que le rôle dans le JWT est "ADMIN" avant d'accéder aux routes d'administration.
+  </div>
+</div>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="code-filename">Les deux étapes dans une route admin</span>
+  </div>
+<pre>router.<span class="fn">delete</span>(<span class="str">'/products/:id'</span>,
+  authenticate,   <span class="cmt">// AUTHN — "êtes-vous connecté ?" → vérifie le JWT</span>
+  requireAdmin,   <span class="cmt">// AUTHZ — "êtes-vous admin ?" → vérifie le rôle</span>
+  controller.<span class="fn">deleteProduct</span>
+);</pre>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     12. ARCHITECTURE
+══════════════════════════════════════════ -->
+<div class="page-break"></div>
+<h2><span class="section-num">12</span>Architecture globale du projet</h2>
+
+<h3>Structure des fichiers</h3>
+<div class="code-block">
+  <div class="code-header">
+    <span class="code-filename">Arborescence simplifiée</span>
+  </div>
+<pre>porjeteto/
+├── client/                       <span class="cmt"># Frontend Next.js — port 3000</span>
+│   └── src/
+│       ├── app/                  <span class="cmt"># Pages (App Router)</span>
+│       │   ├── page.js           <span class="cmt"># Accueil</span>
+│       │   ├── shop/page.js      <span class="cmt"># Catalogue</span>
+│       │   ├── checkout/page.js  <span class="cmt"># Tunnel d'achat</span>
+│       │   ├── account/page.js   <span class="cmt"># Espace client</span>
+│       │   └── admin/page.js     <span class="cmt"># Back-office</span>
+│       ├── components/           <span class="cmt"># Composants réutilisables</span>
+│       ├── context/              <span class="cmt"># État global React (Auth, Cart...)</span>
+│       └── lib/                  <span class="cmt"># api.js, config.js</span>
+│
+└── server/                       <span class="cmt"># Backend Express.js — port 3002</span>
+    ├── server.js                 <span class="cmt"># Point d'entrée</span>
+    ├── routes/                   <span class="cmt"># Définition des endpoints</span>
+    ├── controllers/              <span class="cmt"># Logique métier</span>
+    ├── middleware/               <span class="cmt"># auth.js, rateLimiter.js, validate.js</span>
+    ├── utils/                    <span class="cmt"># orderUtils.js (partagé)</span>
+    ├── prisma/                   <span class="cmt"># schema.prisma + dev.db</span>
+    └── data/                     <span class="cmt"># products.js (catalogue statique)</span></pre>
+</div>
+
+<h3>Principe de séparation des responsabilités</h3>
+<p>Chaque couche a une responsabilité unique, ce qui rend le code plus facile à maintenir et à tester :</p>
+
+<table>
+  <tr><th>Couche</th><th>Rôle</th><th>Exemple</th></tr>
+  <tr><td><strong>Route</strong></td><td>Déclarer les URLs et appliquer les middlewares</td><td><code>router.post('/orders', authenticate, controller.createOrder)</code></td></tr>
+  <tr><td><strong>Controller</strong></td><td>Logique métier : valider, appeler la BDD, répondre</td><td><code>exports.createOrder = async (req, res) => { ... }</code></td></tr>
+  <tr><td><strong>Middleware</strong></td><td>Prétraitement transversal (auth, rate-limit, validation)</td><td><code>function authenticate(req, res, next) { ... }</code></td></tr>
+  <tr><td><strong>Utils</strong></td><td>Fonctions pures réutilisables sans effet de bord</td><td><code>roundCurrency(), normalizeOrderItems()</code></td></tr>
+  <tr><td><strong>Prisma</strong></td><td>Accès à la base de données</td><td><code>prisma.order.create({ data: { ... } })</code></td></tr>
+</table>
+
+<hr>
+
+<div class="callout success">
+  <span class="callout-title"><span class="callout-icon">✓</span>Résumé — Ce que ce projet démontre</span>
+  <ul>
+    <li><strong>CORS</strong> configuré pour restreindre l'accès à l'origine connue.</li>
+    <li><strong>CRUD</strong> complet sur les produits, commandes et utilisateurs via Prisma.</li>
+    <li><strong>REST API</strong> avec 8 domaines, conventions HTTP respectées, codes de statut appropriés.</li>
+    <li><strong>JWT</strong> signé avec clé secrète, durée limitée à 7 jours, vérification à chaque requête protégée.</li>
+    <li><strong>bcrypt</strong> avec 10 rounds pour le hachage des mots de passe — irréversible.</li>
+    <li><strong>Middleware</strong> en pipeline : authentification → autorisation → controller.</li>
+    <li><strong>Rate limiting</strong> différencié par route selon le niveau de risque.</li>
+    <li><strong>Prisma</strong> comme ORM type-safe avec SQLite en développement.</li>
+    <li><strong>Stripe</strong> avec recalcul du prix côté serveur — conformité PCI-DSS.</li>
+    <li><strong>React Context</strong> pour l'état global sans Redux.</li>
+  </ul>
+</div>
+
+<div class="footer">
+  Althea Systems — Guide technique Bachelor CPI 2025-2026 &nbsp;·&nbsp;
+  Pour imprimer en PDF : cliquez le bouton en haut à droite ou faites <kbd>Ctrl+P</kbd> → Enregistrer en PDF
+</div>
+
+</body>
+</html>

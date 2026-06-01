@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Althea Systems — Bachelor CPI 2025-2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #0a0a0a;
+    --bg2:     #111111;
+    --bg3:     #161616;
+    --border:  #242424;
+    --border2: #2e2e2e;
+    --text:    #eaeaea;
+    --muted:   #777;
+    --accent:  #5469d4;
+    --accent2: #7c8ff0;
+    --green:   #4caf50;
+    --green2:  #81c784;
+    --orange:  #ff9800;
+    --red:     #ef5350;
+    --radius:  10px;
+    /* code colors */
+    --ck:  #c792ea;  /* keyword */
+    --cs:  #c3e88d;  /* string */
+    --cf:  #82aaff;  /* function/prop */
+    --cc:  #4a6272;  /* comment */
+    --cn:  #f78c6c;  /* number */
+    --co:  #89ddff;  /* operator / punctuation */
+    --ct:  #ffcb6b;  /* type / decorator */
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ── Deck & Slides ── */
+  .deck { width: 100vw; height: 100vh; position: relative; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 52px 80px;
+    opacity: 0;
+    transform: translateX(56px);
+    transition: opacity .42s ease, transform .42s ease;
+    pointer-events: none;
+    text-align: center;
+    overflow: hidden;
+  }
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+  .slide.exit   { opacity: 0; transform: translateX(-56px); transition: opacity .28s ease, transform .28s ease; }
+
+  /* ── Progress + Nav ── */
+  #progress {
+    position: fixed; bottom: 0; left: 0;
+    height: 3px; background: var(--accent);
+    transition: width .4s ease; z-index: 100;
+  }
+  #nav {
+    position: fixed; bottom: 22px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 14px; z-index: 100;
+  }
+  .nav-btn {
+    background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+    font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+    transition: background .18s;
+  }
+  .nav-btn:hover { background: var(--border2); }
+  #slide-counter { color: var(--muted); font-size: .82rem; min-width: 56px; text-align: center; }
+
+  /* ── Dots ── */
+  #dots {
+    position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 7px; z-index: 100;
+  }
+  .dot {
+    width: 5px; height: 5px; border-radius: 50%; background: var(--border2);
+    cursor: pointer; transition: background .2s, transform .2s;
+  }
+  .dot.active { background: var(--accent); transform: scale(1.6); }
+
+  /* ── Typography ── */
+  .eyebrow {
+    font-size: .72rem; font-weight: 600; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--accent2); margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(2.2rem, 4.5vw, 3.6rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; margin-bottom: 20px; }
+  h2 { font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 700; letter-spacing: -.01em; margin-bottom: 28px; }
+  .subtitle { font-size: clamp(.95rem, 1.6vw, 1.15rem); color: var(--muted); max-width: 640px; line-height: 1.65; }
+
+  /* ── Cards ── */
+  .cards { display: grid; gap: 14px; width: 100%; max-width: 1000px; text-align: left; }
+  .cards.col2 { grid-template-columns: 1fr 1fr; }
+  .cards.col3 { grid-template-columns: 1fr 1fr 1fr; }
+  .cards.col4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .card-icon { font-size: 1.4rem; margin-bottom: 8px; }
+  .card h3 { font-size: .88rem; font-weight: 600; margin-bottom: 5px; }
+  .card p  { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── Badges ── */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: .72rem; font-weight: 600; }
+  .badge-blue   { background: rgba(84,105,212,.14); color: var(--accent2); border: 1px solid rgba(84,105,212,.28); }
+  .badge-green  { background: rgba(76,175,80,.12);  color: #81c784; border: 1px solid rgba(76,175,80,.24); }
+  .badge-orange { background: rgba(255,152,0,.12);  color: #ffb74d; border: 1px solid rgba(255,152,0,.24); }
+  .badge-red    { background: rgba(239,83,80,.12);  color: #ef9a9a; border: 1px solid rgba(239,83,80,.24); }
+
+  /* ── Code blocks ── */
+  .code-wrap {
+    background: #0d0d0d; border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; text-align: left;
+    flex-shrink: 0;
+  }
+  .code-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 14px; border-bottom: 1px solid var(--border);
+    background: #111;
+  }
+  .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .code-filename { font-size: .72rem; color: var(--muted); margin-left: 4px; font-family: 'SF Mono', 'Fira Code', monospace; }
+  pre {
+    padding: 16px 18px; font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: .78rem; line-height: 1.7; overflow-x: auto; overflow-y: auto;
+    user-select: text;
+  }
+  /* syntax colors */
+  .kw  { color: var(--ck); }
+  .str { color: var(--cs); }
+  .fn  { color: var(--cf); }
+  .cmt { color: var(--cc); font-style: italic; }
+  .num { color: var(--cn); }
+  .op  { color: var(--co); }
+  .tp  { color: var(--ct); }
+  .ok  { color: var(--green2); font-weight: 600; }
+  .err { color: #ef9a9a; }
+
+  /* ── Split layout ── */
+  .split {
+    display: flex; gap: 36px; align-items: flex-start;
+    width: 100%; max-width: 1040px;
+  }
+  .split-left  { flex: 0 0 260px; text-align: left; }
+  .split-right { flex: 1; min-width: 0; }
+  .split-equal { flex: 1; min-width: 0; }
+
+  /* ── Section header ── */
+  .section-header { width: 100%; max-width: 980px; text-align: left; margin-bottom: 24px; }
+  .section-header h2 { margin-bottom: 4px; }
+  .section-header p  { color: var(--muted); font-size: .86rem; }
+
+  /* ── Architecture ── */
+  .arch { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; }
+  .arch-layer {
+    width: 100%; background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 22px;
+    display: flex; align-items: center; gap: 14px; text-align: left;
+  }
+  .arch-layer.hl { border-color: var(--accent); }
+  .arch-icon  { font-size: 1.3rem; flex-shrink: 0; }
+  .arch-title { font-weight: 600; font-size: .88rem; }
+  .arch-desc  { font-size: .74rem; color: var(--muted); }
+  .arch-arrow { color: var(--border2); font-size: 1.1rem; padding: 3px 0; line-height: 1; }
+
+  /* ── Flow steps ── */
+  .flow { display: flex; align-items: stretch; width: 100%; max-width: 980px; }
+  .flow-step {
+    flex: 1; background: var(--bg2); border: 1px solid var(--border);
+    padding: 16px 10px; text-align: center;
+  }
+  .flow-step:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .flow-step:last-child  { border-radius: 0 var(--radius) var(--radius) 0; }
+  .flow-step + .flow-step { border-left: none; }
+  .flow-step.hl { border-color: var(--accent); background: rgba(84,105,212,.07); }
+  .flow-num {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--accent);
+    color: white; font-size: .74rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;
+  }
+  .flow-label { font-size: .78rem; font-weight: 600; margin-bottom: 3px; }
+  .flow-sub   { font-size: .68rem; color: var(--muted); line-height: 1.35; }
+
+  /* ── Fix table ── */
+  .fix-table { width: 100%; max-width: 900px; border-collapse: collapse; text-align: left; }
+  .fix-table th { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); padding: 7px 14px; }
+  .fix-table td { padding: 10px 14px; font-size: .82rem; border-bottom: 1px solid #191919; vertical-align: top; }
+  .fix-table tr:last-child td { border-bottom: none; }
+
+  /* ── Feat list ── */
+  .feat-list { list-style: none; width: 100%; }
+  .feat-list li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #181818; font-size: .86rem; }
+  .feat-list li:last-child { border-bottom: none; }
+  .feat-list .check  { color: var(--green2); flex-shrink: 0; margin-top: 2px; }
+  .feat-list .future { color: var(--orange); flex-shrink: 0; margin-top: 2px; }
+  .feat-list .label  { font-weight: 500; }
+  .feat-list .sub    { font-size: .76rem; color: var(--muted); }
+
+  /* ── Deliverables ── */
+  .deliverable { display: flex; align-items: flex-start; gap: 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 20px; text-align: left; width: 100%; max-width: 880px; }
+  .deliverable + .deliverable { margin-top: 10px; }
+  .deliverable-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+  .deliverable h3 { font-size: .86rem; font-weight: 600; margin-bottom: 3px; }
+  .deliverable p  { font-size: .76rem; color: var(--muted); line-height: 1.45; }
+
+  /* ── Cover ── */
+  #s1 { background: radial-gradient(ellipse 80% 55% at 50% 8%, rgba(84,105,212,.13) 0%, transparent 70%); }
+  .cover-logo {
+    width: 68px; height: 68px; border-radius: 14px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 1.9rem;
+    margin: 0 auto 28px; box-shadow: 0 0 40px rgba(84,105,212,.3);
+  }
+  .cover-meta { display: flex; gap: 10px; margin-top: 32px; justify-content: center; flex-wrap: wrap; }
+
+  /* ── Diff view ── */
+  .diff-line-del { background: rgba(239,83,80,.1); color: #ef9a9a; }
+  .diff-line-add { background: rgba(76,175,80,.1); color: #a5d6a7; }
+  .diff-marker   { user-select: none; opacity: .5; margin-right: 6px; }
+
+  /* inline code in cards */
+  code { font-family: 'SF Mono', 'Fira Code', monospace; font-size: .85em; background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 4px; color: var(--accent2); }
+
+  /* ── Notes panel ── */
+  #notes-panel {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+    background: #0e0e0e; border-top: 2px solid var(--accent);
+    transform: translateY(100%);
+    transition: transform .35s cubic-bezier(.4,0,.2,1);
+    display: flex; flex-direction: column;
+    max-height: 42vh;
+  }
+  #notes-panel.open { transform: translateY(0); }
+
+  #notes-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px; border-bottom: 1px solid var(--border);
+    flex-shrink: 0; background: #0e0e0e;
+  }
+  #notes-title { font-size: .75rem; font-weight: 600; letter-spacing: .08em; color: var(--accent2); }
+  #notes-hint  { font-size: .7rem; color: var(--muted); }
+  #notes-close { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: .8rem; transition: color .15s; }
+  #notes-close:hover { color: var(--text); }
+
+  #notes-body {
+    overflow-y: auto; padding: 18px 24px;
+    font-size: .88rem; line-height: 1.7; color: #ccc;
+    user-select: text;
+  }
+  #notes-body strong { color: var(--text); }
+  #notes-body em     { color: var(--accent2); font-style: normal; }
+  #notes-body ul     { padding-left: 18px; margin: 6px 0; }
+  #notes-body li     { margin-bottom: 4px; }
+  #notes-body .tip   { display:inline-block; background: rgba(84,105,212,.12); border: 1px solid rgba(84,105,212,.25); border-radius: 6px; padding: 8px 14px; margin-top: 8px; color: var(--accent2); font-size: .82rem; }
+
+  /* hint pill */
+  #notes-toggle-hint {
+    position: fixed; bottom: 62px; right: 28px; z-index: 150;
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 5px 12px;
+    font-size: .72rem; color: var(--muted); pointer-events: none;
+    opacity: 1; transition: opacity .3s;
+  }
+  #notes-toggle-hint.hidden { opacity: 0; }
+
+  /* shrink deck when notes open */
+  .deck.notes-open .slide { padding-bottom: 20px; }
+
+  /* ── Sommaire ── */
+  .toc-item { font-size:.76rem; color:var(--muted); padding:4px 0; cursor:pointer; transition:color .15s; border-bottom:1px solid #1c1c1c; line-height:1.35; }
+  .toc-item:last-child { border-bottom:none; }
+  .toc-item:hover { color:var(--accent2); }
+  .toc-num { display:inline-block; min-width:22px; color:var(--accent2); font-weight:600; font-size:.7rem; opacity:.7; }
+
+  /* ── ERD Diagram ── */
+  .erd-wrap { display:flex; flex-direction:column; align-items:flex-start; width:100%; max-width:1040px; }
+  .erd-row-h { display:flex; align-items:center; gap:0; }
+  .erd-t { background:var(--bg2); border:1px solid var(--border2); border-radius:8px; overflow:hidden; min-width:155px; flex-shrink:0; }
+  .erd-th { font-size:.66rem; font-weight:700; padding:7px 12px; letter-spacing:.08em; text-transform:uppercase; text-align:center; color:white; }
+  .erd-c1 { background:#1565c0; }
+  .erd-c2 { background:#2e7d32; }
+  .erd-c3 { background:#6a1b9a; }
+  .erd-c4 { background:#bf360c; }
+  .erd-c5 { background:#006064; }
+  .erd-f { display:flex; align-items:center; gap:5px; padding:4px 9px; font-size:.68rem; font-family:'SF Mono','Fira Code',monospace; border-bottom:1px solid #1a1a1a; white-space:nowrap; color:var(--text); }
+  .erd-f:last-child { border-bottom:none; }
+  .erd-fk-f { color:var(--cf); }
+  .erd-nu { color:var(--muted); font-style:italic; }
+  .erd-b { margin-left:auto; font-size:.56rem; padding:1px 5px; border-radius:3px; letter-spacing:.03em; flex-shrink:0; }
+  .erd-b-pk  { background:rgba(255,203,107,.15); color:var(--ct);  border:1px solid rgba(255,203,107,.25); }
+  .erd-b-fk  { background:rgba(130,170,255,.15); color:var(--cf);  border:1px solid rgba(130,170,255,.25); }
+  .erd-b-uq  { background:rgba(76,175,80,.1);    color:#81c784;    border:1px solid rgba(76,175,80,.2); }
+  .erd-b-def { background:rgba(255,152,0,.1);    color:#ffb74d;    border:1px solid rgba(255,152,0,.2); }
+  .erd-conn-h { display:flex; flex-direction:column; align-items:center; gap:2px; padding:0 8px; flex-shrink:0; }
+  .erd-rel-lbl { font-size:.58rem; color:var(--accent2); letter-spacing:.04em; font-weight:700; }
+  .erd-line-row { display:flex; align-items:center; gap:0; }
+  .erd-hline { width:26px; height:2px; background:var(--border2); }
+  .erd-arr { font-size:.56rem; color:var(--border2); }
+  .erd-lower { display:flex; flex-direction:column; align-items:center; width:155px; }
+  .erd-down-conn { display:flex; flex-direction:column; align-items:center; gap:1px; padding:2px 0; }
+  .erd-vline { width:2px; height:14px; background:var(--border2); }
+  .erd-arr-d { font-size:.56rem; color:var(--border2); }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ════════════════════════════════════════════
+     S01 — COUVERTURE
+════════════════════════════════════════════ -->
+<div class="slide active" id="s1">
+  <div class="cover-logo">🏥</div>
+  <div class="eyebrow">Projet Bachelor CPI — Développement 2025-2026</div>
+  <h1>Althea Systems</h1>
+  <p class="subtitle">Plateforme e-commerce B2B pour l'équipement médical de pointe — conception full-stack, intégration paiement Stripe et persistance base de données.</p>
+  <div class="cover-meta">
+    <span class="badge badge-blue">Next.js 15</span>
+    <span class="badge badge-blue">Express.js 5</span>
+    <span class="badge badge-blue">Prisma ORM</span>
+    <span class="badge badge-blue">SQLite</span>
+    <span class="badge badge-green">Stripe API</span>
+    <span class="badge badge-orange">JWT Auth</span>
+    <span class="badge badge-orange">bcrypt</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S02 — SOMMAIRE
+════════════════════════════════════════════ -->
+<div class="slide" id="s-toc">
+  <div class="eyebrow">Plan de présentation</div>
+  <h2 style="margin-bottom:22px">Sommaire</h2>
+  <div class="cards col3" style="max-width:980px; text-align:left;">
+
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <h3 style="margin-bottom:8px">Projet</h3>
+      <div class="toc-item" onclick="goTo(2)"><span class="toc-num">03</span> Contexte &amp; Cahier des charges</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🏗️</div>
+      <h3 style="margin-bottom:8px">Architecture</h3>
+      <div class="toc-item" onclick="goTo(3)"><span class="toc-num">04</span> Architecture 3 couches</div>
+      <div class="toc-item" onclick="goTo(4)"><span class="toc-num">05</span> Schéma Prisma</div>
+      <div class="toc-item" onclick="goTo(5)"><span class="toc-num">06</span> Schéma ERD — Base de données</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🛒</div>
+      <h3 style="margin-bottom:8px">Fonctionnalités</h3>
+      <div class="toc-item" onclick="goTo(6)"><span class="toc-num">07</span> Pages implémentées</div>
+      <div class="toc-item" onclick="goTo(7)"><span class="toc-num">08</span> Catalogue &amp; Recherche</div>
+      <div class="toc-item" onclick="goTo(8)"><span class="toc-num">09</span> Flux de commande</div>
+      <div class="toc-item" onclick="goTo(9)"><span class="toc-num">10</span> Paiement Stripe</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🔒</div>
+      <h3 style="margin-bottom:8px">Sécurité</h3>
+      <div class="toc-item" onclick="goTo(10)"><span class="toc-num">11</span> Auth, JWT &amp; Middleware</div>
+      <div class="toc-item" onclick="goTo(11)"><span class="toc-num">12</span> Utils partagés &amp; DRY</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🔧</div>
+      <h3 style="margin-bottom:8px">Back-office &amp; Qualité</h3>
+      <div class="toc-item" onclick="goTo(12)"><span class="toc-num">13</span> Back-office admin</div>
+      <div class="toc-item" onclick="goTo(13)"><span class="toc-num">14</span> Bugs corrigés</div>
+      <div class="toc-item" onclick="goTo(14)"><span class="toc-num">15</span> Avant / Après (diff)</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <h3 style="margin-bottom:8px">Bilan</h3>
+      <div class="toc-item" onclick="goTo(15)"><span class="toc-num">16</span> Livrables</div>
+      <div class="toc-item" onclick="goTo(16)"><span class="toc-num">17</span> Bilan &amp; Perspectives</div>
+    </div>
+
+  </div>
+  <p style="font-size:.7rem;color:var(--muted);margin-top:16px">Cliquez sur une entrée pour accéder directement au slide</p>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S03 — CONTEXTE
+════════════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="eyebrow">Contexte du projet</div>
+  <h2>Pourquoi Althea Systems ?</h2>
+  <p class="subtitle" style="margin-bottom:28px">Spécialiste du matériel médical, Althea Systems voulait digitaliser sa distribution pour toucher une clientèle internationale sans passer par un réseau de commerciaux.</p>
+  <div class="cards col3" style="max-width:860px">
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <h3>Mission</h3>
+      <p>Site e-commerce mobile-first + back-office de gestion + paiement sécurisé + suivi de commandes.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">👤</div>
+      <h3>Cible</h3>
+      <p>Hôpitaux, cliniques, cabinets médicaux souhaitant commander directement en ligne.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚀</div>
+      <h3>Enjeux</h3>
+      <p>Expérience fluide desktop & mobile, sécurité PCI-DSS, back-office intuitif, architecture scalable.</p>
+    </div>
+  </div>
+  <div style="margin-top:22px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+    <span class="badge badge-blue">25 produits médicaux · 5 catégories</span>
+    <span class="badge badge-green">Paiement Stripe intégré</span>
+    <span class="badge badge-orange">Panel admin complet</span>
+    <span class="badge badge-orange">Chatbot interactif</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S03 — ARCHITECTURE
+════════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="eyebrow">Architecture</div>
+  <h2 style="margin-bottom:32px">Stack technique</h2>
+  <div class="split" style="align-items:stretch">
+    <div class="arch" style="flex:1">
+      <div class="arch-layer hl">
+        <div class="arch-icon">🖥️</div>
+        <div><div class="arch-title">Frontend — Next.js 15 (App Router)</div><div class="arch-desc">React, Context API, Stripe.js, CSS-in-JS · port 3000</div></div>
+      </div>
+      <div class="arch-arrow">↕ fetch REST via proxy rewrites</div>
+      <div class="arch-layer">
+        <div class="arch-icon">⚙️</div>
+        <div><div class="arch-title">API REST — Express.js 5</div><div class="arch-desc">8 domaines · routes → controllers · middleware · port 3002</div></div>
+      </div>
+      <div class="arch-arrow">↕ Prisma ORM</div>
+      <div class="arch-layer">
+        <div class="arch-icon">🗄️</div>
+        <div><div class="arch-title">Base de données — SQLite</div><div class="arch-desc">Models : User · Order · OrderItem · Product · Address</div></div>
+      </div>
+      <div class="arch-arrow">↕ Stripe SDK</div>
+      <div class="arch-layer">
+        <div class="arch-icon">💳</div>
+        <div><div class="arch-title">Stripe — Paiement</div><div class="arch-desc">PaymentIntent côté serveur · confirmCardPayment côté client</div></div>
+      </div>
+    </div>
+    <div style="flex:0 0 230px; display:flex; flex-direction:column; gap:11px; text-align:left;">
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <div class="card-icon">🔐</div>
+        <h3>Auth</h3>
+        <p>JWT 7j · bcrypt rounds=10 · Middleware centralisé · Rôles USER / ADMIN</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <div class="card-icon">🚦</div>
+        <h3>Rate Limiting</h3>
+        <p>API globale · Auth stricte · Paiement très stricte · Contact modérée</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <div class="card-icon">🛡️</div>
+        <h3>Sécurité</h3>
+        <p>CORS restreint · Validation inputs · Sanitization · Prix recalculé serveur</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S04 — MODÈLE DE DONNÉES (CODE)
+════════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="eyebrow">Code — Modèle de données</div>
+  <h2 style="margin-bottom:26px">Schéma Prisma</h2>
+  <div class="split">
+    <div class="split-left">
+      <p style="font-size:.86rem; color:var(--muted); line-height:1.6; margin-bottom:16px">Prisma génère un ORM type-safe depuis le schéma. Chaque modèle = une table SQLite avec relations déclarées.</p>
+      <div style="display:flex; flex-direction:column; gap:9px;">
+        <div class="card">
+          <h3>User</h3>
+          <p>Email unique, mot de passe haché, rôle USER/ADMIN, relations orders &amp; addresses.</p>
+        </div>
+        <div class="card">
+          <h3>Order</h3>
+          <p><code>stripePaymentId</code>, <code>shippingAddress</code> et <code>itemsJson</code> en JSON — persistance complète.</p>
+        </div>
+        <div class="card">
+          <h3>Product</h3>
+          <p>Champ <code>priority</code> pour le tri admin, <code>stock</code> pour l'affichage rupture.</p>
+        </div>
+      </div>
+    </div>
+    <div class="split-right">
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dot" style="background:#ff5f57"></div>
+          <div class="code-dot" style="background:#febc2e"></div>
+          <div class="code-dot" style="background:#28c840"></div>
+          <span class="code-filename">server/prisma/schema.prisma</span>
+        </div>
+<pre><span class="kw">model</span> <span class="tp">User</span> {
+  id        <span class="tp">Int</span>      <span class="op">@id @default(</span><span class="fn">autoincrement</span><span class="op">())</span>
+  email     <span class="tp">String</span>   <span class="op">@unique</span>
+  password  <span class="tp">String</span>
+  name      <span class="tp">String</span>
+  role      <span class="tp">String</span>   <span class="op">@default(</span><span class="str">"USER"</span><span class="op">)</span>  <span class="cmt">// USER | ADMIN</span>
+  createdAt <span class="tp">DateTime</span> <span class="op">@default(</span><span class="fn">now</span><span class="op">())</span>
+  orders    <span class="tp">Order</span><span class="op">[]</span>
+}
+
+<span class="kw">model</span> <span class="tp">Order</span> {
+  id              <span class="tp">Int</span>      <span class="op">@id @default(</span><span class="fn">autoincrement</span><span class="op">())</span>
+  userId          <span class="tp">Int</span>
+  user            <span class="tp">User</span>     <span class="op">@relation(fields: [userId], references: [id])</span>
+  total           <span class="tp">Float</span>
+  status          <span class="tp">String</span>   <span class="op">@default(</span><span class="str">"PENDING"</span><span class="op">)</span>
+  stripePaymentId <span class="tp">String?</span>
+  shippingAddress <span class="tp">String?</span>  <span class="cmt">// JSON encodé</span>
+  itemsJson       <span class="tp">String?</span>  <span class="cmt">// JSON encodé</span>
+  createdAt       <span class="tp">DateTime</span> <span class="op">@default(</span><span class="fn">now</span><span class="op">())</span>
+}
+
+<span class="kw">model</span> <span class="tp">Product</span> {
+  id       <span class="tp">Int</span>    <span class="op">@id @default(</span><span class="fn">autoincrement</span><span class="op">())</span>
+  name     <span class="tp">String</span>
+  price    <span class="tp">Float</span>
+  stock    <span class="tp">Int</span>
+  category <span class="tp">String</span>
+  priority <span class="tp">Int</span>    <span class="op">@default(</span><span class="num">0</span><span class="op">)</span>  <span class="cmt">// tri admin</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S04b — SCHÉMA BDD (ERD)
+════════════════════════════════════════════ -->
+<div class="slide" id="s4b">
+  <div class="eyebrow">Base de données</div>
+  <h2 style="margin-bottom:14px">Schéma Entité-Relation</h2>
+  <p style="font-size:.78rem;color:var(--muted);margin-bottom:20px">5 tables · 3 relations 1:N · SQLite en dev → PostgreSQL en prod (1 ligne à changer)</p>
+
+  <div class="erd-wrap">
+    <!-- ── Ligne principale : User → Order → OrderItem ← Product ── -->
+    <div class="erd-row-h">
+
+      <!-- USER -->
+      <div class="erd-t">
+        <div class="erd-th erd-c1">User</div>
+        <div class="erd-f"><span style="font-size:.62rem">🔑</span>&nbsp;id<span class="erd-b erd-b-pk">PK</span></div>
+        <div class="erd-f">email<span class="erd-b erd-b-uq">UNIQUE</span></div>
+        <div class="erd-f">password</div>
+        <div class="erd-f">name</div>
+        <div class="erd-f">role<span class="erd-b erd-b-def">USER</span></div>
+        <div class="erd-f">createdAt</div>
+        <div class="erd-f">updatedAt</div>
+      </div>
+
+      <!-- Conn: User → Order (1:N) -->
+      <div class="erd-conn-h">
+        <span class="erd-rel-lbl">1:N</span>
+        <div class="erd-line-row">
+          <div class="erd-hline"></div>
+          <span class="erd-arr">▶</span>
+        </div>
+      </div>
+
+      <!-- ORDER -->
+      <div class="erd-t">
+        <div class="erd-th erd-c2">Order</div>
+        <div class="erd-f"><span style="font-size:.62rem">🔑</span>&nbsp;id<span class="erd-b erd-b-pk">PK</span></div>
+        <div class="erd-f erd-fk-f"><span style="font-size:.62rem">🔗</span>&nbsp;userId<span class="erd-b erd-b-fk">FK→User</span></div>
+        <div class="erd-f">total</div>
+        <div class="erd-f">status</div>
+        <div class="erd-f erd-nu">stripePaymentId?</div>
+        <div class="erd-f erd-nu">shippingAddress?</div>
+        <div class="erd-f erd-nu">itemsJson?</div>
+        <div class="erd-f">createdAt</div>
+      </div>
+
+      <!-- Conn: Order → OrderItem (1:N) -->
+      <div class="erd-conn-h">
+        <span class="erd-rel-lbl">1:N</span>
+        <div class="erd-line-row">
+          <div class="erd-hline"></div>
+          <span class="erd-arr">▶</span>
+        </div>
+      </div>
+
+      <!-- ORDER ITEM (table de jonction) -->
+      <div class="erd-t">
+        <div class="erd-th erd-c3">OrderItem</div>
+        <div class="erd-f"><span style="font-size:.62rem">🔑</span>&nbsp;id<span class="erd-b erd-b-pk">PK</span></div>
+        <div class="erd-f erd-fk-f"><span style="font-size:.62rem">🔗</span>&nbsp;orderId<span class="erd-b erd-b-fk">FK→Order</span></div>
+        <div class="erd-f erd-fk-f"><span style="font-size:.62rem">🔗</span>&nbsp;productId<span class="erd-b erd-b-fk">FK→Product</span></div>
+        <div class="erd-f">quantity</div>
+        <div class="erd-f">price</div>
+      </div>
+
+      <!-- Conn: Product → OrderItem (N:1, flèche inversée) -->
+      <div class="erd-conn-h">
+        <span class="erd-rel-lbl">N:1</span>
+        <div class="erd-line-row">
+          <span class="erd-arr">◀</span>
+          <div class="erd-hline"></div>
+        </div>
+      </div>
+
+      <!-- PRODUCT -->
+      <div class="erd-t">
+        <div class="erd-th erd-c4">Product</div>
+        <div class="erd-f"><span style="font-size:.62rem">🔑</span>&nbsp;id<span class="erd-b erd-b-pk">PK</span></div>
+        <div class="erd-f">name</div>
+        <div class="erd-f">description</div>
+        <div class="erd-f">price</div>
+        <div class="erd-f">stock</div>
+        <div class="erd-f">category</div>
+        <div class="erd-f erd-nu">image?</div>
+        <div class="erd-f">priority</div>
+      </div>
+
+    </div><!-- /erd-row-h -->
+
+    <!-- ── Address sous User (1:N) ── -->
+    <div class="erd-lower">
+      <div class="erd-down-conn">
+        <div class="erd-vline"></div>
+        <span class="erd-rel-lbl">1:N</span>
+        <div class="erd-vline"></div>
+        <span class="erd-arr-d">▼</span>
+      </div>
+      <div class="erd-t" style="width:155px">
+        <div class="erd-th erd-c5">Address</div>
+        <div class="erd-f"><span style="font-size:.62rem">🔑</span>&nbsp;id<span class="erd-b erd-b-pk">PK</span></div>
+        <div class="erd-f erd-fk-f"><span style="font-size:.62rem">🔗</span>&nbsp;userId<span class="erd-b erd-b-fk">FK→User</span></div>
+        <div class="erd-f">street</div>
+        <div class="erd-f">city</div>
+        <div class="erd-f">zip</div>
+        <div class="erd-f">country</div>
+      </div>
+    </div>
+
+  </div><!-- /erd-wrap -->
+
+  <!-- Légende -->
+  <div style="display:flex;gap:16px;margin-top:18px;flex-wrap:wrap;justify-content:center">
+    <span style="font-size:.68rem;color:var(--muted)"><span class="erd-b erd-b-pk" style="margin-left:0">PK</span> Clé primaire</span>
+    <span style="font-size:.68rem;color:var(--muted)"><span class="erd-b erd-b-fk" style="margin-left:0">FK→</span> Clé étrangère</span>
+    <span style="font-size:.68rem;color:var(--muted)"><span class="erd-b erd-b-uq" style="margin-left:0">UNIQUE</span> Contrainte unicité</span>
+    <span style="font-size:.68rem;color:var(--muted);font-style:italic">champ? → nullable (String?)</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S05 — PAGES IMPLÉMENTÉES
+════════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="eyebrow">Couverture fonctionnelle</div>
+  <h2 style="margin-bottom:24px">Pages implémentées</h2>
+  <div class="cards col4" style="max-width:980px">
+    <div class="card"><div class="card-icon">🏠</div><h3>Accueil</h3><p>Hero, grille catégories, top produits, newsletter footer</p></div>
+    <div class="card"><div class="card-icon">🛒</div><h3>Catalogue</h3><p>Facettes recherche, filtres prix &amp; catégorie, pagination</p></div>
+    <div class="card"><div class="card-icon">📄</div><h3>Fiche Produit</h3><p>Images, description, stock, avis, produits similaires, CTA</p></div>
+    <div class="card"><div class="card-icon">🧺</div><h3>Panier</h3><p>Quantités, total TTC temps réel, persistance localStorage</p></div>
+    <div class="card"><div class="card-icon">💳</div><h3>Checkout</h3><p>2 étapes : adresse → paiement Stripe, page confirmation</p></div>
+    <div class="card"><div class="card-icon">👤</div><h3>Compte</h3><p>Profil, historique commandes, détail par commande</p></div>
+    <div class="card"><div class="card-icon">💬</div><h3>Contact</h3><p>Formulaire + chatbot interactif avec réponses dynamiques</p></div>
+    <div class="card"><div class="card-icon">⚙️</div><h3>Back-Office</h3><p>Produits, commandes, messages, utilisateurs — admin only</p></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S06 — CATALOGUE & RECHERCHE
+════════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="eyebrow">Fonctionnalités</div>
+  <h2 style="margin-bottom:26px">Recherche & Catalogue</h2>
+  <div class="split">
+    <div class="split-left" style="flex:0 0 240px">
+      <ul class="feat-list">
+        <li><span class="check">✓</span><div><div class="label">Facettes multi-critères</div><div class="sub">Catégorie, fourchette de prix, texte libre</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Tri dynamique</div><div class="sub">Prix, priorité admin, disponibilité stock</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">URL search params</div><div class="sub">Filtres partageables dans l'URL, pas de perte au refresh</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Cleanup race condition</div><div class="sub">Flag <code>isActive</code> dans useEffect</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Produits épuisés en fin</div><div class="sub">Stock=0 → grisé + CTA désactivé</div></div></li>
+      </ul>
+    </div>
+    <div class="split-right">
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dot" style="background:#ff5f57"></div>
+          <div class="code-dot" style="background:#febc2e"></div>
+          <div class="code-dot" style="background:#28c840"></div>
+          <span class="code-filename">client/src/app/shop/page.js</span>
+        </div>
+<pre><span class="kw">const</span> searchParams <span class="op">=</span> <span class="fn">useSearchParams</span><span class="op">();</span>
+<span class="kw">const</span> query <span class="op">=</span> searchParams.<span class="fn">toString</span><span class="op">();</span>
+
+<span class="fn">useEffect</span><span class="op">(() =></span> {
+  <span class="kw">const</span> endpoint <span class="op">=</span> query <span class="op">?</span> <span class="str">`/products?<span class="op">${</span>query<span class="op">}</span>`</span> <span class="op">:</span> <span class="str">'/products'</span><span class="op">;</span>
+  <span class="kw">let</span> isActive <span class="op">=</span> <span class="kw">true</span><span class="op">;</span>   <span class="cmt">// évite les race conditions</span>
+
+  <span class="kw">async function</span> <span class="fn">loadProducts</span><span class="op">() {</span>
+    <span class="fn">setLoading</span><span class="op">(</span><span class="kw">true</span><span class="op">);</span>
+    <span class="kw">try</span> <span class="op">{</span>
+      <span class="kw">const</span> data <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetchAPI</span><span class="op">(</span>endpoint<span class="op">);</span>
+      <span class="kw">if</span> <span class="op">(</span>isActive<span class="op">)</span> <span class="fn">setProducts</span><span class="op">(</span>data.products <span class="op">||</span> data<span class="op">);</span>
+    <span class="op">}</span> <span class="kw">catch</span> <span class="op">(</span>err<span class="op">) {</span>
+      <span class="kw">if</span> <span class="op">(</span>isActive<span class="op">)</span> <span class="fn">setProducts</span><span class="op">([]);</span>
+    <span class="op">}</span> <span class="kw">finally</span> <span class="op">{</span>
+      <span class="kw">if</span> <span class="op">(</span>isActive<span class="op">)</span> <span class="fn">setLoading</span><span class="op">(</span><span class="kw">false</span><span class="op">);</span>
+    <span class="op">}</span>
+  <span class="op">}</span>
+
+  <span class="fn">loadProducts</span><span class="op">();</span>
+  <span class="kw">return</span> <span class="op">() =></span> <span class="op">{</span> isActive <span class="op">=</span> <span class="kw">false</span><span class="op">; };</span>  <span class="cmt">// cleanup</span>
+<span class="op">}, [</span>query<span class="op">]);</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S07 — FLUX DE COMMANDE
+════════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="eyebrow">Parcours d'achat</div>
+  <h2 style="margin-bottom:28px">Flux de commande Stripe</h2>
+  <div class="flow" style="margin-bottom:24px">
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-label">Panier</div><div class="flow-sub">Ajout produits, quantité, total TTC</div></div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-label">Adresse</div><div class="flow-sub">Prénom, nom, adresse, ville, CP</div></div>
+    <div class="flow-step hl"><div class="flow-num">3</div><div class="flow-label">PaymentIntent</div><div class="flow-sub">Serveur recalcule le prix (sécurité)</div></div>
+    <div class="flow-step hl"><div class="flow-num">4</div><div class="flow-label">Stripe</div><div class="flow-sub">confirmCardPayment côté client</div></div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-label">Commande BDD</div><div class="flow-sub">Prisma · stripePaymentId · PENDING</div></div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-label">Confirmation</div><div class="flow-sub">Panier vidé · page succès</div></div>
+  </div>
+  <div class="cards col3" style="max-width:860px">
+    <div class="card"><div class="card-icon">🔒</div><h3>Prix recalculé serveur</h3><p>Le montant Stripe est toujours calculé par le backend — impossible à falsifier côté client.</p></div>
+    <div class="card"><div class="card-icon">💳</div><h3>Stripe Elements</h3><p>CardNumber, CardExpiry, CardCvc séparés dans un contexte <code>&lt;Elements&gt;</code> — PCI-DSS compliant.</p></div>
+    <div class="card"><div class="card-icon">🗄️</div><h3>Persistance Prisma</h3><p>Commandes en SQLite avec <code>itemsJson</code>, <code>shippingAddress</code>, <code>stripePaymentId</code>.</p></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S08 — CODE STRIPE (server + client)
+════════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="eyebrow">Code — Intégration Stripe</div>
+  <h2 style="margin-bottom:22px">PaymentIntent côté serveur · confirmation côté client</h2>
+  <div class="split" style="gap:20px; align-items:flex-start">
+    <div class="split-equal">
+      <div style="font-size:.7rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">Serveur — Express.js</div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dot" style="background:#ff5f57"></div>
+          <div class="code-dot" style="background:#febc2e"></div>
+          <div class="code-dot" style="background:#28c840"></div>
+          <span class="code-filename">controllers/payment.js</span>
+        </div>
+<pre><span class="kw">const</span> normalized <span class="op">=</span> <span class="fn">normalizeOrderItems</span><span class="op">(</span>items<span class="op">);</span>
+<span class="kw">const</span> <span class="op">{</span> total <span class="op">} =</span> <span class="fn">calculateOrderTotal</span><span class="op">(</span>normalized.items<span class="op">);</span>
+
+<span class="cmt">// Stripe attend des centimes (€)</span>
+<span class="kw">const</span> paymentIntent <span class="op">=</span> <span class="kw">await</span> stripe.paymentIntents.<span class="fn">create</span><span class="op">({</span>
+  amount<span class="op">:</span> Math.<span class="fn">round</span><span class="op">(</span>total <span class="op">*</span> <span class="num">100</span><span class="op">),</span>
+  currency<span class="op">:</span> <span class="str">'eur'</span><span class="op">,</span>
+  automatic_payment_methods<span class="op">: {</span> enabled<span class="op">:</span> <span class="kw">true</span> <span class="op">},</span>
+  metadata<span class="op">: {</span>
+    total<span class="op">:</span> total.<span class="fn">toFixed</span><span class="op">(</span><span class="num">2</span><span class="op">),</span>
+    itemCount<span class="op">:</span> <span class="tp">String</span><span class="op">(</span>normalized.items.length<span class="op">),</span>
+  <span class="op">},</span>
+<span class="op">});</span>
+
+res.<span class="fn">json</span><span class="op">({</span>
+  clientSecret<span class="op">:</span> paymentIntent.client_secret<span class="op">,</span>
+  amount<span class="op">:</span> total<span class="op">,</span>
+<span class="op">});</span></pre>
+      </div>
+    </div>
+    <div class="split-equal">
+      <div style="font-size:.7rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">Client — React</div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dot" style="background:#ff5f57"></div>
+          <div class="code-dot" style="background:#febc2e"></div>
+          <div class="code-dot" style="background:#28c840"></div>
+          <span class="code-filename">app/checkout/page.js</span>
+        </div>
+<pre><span class="cmt">// 1. Créer le PaymentIntent côté serveur</span>
+<span class="kw">const</span> <span class="op">{</span> clientSecret <span class="op">} =</span> <span class="kw">await</span> <span class="fn">createPaymentIntent</span><span class="op">({</span>
+  items<span class="op">,</span> total<span class="op">,</span> shippingAddress<span class="op">,</span>
+<span class="op">});</span>
+
+<span class="cmt">// 2. Confirmer le paiement via Stripe.js</span>
+<span class="kw">const</span> <span class="op">{</span> error<span class="op">,</span> paymentIntent <span class="op">} =</span>
+  <span class="kw">await</span> stripe.<span class="fn">confirmCardPayment</span><span class="op">(</span>clientSecret<span class="op">, {</span>
+    payment_method<span class="op">: {</span>
+      card<span class="op">:</span> elements.<span class="fn">getElement</span><span class="op">(</span>CardNumberElement<span class="op">),</span>
+      billing_details<span class="op">: {</span> name<span class="op">, </span>email <span class="op">},</span>
+    <span class="op">},</span>
+  <span class="op">});</span>
+
+<span class="cmt">// 3. Enregistrer la commande en base</span>
+<span class="kw">if</span> <span class="op">(</span>paymentIntent.status <span class="op">===</span> <span class="str">'succeeded'</span><span class="op">) {</span>
+  <span class="kw">await</span> <span class="fn">createOrder</span><span class="op">({</span>
+    items<span class="op">,</span> total<span class="op">,</span> shippingAddress<span class="op">,</span>
+    stripePaymentId<span class="op">:</span> paymentIntent.id<span class="op">,</span>
+  <span class="op">});</span>
+  <span class="fn">clearCart</span><span class="op">();</span>   <span class="cmt">// vide le panier localStorage</span>
+  <span class="fn">setStep</span><span class="op">(</span><span class="num">3</span><span class="op">);</span>    <span class="cmt">// page confirmation</span>
+<span class="op">}</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S09 — AUTH & SÉCURITÉ
+════════════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="eyebrow">Sécurité</div>
+  <h2 style="margin-bottom:26px">Authentification & Protection</h2>
+  <div class="split">
+    <div class="split-right">
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dot" style="background:#ff5f57"></div>
+          <div class="code-dot" style="background:#febc2e"></div>
+          <div class="code-dot" style="background:#28c840"></div>
+          <span class="code-filename">server/middleware/auth.js</span>
+        </div>
+<pre><span class="kw">function</span> <span class="fn">authenticate</span><span class="op">(</span>req<span class="op">,</span> res<span class="op">,</span> next<span class="op">) {</span>
+  <span class="kw">const</span> authHeader <span class="op">=</span> req.headers.authorization<span class="op">;</span>
+
+  <span class="kw">if</span> <span class="op">(!</span>authHeader<span class="op">?.</span><span class="fn">startsWith</span><span class="op">(</span><span class="str">'Bearer '</span><span class="op">))</span>
+    <span class="kw">return</span> res.<span class="fn">status</span><span class="op">(</span><span class="num">401</span><span class="op">).</span><span class="fn">json</span><span class="op">({</span> error<span class="op">:</span> <span class="str">'No token provided.'</span> <span class="op">});</span>
+
+  <span class="kw">const</span> token <span class="op">=</span> authHeader.<span class="fn">split</span><span class="op">(</span><span class="str">' '</span><span class="op">)[</span><span class="num">1</span><span class="op">];</span>
+  <span class="kw">try</span> <span class="op">{</span>
+    req.user <span class="op">=</span> jwt.<span class="fn">verify</span><span class="op">(</span>token<span class="op">,</span> process.env.<span class="tp">JWT_SECRET</span><span class="op">);</span>
+    <span class="cmt">// req.user = { userId, role, iat, exp }</span>
+    <span class="fn">next</span><span class="op">();</span>
+  <span class="op">}</span> <span class="kw">catch</span> <span class="op">(</span>err<span class="op">) {</span>
+    <span class="kw">if</span> <span class="op">(</span>err.name <span class="op">===</span> <span class="str">'TokenExpiredError'</span><span class="op">)</span>
+      <span class="kw">return</span> res.<span class="fn">status</span><span class="op">(</span><span class="num">401</span><span class="op">).</span><span class="fn">json</span><span class="op">({</span> error<span class="op">:</span> <span class="str">'Token expired.'</span> <span class="op">});</span>
+    res.<span class="fn">status</span><span class="op">(</span><span class="num">401</span><span class="op">).</span><span class="fn">json</span><span class="op">({</span> error<span class="op">:</span> <span class="str">'Invalid token.'</span> <span class="op">});</span>
+  <span class="op">}</span>
+<span class="op">}</span>
+
+<span class="kw">function</span> <span class="fn">requireAdmin</span><span class="op">(</span>req<span class="op">,</span> res<span class="op">,</span> next<span class="op">) {</span>
+  <span class="kw">if</span> <span class="op">(</span>req.user<span class="op">?.</span>role <span class="op">!==</span> <span class="str">'ADMIN'</span><span class="op">)</span>
+    <span class="kw">return</span> res.<span class="fn">status</span><span class="op">(</span><span class="num">403</span><span class="op">).</span><span class="fn">json</span><span class="op">({</span> error<span class="op">:</span> <span class="str">'Admin required.'</span> <span class="op">});</span>
+  <span class="fn">next</span><span class="op">();</span>
+<span class="op">}</span></pre>
+      </div>
+    </div>
+    <div class="split-left" style="flex:0 0 230px; display:flex; flex-direction:column; gap:10px;">
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <h3>Pipeline de protection</h3>
+        <p style="font-size:.76rem; color:var(--muted); line-height:1.8; margin-top:6px">
+          <strong style="color:var(--text)">apiLimiter</strong> → toutes /api<br>
+          <strong style="color:var(--text)">authLimiter</strong> → /auth stricte<br>
+          <strong style="color:var(--text)">authenticate()</strong> → vérifie JWT<br>
+          <strong style="color:var(--text)">requireAdmin()</strong> → vérifie rôle
+        </p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--green)">
+        <h3>Inscription sécurisée</h3>
+        <p>bcrypt rounds=10 · isValidEmail · sanitize() · isValidString(min, max) avant tout accès BDD.</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--orange)">
+        <h3>Token JWT</h3>
+        <p>Signé avec JWT_SECRET · durée 7j · payload : <code>&#123; userId, role &#125;</code> · expiration explicite.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S10 — CODE UTILS PARTAGÉS
+════════════════════════════════════════════ -->
+<div class="slide" id="s10">
+  <div class="eyebrow">Code — Architecture modulaire</div>
+  <h2 style="margin-bottom:22px">Utilitaires partagés — <code style="font-size:.7em">server/utils/orderUtils.js</code></h2>
+  <div class="split" style="gap:24px">
+    <div class="split-right">
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dot" style="background:#ff5f57"></div>
+          <div class="code-dot" style="background:#febc2e"></div>
+          <div class="code-dot" style="background:#28c840"></div>
+          <span class="code-filename">server/utils/orderUtils.js</span>
+        </div>
+<pre><span class="kw">function</span> <span class="fn">roundCurrency</span><span class="op">(</span>value<span class="op">) {</span>
+  <span class="kw">return</span> Math.<span class="fn">round</span><span class="op">((</span>value <span class="op">+</span> Number.EPSILON<span class="op">) *</span> <span class="num">100</span><span class="op">) /</span> <span class="num">100</span><span class="op">;</span>
+<span class="op">}</span>
+
+<span class="kw">function</span> <span class="fn">normalizeOrderItems</span><span class="op">(</span>items<span class="op">) {</span>
+  <span class="kw">for</span> <span class="op">(</span><span class="kw">const</span> item <span class="kw">of</span> items<span class="op">) {</span>
+    <span class="kw">const</span> product <span class="op">=</span> PRODUCTS.<span class="fn">find</span><span class="op">(</span>p <span class="op">=></span> p.id <span class="op">===</span> productId<span class="op">);</span>
+    <span class="kw">if</span> <span class="op">(!</span>product<span class="op">)</span>
+      <span class="kw">return</span> <span class="op">{</span> error<span class="op">:</span> <span class="str">`Product <span class="op">${</span>productId<span class="op">}</span> not found.`</span> <span class="op">};</span>
+
+    normalizedItems.<span class="fn">push</span><span class="op">({</span>
+      productId<span class="op">:</span> product.id<span class="op">,</span>
+      name<span class="op">:</span>      product.name<span class="op">,</span>
+      price<span class="op">:</span>     <span class="fn">roundCurrency</span><span class="op">(</span>product.price<span class="op">),</span> <span class="cmt">// prix catalogue</span>
+      quantity<span class="op">,</span>
+    <span class="op">});</span>
+  <span class="op">}</span>
+  <span class="kw">return</span> <span class="op">{</span> items<span class="op">:</span> normalizedItems <span class="op">};</span>
+<span class="op">}</span>
+
+<span class="kw">function</span> <span class="fn">calculateOrderTotal</span><span class="op">(</span>items<span class="op">) {</span>
+  <span class="kw">const</span> subtotal <span class="op">=</span> items.<span class="fn">reduce</span><span class="op">(</span>
+    <span class="op">(</span>sum<span class="op">,</span> i<span class="op">) =></span> sum <span class="op">+</span> i.price <span class="op">*</span> i.quantity<span class="op">, </span><span class="num">0</span>
+  <span class="op">);</span>
+  <span class="kw">const</span> tax <span class="op">=</span> <span class="fn">roundCurrency</span><span class="op">(</span>subtotal <span class="op">*</span> <span class="num">0.20</span><span class="op">);</span>
+  <span class="kw">return</span> <span class="op">{</span> subtotal<span class="op">,</span> tax<span class="op">,</span> total<span class="op">:</span> subtotal <span class="op">+</span> tax <span class="op">};</span>
+<span class="op">}</span>
+
+module.exports <span class="op">=</span> <span class="op">{</span> roundCurrency<span class="op">,</span> normalizeOrderItems<span class="op">,</span> calculateOrderTotal <span class="op">};</span></pre>
+      </div>
+    </div>
+    <div class="split-left" style="flex:0 0 220px; display:flex; flex-direction:column; gap:10px;">
+      <p style="font-size:.84rem; color:var(--muted); line-height:1.6; margin-bottom:4px">Ces 3 fonctions étaient <strong style="color:var(--red)">copiées-collées</strong> dans <code>orders.js</code> et <code>payment.js</code>. Extraction dans un module partagé.</p>
+      <div class="card" style="border-left:3px solid var(--green)">
+        <h3>Importé dans</h3>
+        <p><code>controllers/orders.js</code><br><code>controllers/payment.js</code></p>
+      </div>
+      <div class="card">
+        <h3>Sécurité prix</h3>
+        <p><code>roundCurrency</code> utilise <code>Number.EPSILON</code> pour éviter les erreurs d'arrondi flottant (ex: 1.005 → 1.01).</p>
+      </div>
+      <div class="card">
+        <h3>Validation serveur</h3>
+        <p>Le prix est lu depuis le <strong>catalogue serveur</strong> — jamais depuis le body de la requête client.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S11 — BACK-OFFICE
+════════════════════════════════════════════ -->
+<div class="slide" id="s11">
+  <div class="eyebrow">Administration</div>
+  <h2 style="margin-bottom:24px">Back-Office Admin</h2>
+  <div class="cards col4" style="max-width:980px; margin-bottom:20px">
+    <div class="card"><div class="card-icon">📦</div><h3>Produits</h3><p>Lister, créer, modifier, supprimer. Tri par priorité pour mise en avant homepage.</p></div>
+    <div class="card"><div class="card-icon">📋</div><h3>Commandes</h3><p>Vue globale, détail client, changement de statut PENDING → PAID → SHIPPED.</p></div>
+    <div class="card"><div class="card-icon">💬</div><h3>Messages</h3><p>Formulaires de contact reçus, marquage lu/non-lu, historique chatbot.</p></div>
+    <div class="card"><div class="card-icon">👥</div><h3>Utilisateurs</h3><p>Liste des comptes, consultation profil, promotion admin.</p></div>
+  </div>
+  <div class="cards col2" style="max-width:700px">
+    <div class="card">
+      <div class="card-icon">🔒</div>
+      <h3>Double protection</h3>
+      <p><code>AdminGuard</code> côté React redirige si non-admin · <code>requireAdmin()</code> middleware Express rejette à 403 — même si l'URL est devinée.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <h3>Dashboard — évolution prévue</h3>
+      <p>Histogramme ventes/jour, camembert par catégorie, paniers moyens. Base de données prête pour les requêtes d'agrégation Prisma.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S12 — BUGS CORRIGÉS
+════════════════════════════════════════════ -->
+<div class="slide" id="s12">
+  <div class="eyebrow">Qualité & Débogage</div>
+  <h2 style="margin-bottom:24px">Problèmes identifiés & corrigés</h2>
+  <table class="fix-table">
+    <thead>
+      <tr>
+        <th>Problème</th>
+        <th>Cause</th>
+        <th>Solution</th>
+        <th style="text-align:right">Sévérité</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="font-weight:500">Commandes perdues au redémarrage</td>
+        <td style="color:var(--muted)">Tableau <code>ORDERS[]</code> en mémoire vive</td>
+        <td style="color:var(--muted)">Migration vers <code>prisma.order.create()</code></td>
+        <td style="text-align:right"><span class="badge badge-red">Critique</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:500">Panier non vidé après achat</td>
+        <td style="color:var(--muted)"><code>clearCart()</code> absent après Stripe success</td>
+        <td style="color:var(--muted)">Appel avant <code>setStep(3)</code></td>
+        <td style="text-align:right"><span class="badge badge-red">Critique</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:500"><code>stripePaymentId</code> absent du schéma</td>
+        <td style="color:var(--muted)">Champ manquant dans <code>schema.prisma</code></td>
+        <td style="color:var(--muted)">Ajout du champ + <code>prisma db push</code></td>
+        <td style="text-align:right"><span class="badge badge-orange">Important</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:500">Erreurs auth silencieuses</td>
+        <td style="color:var(--muted)"><code>login()</code> retournait <code>false</code></td>
+        <td style="color:var(--muted)">Retour <code>&#123; success, error &#125;</code></td>
+        <td style="text-align:right"><span class="badge badge-orange">Important</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:500">Code dupliqué payment/orders</td>
+        <td style="color:var(--muted)"><code>normalizeOrderItems</code> copié-collé</td>
+        <td style="color:var(--muted)">Extraction dans <code>utils/orderUtils.js</code></td>
+        <td style="text-align:right"><span class="badge badge-blue">Qualité</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S13 — AVANT / APRÈS (code diff)
+════════════════════════════════════════════ -->
+<div class="slide" id="s13">
+  <div class="eyebrow">Code — Avant / Après</div>
+  <h2 style="margin-bottom:22px">Persistance des commandes</h2>
+  <div class="split" style="gap:20px">
+    <div class="split-equal">
+      <div style="font-size:.7rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--red); margin-bottom:8px;">❌ Avant — in-memory (perdu au restart)</div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dot" style="background:#ff5f57"></div>
+          <div class="code-dot" style="background:#febc2e"></div>
+          <div class="code-dot" style="background:#28c840"></div>
+          <span class="code-filename">controllers/orders.js  (ancien)</span>
+        </div>
+<pre><span class="cmt">// Tableau global en mémoire</span>
+<span class="kw">const</span> <span class="op">{</span> ORDERS <span class="op">} =</span> <span class="fn">require</span><span class="op">(</span><span class="str">'../data/mockData'</span><span class="op">);</span>
+
+exports.<span class="fn">createOrder</span> <span class="op">=</span> <span class="kw">async</span> <span class="op">(</span>req<span class="op">,</span> res<span class="op">) =></span> <span class="op">{</span>
+  <span class="cmt">// ...</span>
+  <span class="kw">const</span> maxId <span class="op">=</span> Math.<span class="fn">max</span><span class="op">(...</span>ORDERS.<span class="fn">map</span><span class="op">(</span>o <span class="op">=></span> o.id<span class="op">));</span>
+  <span class="kw">const</span> newOrder <span class="op">= {</span>
+    id<span class="op">:</span> maxId <span class="op">+</span> <span class="num">1</span><span class="op">,</span>
+    userId<span class="op">,</span> items<span class="op">,</span> total<span class="op">,</span>
+    status<span class="op">:</span> <span class="str">'Processing'</span><span class="op">,</span>
+    createdAt<span class="op">:</span> <span class="kw">new</span> <span class="tp">Date</span><span class="op">().</span><span class="fn">toISOString</span><span class="op">(),</span>
+  <span class="op">};</span>
+
+  <span class="err">ORDERS.push(newOrder);</span>  <span class="cmt">// ← perdu au restart !</span>
+  res.<span class="fn">status</span><span class="op">(</span><span class="num">201</span><span class="op">).</span><span class="fn">json</span><span class="op">(</span>newOrder<span class="op">);</span>
+<span class="op">};</span></pre>
+      </div>
+    </div>
+    <div class="split-equal">
+      <div style="font-size:.7rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--green); margin-bottom:8px;">✓ Après — Prisma (persisté en SQLite)</div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dot" style="background:#ff5f57"></div>
+          <div class="code-dot" style="background:#febc2e"></div>
+          <div class="code-dot" style="background:#28c840"></div>
+          <span class="code-filename">controllers/orders.js  (corrigé)</span>
+        </div>
+<pre><span class="kw">const</span> prisma <span class="op">=</span> <span class="fn">require</span><span class="op">(</span><span class="str">'../prisma/client'</span><span class="op">);</span>
+
+exports.<span class="fn">createOrder</span> <span class="op">=</span> <span class="kw">async</span> <span class="op">(</span>req<span class="op">,</span> res<span class="op">) =></span> <span class="op">{</span>
+  <span class="cmt">// ...</span>
+  <span class="kw">const</span> newOrder <span class="op">=</span> <span class="kw">await</span> prisma.order.<span class="fn">create</span><span class="op">({</span>
+    data<span class="op">: {</span>
+      userId<span class="op">,</span>
+      total<span class="op">,</span>
+      status<span class="op">:</span>          <span class="str">'PENDING'</span><span class="op">,</span>
+      stripePaymentId<span class="op">,</span>
+      shippingAddress<span class="op">: </span><span class="tp">JSON</span>.<span class="fn">stringify</span><span class="op">(</span>shippingAddress<span class="op">),</span>
+      itemsJson<span class="op">:       </span><span class="tp">JSON</span>.<span class="fn">stringify</span><span class="op">(</span>items<span class="op">),</span>
+    <span class="op">}</span>
+  <span class="op">});</span>  <span class="cmt">// ← persisté en base SQLite ✓</span>
+
+  res.<span class="fn">status</span><span class="op">(</span><span class="num">201</span><span class="op">).</span><span class="fn">json</span><span class="op">(</span>newOrder<span class="op">);</span>
+<span class="op">};</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S14 — LIVRABLES
+════════════════════════════════════════════ -->
+<div class="slide" id="s14">
+  <div class="eyebrow">Livrables</div>
+  <h2 style="margin-bottom:24px">Ce qui est fourni</h2>
+  <div class="deliverable">
+    <div class="deliverable-icon">🗂️</div>
+    <div><h3>Repository GIT — code source complet</h3><p>Commits descriptifs par fonctionnalité · Architecture client/server séparée · Code modulaire sans erreurs · Principes SOLID appliqués</p></div>
+  </div>
+  <div class="deliverable">
+    <div class="deliverable-icon">🔌</div>
+    <div><h3>API REST — 8 domaines documentés</h3><p>Auth · Produits · Commandes · Paiement · Admin · Reviews · Contact · Newsletter — méthodes HTTP, params, réponses</p></div>
+  </div>
+  <div class="deliverable">
+    <div class="deliverable-icon">🏗️</div>
+    <div><h3>Architecture modulaire</h3><p>Routes → Controllers → Middleware → Prisma · Contextes React indépendants · Utilitaires partagés · Séparation claire des responsabilités</p></div>
+  </div>
+  <div class="deliverable">
+    <div class="deliverable-icon">🔒</div>
+    <div><h3>Sécurité applicative complète</h3><p>JWT · bcrypt · Rate limiting par route · Validation & sanitization · Prix recalculé serveur · CORS restreint · Global error handler</p></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S15 — BILAN & PERSPECTIVES
+════════════════════════════════════════════ -->
+<div class="slide" id="s15">
+  <div class="eyebrow">Conclusion</div>
+  <h2 style="margin-bottom:24px">Bilan & Perspectives</h2>
+  <div class="split">
+    <div style="flex:1; text-align:left;">
+      <div style="font-size:.68rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--green2); margin-bottom:10px;">Réalisé ✓</div>
+      <ul class="feat-list">
+        <li><span class="check">✓</span><div><div class="label">Catalogue complet avec recherche facettée</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Checkout Stripe end-to-end sécurisé</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Auth JWT + rôles admin/user</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Persistance Prisma — commandes en SQLite</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Back-office administration</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Chatbot + formulaire de contact</div></div></li>
+        <li><span class="check">✓</span><div><div class="label">Architecture modulaire et code propre</div></div></li>
+      </ul>
+    </div>
+    <div style="flex:1; text-align:left;">
+      <div style="font-size:.68rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--orange); margin-bottom:10px;">Évolutions possibles →</div>
+      <ul class="feat-list">
+        <li><span class="future">→</span><div><div class="label">Tokens en cookies HttpOnly</div><div class="sub">Protection XSS renforcée vs localStorage</div></div></li>
+        <li><span class="future">→</span><div><div class="label">Emails transactionnels</div><div class="sub">Confirmation commande, reset mot de passe</div></div></li>
+        <li><span class="future">→</span><div><div class="label">i18n — support multilingue + RTL</div><div class="sub">FR / EN + arabe, hébreu</div></div></li>
+        <li><span class="future">→</span><div><div class="label">Dashboard analytics</div><div class="sub">Histogrammes ventes, camembert catégories</div></div></li>
+        <li><span class="future">→</span><div><div class="label">Déploiement cloud</div><div class="sub">Vercel + Railway + PostgreSQL</div></div></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- Notes panel -->
+<div id="notes-panel">
+  <div id="notes-header">
+    <span id="notes-title">📝 Notes — Slide 1 / 15</span>
+    <span id="notes-hint">Appuyez sur <kbd style="background:#222;border:1px solid #333;border-radius:4px;padding:1px 6px;font-size:.8em">N</kbd> pour fermer</span>
+    <button id="notes-close">✕ Fermer</button>
+  </div>
+  <div id="notes-body"></div>
+</div>
+<div id="notes-toggle-hint">📝 N = notes</div>
+
+<div id="nav">
+  <button class="nav-btn" id="prev">‹</button>
+  <span id="slide-counter">1 / 15</span>
+  <button class="nav-btn" id="next">›</button>
+</div>
+<div id="dots"></div>
+<div id="progress"></div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total  = slides.length;
+  let current  = 0;
+
+  const progressBar = document.getElementById('progress');
+  const counter     = document.getElementById('slide-counter');
+  const dotsEl      = document.getElementById('dots');
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= total || idx === current) return;
+    const old = current;
+    current = idx;
+
+    slides[old].classList.remove('active');
+    slides[old].classList.add('exit');
+    setTimeout(() => slides[old].classList.remove('exit'), 320);
+
+    slides[current].classList.add('active');
+    updateUI();
+  }
+
+  function updateUI() {
+    counter.textContent = `${current + 1} / ${total}`;
+    progressBar.style.width = `${((current + 1) / total) * 100}%`;
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+
+  document.getElementById('next').addEventListener('click', () => goTo(current + 1));
+  document.getElementById('prev').addEventListener('click', () => goTo(current - 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'n' || e.key === 'N') { toggleNotes(); return; }
+    if (['ArrowRight','ArrowDown',' '].includes(e.key)) { e.preventDefault(); goTo(current + 1); }
+    if (['ArrowLeft','ArrowUp'].includes(e.key))        { e.preventDefault(); goTo(current - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 48) dx < 0 ? goTo(current + 1) : goTo(current - 1);
+  });
+
+  // ── Notes ──────────────────────────────────────────────
+  const notesPanel  = document.getElementById('notes-panel');
+  const notesBody   = document.getElementById('notes-body');
+  const notesTitle  = document.getElementById('notes-title');
+  const notesHint   = document.getElementById('notes-toggle-hint');
+  document.getElementById('notes-close').addEventListener('click', closeNotes);
+
+  let notesOpen = false;
+
+  // Hide hint after 4s
+  setTimeout(() => notesHint.classList.add('hidden'), 4000);
+
+  const NOTES = [
+    // S1 — Couverture
+    `<strong>Introduction du projet</strong><br>
+    Présentez-vous, donnez le contexte. Althea Systems est une entreprise de matériel médical qui veut digitaliser sa distribution.<br><br>
+    <strong>Insistez sur :</strong>
+    <ul>
+      <li>La stack est <em>moderne et professionnelle</em> — Next.js 15 (le même framework qu'OpenAI, Vercel), pas un simple HTML statique.</li>
+      <li>C'est une vraie application full-stack avec un vrai paiement Stripe fonctionnel — pas un prototype.</li>
+      <li>L'architecture est découplée : le frontend et le backend sont des projets séparés qui communiquent via une API REST.</li>
+    </ul>
+    <div class="tip">💡 Phrase d'accroche possible : "Ce projet m'a permis de construire une application e-commerce de bout en bout, du schéma de base de données jusqu'à la confirmation de paiement Stripe."</div>`,
+
+    // S2 — Sommaire
+    `<strong>Présentation du plan</strong><br>
+    Utilisez ce slide pour orienter le jury avant de commencer. Expliquez en une phrase la structure de votre présentation.<br><br>
+    <strong>Script suggéré :</strong> "La présentation est organisée en 6 parties : on commence par le contexte métier, ensuite l'architecture technique et le schéma de base de données, puis les fonctionnalités clés — catalogue, commande, paiement Stripe. On enchaîne sur la sécurité, le back-office, les corrections de bugs, et on termine par le bilan."<br><br>
+    <strong>Astuce :</strong> Vous pouvez cliquer directement sur n'importe quelle entrée du sommaire pour sauter à ce slide — pratique si le jury vous demande de revenir sur un point précis en cours de route.
+    <div class="tip">💡 Durée estimée : 15-20 minutes pour l'ensemble de la présentation. Prévoyez 5 minutes de questions à la fin.</div>`,
+
+    // S3 — Contexte &amp; CdC
+    `<strong>Le problème métier</strong><br>
+    Althea Systems vend aujourd'hui via des commerciaux et des catalogues papier. L'objectif est de toucher une clientèle internationale sans multiplier les équipes de vente.<br><br>
+    <strong>Les 3 défis principaux à expliquer :</strong>
+    <ul>
+      <li><em>Expérience utilisateur :</em> les professionnels de santé sont habitués à Amazon — l'interface doit être aussi fluide.</li>
+      <li><em>Sécurité des paiements :</em> on manipule des données bancaires, il faut être conforme PCI-DSS. Stripe nous déleste de ça.</li>
+      <li><em>Back-office :</em> les admins doivent pouvoir gérer le catalogue sans toucher au code.</li>
+    </ul>
+    <div class="tip">💡 Les 25 produits couvrent 5 catégories médicales : Mobilier, Diagnostic, Hygiène, Urgence, Mobilité.</div>`,
+
+    // S3 — Architecture
+    `<strong>L'architecture 3 couches</strong><br>
+    Expliquez chaque couche de bas en haut.<br><br>
+    <strong>Point clé — le proxy Next.js :</strong> Dans <em>next.config.mjs</em>, on a configuré des "rewrites" : toute requête vers <em>/api/...</em> est proxifiée vers <em>localhost:3002/api/...</em>. Ça veut dire que le navigateur ne voit jamais l'URL du serveur backend — c'est une bonne pratique de sécurité.<br><br>
+    <strong>Questions classiques du jury :</strong>
+    <ul>
+      <li>"Pourquoi deux serveurs ?" → Séparation des responsabilités, scalabilité indépendante, Next.js peut être déployé sur Vercel et Express sur Railway.</li>
+      <li>"Pourquoi SQLite ?" → Simple à configurer en développement, pas besoin de serveur de base de données séparé. En production on migrerait vers PostgreSQL en changeant juste la datasource dans schema.prisma.</li>
+    </ul>`,
+
+    // S4 — Prisma Schema
+    `<strong>Pourquoi Prisma plutôt que SQL brut ?</strong><br>
+    Prisma génère un client TypeScript/JavaScript type-safe depuis le schéma. Ça veut dire que si vous écrivez <em>prisma.user.create()</em>, votre éditeur vous propose l'autocomplétion de tous les champs et signale les erreurs avant l'exécution.<br><br>
+    <strong>Points techniques à expliquer :</strong>
+    <ul>
+      <li><em>@id @default(autoincrement())</em> : clé primaire auto-incrémentée, gérée par la BDD.</li>
+      <li><em>String?</em> : le point d'interrogation signifie que le champ est optionnel (nullable en SQL).</li>
+      <li><em>itemsJson / shippingAddress</em> : SQLite n'a pas de type JSON natif, on sérialise avec JSON.stringify() à l'écriture et JSON.parse() à la lecture.</li>
+      <li><em>prisma db push</em> : synchronise le schéma avec la base sans créer de fichiers de migration — pratique en développement.</li>
+    </ul>
+    <div class="tip">💡 La commande <em>prisma db push</em> a été utilisée pour appliquer les 3 nouveaux champs sans perdre les données existantes car ils sont tous nullable (String?).</div>`,
+
+    // S5 — ERD Schéma BDD
+    `<strong>Lecture du diagramme entité-relation</strong><br>
+    Ce diagramme représente les 5 tables de la base de données et leurs relations. Expliquez de gauche à droite.<br><br>
+    <strong>Relations 1:N — comment les lire :</strong>
+    <ul>
+      <li><em>User → Order :</em> un utilisateur peut passer plusieurs commandes, une commande appartient à un seul utilisateur. La FK <code>userId</code> dans Order pointe vers <code>User.id</code>.</li>
+      <li><em>Order → OrderItem :</em> une commande contient plusieurs lignes d'article. La table <em>OrderItem</em> est la table de jonction entre Order et Product — c'est un pattern classique de base de données relationnelle.</li>
+      <li><em>Product → OrderItem :</em> un produit peut apparaître dans plusieurs commandes. La FK <code>productId</code> dans OrderItem pointe vers <code>Product.id</code>.</li>
+      <li><em>User → Address :</em> un utilisateur peut avoir plusieurs adresses de livraison enregistrées.</li>
+    </ul>
+    <strong>Points à souligner :</strong>
+    <ul>
+      <li>Les champs <em>?</em> (nullable) sur Order — <code>stripePaymentId</code>, <code>shippingAddress</code>, <code>itemsJson</code> — ont été ajoutés lors du refactoring pour persister les données de paiement en base.</li>
+      <li>Les champs JSON (<code>shippingAddress</code> et <code>itemsJson</code>) sont stockés comme TEXT en SQLite et sérialisés avec <code>JSON.stringify()</code> — SQLite n'a pas de type JSON natif contrairement à PostgreSQL.</li>
+      <li>La migration de SQLite vers PostgreSQL se résume à changer <em>une ligne</em> dans <code>schema.prisma</code> : <code>provider = "postgresql"</code> et mettre à jour la <code>DATABASE_URL</code>.</li>
+    </ul>
+    <div class="tip">💡 Question jury probable : "Pourquoi ne pas utiliser une vraie colonne JSON pour itemsJson ?" → SQLite ne supporte pas le type JSON natif. En PostgreSQL on utiliserait <code>Json</code> ou <code>JsonB</code> dans le schéma Prisma.</div>`,
+
+    // S6 — Pages implémentées
+    `<strong>Vue d'ensemble des pages</strong><br>
+    Ce slide montre que vous avez couvert l'intégralité du cahier des charges fonctionnel.<br><br>
+    <strong>Organisation des pages Next.js (App Router) :</strong>
+    <ul>
+      <li>Chaque dossier dans <em>src/app/</em> correspond à une route — ex: <em>app/checkout/page.js</em> → URL <em>/checkout</em>.</li>
+      <li>Les composants réutilisables (Header, Footer, ProductCard) sont dans <em>src/components/</em>.</li>
+      <li>Les contextes React (Cart, Auth, Wishlist) sont dans <em>src/context/</em> — ils partagent l'état global sans Redux.</li>
+    </ul>
+    <strong>Le back-office</strong> est une page protégée par <em>AdminGuard</em> — si un utilisateur non-admin essaie d'y accéder, il est redirigé vers la page d'accueil.`,
+
+    // S7 — Catalogue
+    `<strong>La recherche avec URL search params</strong><br>
+    C'est un choix technique important. Les filtres sont stockés dans l'URL (ex: <em>/shop?category=Diagnostic&minPrice=100</em>), pas dans un state React local.<br><br>
+    <strong>Avantages :</strong>
+    <ul>
+      <li>Partage de lien : un utilisateur peut envoyer une URL avec ses filtres à un collègue.</li>
+      <li>Retour navigateur : le bouton "Précédent" restaure les filtres.</li>
+      <li>Refresh de page : les filtres ne sont pas perdus.</li>
+    </ul>
+    <strong>Le flag isActive :</strong> Imaginons que l'utilisateur change le filtre de catégorie rapidement. Sans ce flag, une requête ancienne pourrait arriver après une requête récente et écraser les bons résultats. Le cleanup <em>() => { isActive = false }</em> annule les setState des requêtes obsolètes.`,
+
+    // S7 — Flux commande
+    `<strong>Le flux de paiement en 6 étapes</strong><br>
+    C'est le parcours le plus critique de l'application. Chaque étape a une raison d'être.<br><br>
+    <strong>Pourquoi créer le PaymentIntent côté serveur (étape 3) ?</strong><br>
+    Si on laissait le client envoyer le montant directement à Stripe, n'importe qui pourrait modifier le prix dans les outils développeur du navigateur. En créant le PaymentIntent côté serveur, <strong>le prix est toujours calculé depuis notre catalogue sécurisé</strong> — le client ne peut pas le manipuler.<br><br>
+    <strong>Pourquoi clearCart() seulement après la confirmation (étape 6) ?</strong><br>
+    Si le paiement échoue, le panier doit rester intact pour que l'utilisateur puisse réessayer.
+    <div class="tip">💡 En mode test Stripe, utilisez la carte <em>4242 4242 4242 4242</em> avec n'importe quelle date future et CVC.</div>`,
+
+    // S8 — Code Stripe
+    `<strong>Explication du code Stripe</strong><br><br>
+    <strong>Côté serveur :</strong>
+    <ul>
+      <li><em>normalizeOrderItems()</em> va chercher chaque produit dans le catalogue serveur et recalcule le prix — jamais depuis le body de la requête.</li>
+      <li>Stripe attend le montant en <em>centimes entiers</em> — 29.99€ devient 2999. D'où <em>Math.round(total * 100)</em>.</li>
+      <li>Le serveur renvoie uniquement le <em>client_secret</em> — jamais la clé secrète Stripe.</li>
+    </ul>
+    <strong>Côté client :</strong>
+    <ul>
+      <li><em>stripe.confirmCardPayment()</em> envoie les données de carte <strong>directement à Stripe</strong> — elles ne transitent jamais par notre serveur. C'est la conformité PCI-DSS.</li>
+      <li>On crée la commande en base <em>seulement si</em> le paymentIntent.status === 'succeeded' — on ne créé jamais de commande non payée.</li>
+    </ul>`,
+
+    // S9 — Auth
+    `<strong>Le pipeline de middleware Express</strong><br>
+    En Express, les middlewares s'exécutent en chaîne. Pour une route protégée admin, la chaîne est :<br>
+    <em>apiLimiter → authLimiter → authenticate() → requireAdmin() → controller</em><br><br>
+    <strong>authenticate() :</strong>
+    <ul>
+      <li>Vérifie que le header <em>Authorization: Bearer &lt;token&gt;</em> est présent.</li>
+      <li>Décode le JWT avec la clé secrète — si le token a été altéré, la vérification échoue.</li>
+      <li>Distingue "token expiré" de "token invalide" pour des messages d'erreur clairs côté client.</li>
+      <li>Attache <em>req.user = { userId, role }</em> pour les controllers suivants.</li>
+    </ul>
+    <strong>requireAdmin() :</strong> même si quelqu'un vole un token USER, il ne peut pas accéder aux routes admin. La vérification du rôle est faite côté serveur, pas côté client.
+    <div class="tip">💡 Le JWT_SECRET est lu depuis les variables d'environnement (.env). Si elle est absente, le serveur répond 503 avec un message explicite — pas de crash silencieux.</div>`,
+
+    // S10 — Utils partagés
+    `<strong>Principe DRY — Don't Repeat Yourself</strong><br>
+    Avant le refactoring, les fonctions <em>normalizeOrderItems</em>, <em>roundCurrency</em> et <em>calculateOrderTotal</em> étaient copiées-collées dans deux fichiers. Si on avait besoin de corriger un bug dans le calcul de la TVA, il aurait fallu le faire à deux endroits.<br><br>
+    <strong>roundCurrency et Number.EPSILON :</strong><br>
+    JavaScript a un problème classique avec les flottants : <em>0.1 + 0.2 = 0.30000000000000004</em>. Pour les prix, c'est inacceptable. La formule <em>Math.round((value + Number.EPSILON) * 100) / 100</em> force l'arrondi à 2 décimales de façon fiable.<br><br>
+    <strong>normalizeOrderItems :</strong> lit le prix depuis <em>PRODUCTS</em> (le catalogue serveur), jamais depuis les données envoyées par le client. C'est la même logique de sécurité que pour le PaymentIntent Stripe.`,
+
+    // S11 — Back-office
+    `<strong>Double protection admin</strong><br>
+    C'est un point de sécurité important à expliquer au jury.<br><br>
+    <strong>Côté client — AdminGuard :</strong> un composant React qui vérifie le rôle de l'utilisateur et redirige vers l'accueil si ce n'est pas un admin. Mais cette protection est insuffisante seule — n'importe qui peut appeler l'API directement depuis Postman ou curl.<br><br>
+    <strong>Côté serveur — requireAdmin() :</strong> le middleware vérifie le rôle encodé dans le JWT. Même si quelqu'un a un token valide USER, toutes les routes <em>/api/admin/...</em> renverront 403.<br><br>
+    <em>"Ne jamais faire confiance au client"</em> — c'est le principe de base de la sécurité web. La protection côté serveur est la seule qui compte vraiment.
+    <div class="tip">💡 Pour tester le back-office : connectez-vous avec admin@althea.com / admin123</div>`,
+
+    // S12 — Bugs corrigés
+    `<strong>Démarche qualité</strong><br>
+    Ces bugs ont été identifiés lors de tests d'intégration et corrigés méthodiquement.<br><br>
+    <strong>Bug critique 1 — Commandes en mémoire :</strong> Un tableau JavaScript <em>ORDERS[]</em> en mémoire vive est réinitialisé à chaque démarrage du serveur. En développement ça marche, mais en production le serveur redémarre régulièrement (déploiements, crashes). Toutes les commandes étaient perdues.<br><br>
+    <strong>Bug critique 2 — Panier non vidé :</strong> Après le paiement, l'utilisateur voyait la page de confirmation mais son panier affichait encore les articles. Expérience utilisateur cassée — l'impression d'avoir payé sans que ça ait fonctionné.<br><br>
+    <strong>Bug important — Erreurs auth silencieuses :</strong> Quand un email était déjà utilisé lors de l'inscription, le message d'erreur affiché était générique ("Erreur lors de l'inscription"). Maintenant c'est "User already exists" — le message exact renvoyé par le serveur.`,
+
+    // S13 — Avant/Après
+    `<strong>Migration in-memory → Prisma</strong><br>
+    Le diff montre exactement ce qui a changé.<br><br>
+    <strong>L'ancien code :</strong>
+    <ul>
+      <li>Importait le tableau <em>ORDERS</em> depuis mockData.js.</li>
+      <li>Calculait un ID manuellement avec <em>Math.max(...ORDERS.map(o => o.id))</em> — une approche naïve qui casse si ORDERS est vide.</li>
+      <li><em>ORDERS.push()</em> ajoute en mémoire vive — perdu au redémarrage.</li>
+    </ul>
+    <strong>Le nouveau code :</strong>
+    <ul>
+      <li>Import du client Prisma — une connexion unique partagée (singleton pattern).</li>
+      <li><em>prisma.order.create()</em> — Prisma génère l'INSERT SQL, gère l'ID automatiquement, et renvoie l'objet créé.</li>
+      <li><em>JSON.stringify()</em> pour sérialiser les objets complexes en colonnes TEXT SQLite.</li>
+    </ul>
+    <div class="tip">💡 La même migration a été appliquée pour getUserOrders (findMany) et getOrderById (findUnique).</div>`,
+
+    // S14 — Livrables
+    `<strong>Ce qui est livré</strong><br><br>
+    <strong>Repository GIT :</strong> Chaque fonctionnalité a son propre commit avec un message descriptif au format <em>feat/fix/refactor: description</em>. Le jury peut suivre l'évolution du projet commit par commit.<br><br>
+    <strong>API REST — 8 domaines :</strong>
+    <ul>
+      <li><em>/api/auth</em> — register, login</li>
+      <li><em>/api/products</em> — catalogue avec filtres et pagination</li>
+      <li><em>/api/orders</em> — créer, lister, détail (auth required)</li>
+      <li><em>/api/payment</em> — créer PaymentIntent Stripe</li>
+      <li><em>/api/admin</em> — CRUD produits, commandes, users (admin only)</li>
+      <li><em>/api/reviews</em> — avis produits</li>
+      <li><em>/api/contact</em> — formulaire de contact</li>
+      <li><em>/api/newsletter</em> — inscription newsletter</li>
+    </ul>
+    <strong>Architecture modulaire :</strong> chaque fichier a une responsabilité unique. Les routes délèguent aux controllers, les controllers utilisent les middlewares et les utils.`,
+
+    // S15 — Bilan
+    `<strong>Conclusion et ouverture</strong><br>
+    Résumez ce qui a été accompli, montrez que vous avez conscience des limites et des pistes d'amélioration.<br><br>
+    <strong>Points forts à mettre en avant :</strong>
+    <ul>
+      <li>Application fonctionnelle de bout en bout — pas juste des maquettes.</li>
+      <li>Vrai paiement Stripe — testé avec de vraies clés API.</li>
+      <li>Code propre, modulaire, avec séparation des responsabilités.</li>
+      <li>Sécurité pensée dès la conception : validation, sanitization, rate limiting.</li>
+    </ul>
+    <strong>Évolutions conscientes (pas des oublis) :</strong>
+    <ul>
+      <li><em>HttpOnly cookies</em> — localStorage est vulnérable aux attaques XSS. En production, les tokens devraient être en cookies HttpOnly.</li>
+      <li><em>PostgreSQL</em> — SQLite suffit pour le développement, mais en production il faut une vraie base de données serveur.</li>
+    </ul>
+    <div class="tip">💡 Ouvrez la discussion : "Avez-vous des questions sur des choix techniques spécifiques ?"</div>`,
+  ];
+
+  function renderNotes() {
+    notesBody.innerHTML = NOTES[current] || '<em style="color:var(--muted)">Aucune note pour ce slide.</em>';
+    notesTitle.textContent = `📝 Notes — Slide ${current + 1} / ${total}`;
+  }
+
+  function openNotes()  { notesOpen = true;  notesPanel.classList.add('open');  document.getElementById('deck').classList.add('notes-open');  renderNotes(); notesHint.classList.add('hidden'); }
+  function closeNotes() { notesOpen = false; notesPanel.classList.remove('open'); document.getElementById('deck').classList.remove('notes-open'); }
+  function toggleNotes() { notesOpen ? closeNotes() : openNotes(); }
+
+  // Update notes when slide changes (if open)
+  const _origUpdateUI = updateUI;
+  updateUI = function() { _origUpdateUI(); if (notesOpen) renderNotes(); };
+
+  updateUI();
+</script>
+</body>
+</html>
