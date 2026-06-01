@@ -1,7 +1,8 @@
 # Diagramme de Gantt — Althea Systems
 
 > Planning du projet e-commerce  
-> Durée totale : 14 semaines (Février → Mai 2026)
+> Durée totale : 28 semaines (Novembre 2025 → Juin 2026)  
+> Soutenance Bachelor CPI : **9 juin 2026**
 
 ---
 
@@ -9,79 +10,78 @@
 
 ```mermaid
 gantt
-    title Althea Systems — Planning du projet
+    title Althea Systems — Planning Bachelor CPI 2025-2026
     dateFormat  YYYY-MM-DD
     axisFormat  %d/%m
 
     section 📋 Cadrage
-    Analyse des besoins          :done,    s1,  2026-02-02, 5d
-    Document de cadrage          :done,    s2,  2026-02-02, 5d
-    Choix de la stack technique  :done,    s3,  2026-02-09, 3d
-    Maquettes UI/UX              :done,    s4,  2026-02-09, 7d
+    Analyse des besoins            :done,  s1,  2025-11-25, 5d
+    Document de cadrage            :done,  s2,  2025-11-25, 5d
+    Choix de la stack technique    :done,  s3,  2025-12-01, 3d
+    Maquettes UI/UX                :done,  s4,  2025-12-01, 7d
 
     section 🗄️ Backend — Fondations
-    Initialisation Express + Prisma     :done,  b1,  2026-02-16, 3d
-    Schéma de base de données           :done,  b2,  2026-02-16, 4d
-    Authentification JWT                :done,  b3,  2026-02-19, 4d
-    API Produits (CRUD)                 :done,  b4,  2026-02-23, 4d
-    API Commandes                       :done,  b5,  2026-02-27, 4d
-    Intégration Stripe                  :done,  b6,  2026-03-03, 3d
-    Génération factures PDF             :done,  b7,  2026-03-06, 3d
-    Emails transactionnels (Resend)     :done,  b8,  2026-03-09, 4d
-    API Admin (dashboard + gestion)     :done,  b9,  2026-03-13, 5d
+    Initialisation Express + Prisma      :done,  b1,  2025-12-08, 3d
+    Schéma de base de données            :done,  b2,  2025-12-08, 4d
+    Authentification JWT + bcrypt        :done,  b3,  2025-12-11, 5d
+    API Produits (CRUD + filtres)        :done,  b4,  2026-01-05, 5d
+    API Commandes                        :done,  b5,  2026-01-12, 4d
+    Intégration Stripe (Payment Intents) :done,  b6,  2026-01-19, 4d
+    Génération factures PDF (PDFKit)     :done,  b7,  2026-02-02, 3d
+    Emails transactionnels (Resend)      :done,  b8,  2026-02-02, 4d
+    API Admin (dashboard + gestion)      :done,  b9,  2026-01-26, 5d
 
     section 🖥️ Frontend — Développement
-    Initialisation Next.js + layout     :done,  f1,  2026-02-23, 3d
-    Page d'accueil dynamique            :done,  f2,  2026-02-26, 4d
-    Catalogue + filtres                 :done,  f3,  2026-03-02, 5d
-    Fiche produit + avis                :done,  f4,  2026-03-07, 4d
-    Panier (Context API)                :done,  f5,  2026-03-11, 3d
-    Tunnel de checkout                  :done,  f6,  2026-03-14, 5d
-    Formulaire paiement (Stripe + démo) :done,  f7,  2026-03-19, 4d
-    Espace client (commandes, adresses) :done,  f8,  2026-03-23, 5d
-    Dashboard admin (KPIs + graphiques) :done,  f9,  2026-03-28, 6d
-    Mode accessible (toggle + CSS)      :done,  f10, 2026-04-03, 2d
-    Synthèse vocale (SpeechReader)      :done,  f11, 2026-04-05, 1d
+    Initialisation Next.js + layout      :done,  f1,  2025-12-15, 3d
+    Page d'accueil dynamique             :done,  f2,  2026-01-05, 4d
+    Catalogue + filtres URL params       :done,  f3,  2026-01-12, 5d
+    Fiche produit + avis clients         :done,  f4,  2026-01-19, 4d
+    Panier (Context API + localStorage)  :done,  f5,  2026-01-22, 3d
+    Tunnel de checkout (3 étapes)        :done,  f6,  2026-01-26, 5d
+    Formulaire paiement Stripe + démo    :done,  f7,  2026-02-02, 4d
+    Espace client (commandes, adresses)  :done,  f8,  2026-02-09, 5d
+    Dashboard admin (KPIs + graphiques)  :done,  f9,  2026-02-16, 6d
+    Mode accessible (toggle + CSS)       :done,  f10, 2026-02-24, 2d
+    Synthèse vocale (Web Speech API)     :done,  f11, 2026-02-26, 1d
 
     section 🔒 Sécurité & Qualité
-    Rate limiting + validation inputs   :done,  q1,  2026-04-06, 3d
-    Tests manuels end-to-end            :done,  q2,  2026-04-09, 5d
-    Corrections bugs                    :done,  q3,  2026-04-14, 5d
-    Revue sécurité                      :done,  q4,  2026-04-19, 4d
+    Rate limiting + validation inputs    :done,  q1,  2026-03-09, 3d
+    Tests manuels end-to-end             :done,  q2,  2026-03-12, 5d
+    Corrections de bugs                  :done,  q3,  2026-03-26, 5d
+    Revue sécurité (JWT, CORS, headers)  :done,  q4,  2026-04-02, 4d
 
     section 🧪 Tests automatisés
-    Séparation app.js / server.js       :done,  t1,  2026-04-23, 1d
-    Tests middleware (42 unitaires)     :done,  t2,  2026-04-24, 2d
-    Tests auth + produits (37 intég.)   :done,  t3,  2026-04-26, 3d
-    Tests commandes + admin (28 intég.) :done,  t4,  2026-04-29, 3d
-    Configuration Jest + DB isolée      :done,  t5,  2026-04-29, 1d
+    Séparation app.js / server.js        :done,  t1,  2026-03-19, 1d
+    Tests middleware (42 unitaires)      :done,  t2,  2026-03-20, 2d
+    Tests auth + produits (37 intég.)    :done,  t3,  2026-03-22, 3d
+    Tests commandes + admin (28 intég.)  :done,  t4,  2026-03-25, 3d
+    Configuration Jest + DB isolée       :done,  t5,  2026-03-19, 1d
 
     section 📧 Emails & PDF
-    Service email Ethereal (dev)        :done,  e1,  2026-04-23, 2d
-    Migration vers Resend               :done,  e2,  2026-04-25, 2d
-    Template email commande + bienvenue :done,  e3,  2026-04-27, 3d
+    Service email dev (Ethereal)         :done,  e1,  2026-02-02, 2d
+    Migration vers Resend                :done,  e2,  2026-02-04, 2d
+    Template email commande + bienvenue  :done,  e3,  2026-02-06, 3d
 
     section 📚 Documentation
-    README                              :done,  d1,  2026-05-04, 1d
-    Documentation technique API         :done,  d2,  2026-05-05, 2d
-    Document de cadrage                 :done,  d3,  2026-05-07, 1d
-    Diagramme de Gantt                  :done,  d4,  2026-05-08, 1d
+    README                               :done,  d1,  2026-04-07, 1d
+    Documentation technique API          :done,  d2,  2026-04-08, 2d
+    Document de cadrage                  :done,  d3,  2026-04-10, 1d
+    Diagramme de Gantt                   :done,  d4,  2026-04-11, 1d
 
-    section 🚀 Déploiement
-    Configuration environnement prod    :active, p1, 2026-05-11, 5d
-    Migration PostgreSQL                :        p2, 2026-05-11, 4d
-    Déploiement backend (Railway/VPS)   :        p3, 2026-05-15, 3d
-    Déploiement frontend (Vercel)       :        p4, 2026-05-18, 2d
-    Vérification domaine Resend         :        p5, 2026-05-18, 1d
-    Tests de charge                     :        p6, 2026-05-20, 3d
-    Mise en production                  :        p7, 2026-05-23, 1d
+    section 🎓 Soutenance
+    Tests de régression finaux           :done,    p1, 2026-04-20, 5d
+    Corrections post-recette             :done,    p2, 2026-04-27, 5d
+    Préparation slides présentation      :done,    p3, 2026-05-04, 7d
+    Guide technique PDF (annexe)         :done,    p4, 2026-05-13, 3d
+    Répétitions & ajustements finaux     :active,  p5, 2026-05-19, 14d
+    🎓 Soutenance Bachelor CPI           :milestone, m1, 2026-06-09, 0d
 ```
 
 ---
 
 ## Détail par phase
 
-### Phase 1 — Cadrage *(semaines 1–2)*
+### Phase 1 — Cadrage *(S1–S2 : 25 nov. → 7 déc. 2025)*
 
 | Tâche | Durée | Responsable |
 |---|---|---|
@@ -92,98 +92,88 @@ gantt
 
 ---
 
-### Phase 2 — Développement Backend *(semaines 3–7)*
+### Phase 2 — Développement Backend *(S3–S10 : 8 déc. 2025 → 6 fév. 2026)*
+
+> ⚠️ Pause vacances de Noël : 22 déc. 2025 → 4 jan. 2026 (2 semaines)
 
 | Tâche | Durée | Détail |
 |---|---|---|
-| Initialisation Express + Prisma | 3 j | Setup projet, configuration DB |
-| Schéma de données | 4 j | User, Product, Order, Address, Review... |
-| Authentification JWT | 4 j | Register, Login, middleware auth |
-| API Produits | 4 j | CRUD, filtres, pagination, recherche |
-| API Commandes | 4 j | Création, historique, détail |
-| Intégration Stripe | 3 j | Payment Intent, mode démo |
-| Génération PDF (PDFKit) | 3 j | Facture A4 avec tableau et TVA |
+| Initialisation Express + Prisma | 3 j | Setup projet, configuration SQLite |
+| Schéma de données | 4 j | User, Product, Order, Address, Review, tokens |
+| Authentification JWT + bcrypt | 5 j | Register, Login, refresh token, middleware |
+| API Produits | 5 j | CRUD, filtres, pagination, recherche |
+| API Commandes | 4 j | Création (Prisma), historique, détail, annulation |
+| Intégration Stripe | 4 j | Payment Intent, mode démo sans clé |
+| Génération PDF (PDFKit) | 3 j | Facture A4 avec tableau, TVA, SIRET |
 | Emails Resend | 4 j | Templates HTML, pièce jointe PDF |
-| API Admin | 5 j | Dashboard, KPIs, gestion commandes & produits |
+| API Admin | 5 j | Dashboard KPIs, graphiques SVG, CRUD produits & commandes |
 
 ---
 
-### Phase 3 — Développement Frontend *(semaines 4–9)*
+### Phase 3 — Développement Frontend *(S4–S14 : 15 déc. 2025 → 27 fév. 2026)*
 
 | Tâche | Durée | Détail |
 |---|---|---|
-| Initialisation Next.js | 3 j | Layout, navigation, globals CSS |
-| Page d'accueil | 4 j | Hero, catégories dynamiques, recommandations |
-| Catalogue + filtres | 5 j | Grille produits, filtres, tri, pagination |
-| Fiche produit | 4 j | Galerie, avis, produits similaires |
-| Panier | 3 j | Context API, localStorage, totaux |
-| Tunnel de checkout | 5 j | Formulaire livraison (step 1) |
-| Formulaire paiement | 4 j | Stripe Elements + formulaire démo |
-| Espace client | 5 j | Commandes, suivi, adresses, profil |
-| Dashboard admin | 6 j | KPIs, graphiques SVG, CRUD produits |
-| Mode accessible | 2 j | AccessibilityToggle, CSS body.accessible-mode, localStorage |
-| Synthèse vocale | 1 j | SpeechReader, Web Speech API, fr-FR, mouseover/focusin |
+| Initialisation Next.js | 3 j | App Router, layout, globals CSS, proxy rewrites |
+| Page d'accueil dynamique | 4 j | Hero, catégories, recommandations dynamiques |
+| Catalogue + filtres URL | 5 j | Grille produits, URL search params, tri, pagination |
+| Fiche produit + avis | 4 j | Galerie, étoiles, produits similaires |
+| Panier (Context API) | 3 j | Context, localStorage, totaux, TVA |
+| Tunnel de checkout | 5 j | Formulaire livraison (step 1 sur 3) |
+| Formulaire paiement | 4 j | Stripe Elements + formulaire démo (IS_DEMO) |
+| Espace client | 5 j | Commandes, suivi livraison, adresses, profil |
+| Dashboard admin | 6 j | KPIs, graphiques SVG, CRUD produits, modération avis |
+| Mode accessible | 2 j | Toggle header, font 18px, contraste, focus #FFD700 |
+| Synthèse vocale | 1 j | Web Speech API, fr-FR, mouseover/focusin |
 
 ---
 
-### Phase 4 — Sécurité & Qualité *(semaines 10–11)*
+### Phase 4 — Sécurité & Qualité *(S15–S18 : 9 mar. → 9 avr. 2026)*
 
 | Tâche | Durée | Détail |
 |---|---|---|
-| Rate limiting | 3 j | 100 req/15min, protection brute force |
+| Rate limiting | 3 j | 4 limiteurs : api/auth/payment/contact |
 | Tests manuels E2E | 5 j | Parcours complet achat, admin, compte |
-| Corrections de bugs | 5 j | Fixes post-tests |
-| Revue sécurité | 4 j | Headers, injections, JWT, CORS |
+| Tests automatisés (Jest) | 8 j | 107 tests : middleware, auth, produits, commandes, admin |
+| Corrections de bugs | 5 j | Persistance commandes Prisma, clearCart, erreurs auth |
+| Revue sécurité | 4 j | JWT, CORS, headers, injections, validations |
 
 ---
 
-### Phase 4b — Tests automatisés *(semaines 11–12)*
-
-| Tâche | Durée | Détail |
-|---|---|---|
-| Séparation app.js / server.js | 1 j | Exportation de l'app Express sans `.listen()` |
-| Tests middleware | 2 j | 42 tests unitaires (validation, sanitisation) |
-| Tests auth + produits | 3 j | 37 tests d'intégration via Supertest |
-| Tests commandes + admin | 3 j | 28 tests d'intégration (PDF, guards, dashboard) |
-| Configuration Jest + DB isolée | 1 j | jest.config.js, globalSetup/Teardown, mock Resend |
-
----
-
-### Phase 5 — Documentation *(semaine 12)*
+### Phase 5 — Documentation *(S19–S20 : 7–11 avr. 2026)*
 
 | Livrable | Contenu |
 |---|---|
-| `README.md` | Guide démarrage, stack, comptes test |
-| `documentation-technique.md` | Architecture, API, modèles, sécurité |
+| `README.md` | Guide démarrage, stack, comptes test, variables d'env |
+| `documentation-technique.md` | Architecture, API, modèles, sécurité, tests |
 | `document-de-cadrage.md` | Contexte, périmètre, risques, livrables |
 | `gantt.md` | Planning complet du projet |
 
 ---
 
-### Phase 6 — Déploiement *(semaines 13–14)*
+### Phase 6 — Soutenance *(S21–S28 : 20 avr. → 9 juin 2026)*
 
 | Tâche | Durée | Détail |
 |---|---|---|
-| Configuration environnement prod | 5 j | Variables d'env, secrets, HTTPS |
-| Migration PostgreSQL | 4 j | Remplacement SQLite |
-| Déploiement backend | 3 j | Railway ou VPS OVH |
-| Déploiement frontend | 2 j | Vercel, domaine personnalisé |
-| Vérification domaine Resend | 1 j | SPF, DKIM, DNS |
-| Tests de charge | 3 j | k6 ou Artillery |
-| **Mise en production** | **1 j** | **Go live** |
+| Tests de régression finaux | 5 j | Vérification de tous les parcours |
+| Corrections post-recette | 5 j | Fixes identifiés lors des tests |
+| Préparation slides (présentation.html) | 7 j | 17 slides, notes orateur, ERD, code exemples |
+| Guide technique PDF (présentation-guide.html) | 3 j | 12 sections : CORS, JWT, Prisma, Stripe… |
+| Répétitions & ajustements | 14 j | Répétitions avec timer, Q&A simulé |
+| **🎓 Soutenance Bachelor CPI** | **—** | **9 juin 2026** |
 
 ---
 
 ## Récapitulatif
 
-| Phase | Semaines | Statut |
-|---|---|---|
-| Cadrage | S1–S2 | ✅ Terminé |
-| Backend | S3–S7 | ✅ Terminé |
-| Frontend | S4–S9 | ✅ Terminé |
-| Sécurité & Qualité | S10–S11 | ✅ Terminé |
-| Documentation | S12 | ✅ Terminé |
-| Déploiement | S13–S14 | 🔲 En cours |
+| Phase | Période | Durée | Statut |
+|---|---|---|---|
+| Cadrage | Nov 25 → Déc 7 | 2 sem. | ✅ Terminé |
+| Backend | Déc 8 → Fév 6 | 6 sem. eff. | ✅ Terminé |
+| Frontend | Déc 15 → Fév 27 | 8 sem. eff. | ✅ Terminé |
+| Sécurité & Tests | Mar 9 → Avr 9 | 4 sem. | ✅ Terminé |
+| Documentation | Avr 7 → Avr 11 | 1 sem. | ✅ Terminé |
+| Préparation Soutenance | Avr 20 → Juin 9 | 7 sem. | 🔵 En cours |
 
-**Durée totale : 14 semaines**  
-**Mise en production prévue : 23 mai 2026**
+**Durée totale : 28 semaines**  
+**🎓 Soutenance Bachelor CPI : 9 juin 2026**

@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const backendOrigin = (process.env.API_PROXY_TARGET || 'http://localhost:3002').replace(/\/+$/, '');
+
 const nextConfig = {
   // Proxy /api/* → Express server so cookies stay same-origin (no cross-port SameSite issues)
   async rewrites() {
@@ -20,6 +22,14 @@ const nextConfig = {
         hostname: 'plus.unsplash.com',
       }
     ],
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${backendOrigin}/api/:path*`,
+      },
+    ];
   },
 };
 
