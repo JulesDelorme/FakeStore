@@ -162,7 +162,10 @@ export default function OrderPage() {
                         fetch(`/api/orders/${params.id}/invoice`, {
                             credentials: 'include',
                         })
-                            .then(r => r.blob())
+                            .then(r => {
+                                if (!r.ok) throw new Error(r.status === 403 ? 'Accès refusé.' : 'Impossible de télécharger la facture.');
+                                return r.blob();
+                            })
                             .then(blob => {
                                 const url = URL.createObjectURL(blob);
                                 const a = document.createElement('a');
@@ -170,7 +173,8 @@ export default function OrderPage() {
                                 a.download = `facture-${params.id}.pdf`;
                                 a.click();
                                 URL.revokeObjectURL(url);
-                            });
+                            })
+                            .catch(err => alert(err.message));
                     }}
                 >
                     Télécharger la facture PDF

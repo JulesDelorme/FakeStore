@@ -7,8 +7,9 @@ const { sendWelcome, sendPasswordReset, sendEmailVerification } = require('../se
 const speakeasy = require('speakeasy');
 const QRCode = require('qrcode');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'secret';
-const REFRESH_SECRET = process.env.REFRESH_TOKEN_SECRET || process.env.JWT_SECRET || 'refresh-secret';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) throw new Error('JWT_SECRET environment variable is required');
+const REFRESH_SECRET = process.env.REFRESH_TOKEN_SECRET || JWT_SECRET;
 
 // Access token cookie — short-lived (15 min); invalidated quickly if stolen
 function cookieOptions() {

@@ -1,6 +1,7 @@
 const prisma = require('../prisma/client');
 const PDFDocument = require('pdfkit');
 const { sendOrderConfirmation } = require('../services/email');
+const { roundCurrency } = require('../utils/orderUtils');
 
 exports.createOrder = async (req, res) => {
     try {
@@ -14,32 +15,49 @@ exports.createOrder = async (req, res) => {
 
         // ── Stock check + order creation in a single transaction ──────────────
         const order = await prisma.$transaction(async (tx) => {
-            // 1. Verify stock and collect validated items with DB prices
-            const validatedItems = [];
+            // 1. Parse and validate all line items upfront
+            const lineItems = [];
             for (const item of items) {
                 const productId = parseInt(item.id);
                 if (isNaN(productId) || productId <= 0) {
                     throw Object.assign(new Error('Chaque article doit avoir un identifiant produit valide.'), { status: 400 });
                 }
-                const qty = parseInt(item.quantity) || 1;
+                const qty = parseInt(item.quantity);
+                if (!Number.isInteger(qty) || qty <= 0) {
+                    throw Object.assign(new Error('La quantité doit être un entier positif.'), { status: 400 });
+                }
+                lineItems.push({ productId, qty });
+            }
 
-                const product = await tx.product.findUnique({ where: { id: productId } });
+            // 2. Fetch all products in one query
+            const uniqueIds = [...new Set(lineItems.map(l => l.productId))];
+            const products = await tx.product.findMany({ where: { id: { in: uniqueIds } } });
+            const productMap = new Map(products.map(p => [p.id, p]));
+
+            // 3. Aggregate quantities per product, then check stock
+            const qtyByProduct = new Map();
+            for (const { productId, qty } of lineItems) {
+                qtyByProduct.set(productId, (qtyByProduct.get(productId) || 0) + qty);
+            }
+            for (const [productId, totalQty] of qtyByProduct) {
+                const product = productMap.get(productId);
                 if (!product) {
                     throw Object.assign(new Error(`Produit introuvable (id: ${productId})`), { status: 404 });
                 }
-                if (product.stock < qty) {
+                if (product.stock < totalQty) {
                     throw Object.assign(
-                        new Error(`Stock insuffisant pour "${product.name}" (disponible: ${product.stock}, demandé: ${qty})`),
+                        new Error(`Stock insuffisant pour "${product.name}" (disponible: ${product.stock}, demandé: ${totalQty})`),
                         { status: 409 }
                     );
                 }
-                validatedItems.push({ product, qty });
             }
 
-            // 2. Compute total from DB prices — never trust the client-supplied value
-            const computedTotal = validatedItems.reduce((sum, { product, qty }) => sum + product.price * qty, 0);
+            // 4. Compute total from DB prices — never trust the client-supplied value
+            const computedTotal = roundCurrency(
+                lineItems.reduce((sum, { productId, qty }) => sum + productMap.get(productId).price * qty, 0)
+            );
 
-            // 3. Create the order
+            // 5. Create the order
             const newOrder = await tx.order.create({
                 data: {
                     userId: userId ? parseInt(userId) : null,
@@ -48,33 +66,33 @@ exports.createOrder = async (req, res) => {
                     shippingAddress: shippingAddress ? JSON.stringify(shippingAddress) : null,
                     stripePaymentId: stripePaymentId || null,
                     items: {
-                        create: validatedItems.map(({ product, qty }) => ({
-                            productId: product.id,
-                            name: product.name,
+                        create: lineItems.map(({ productId, qty }) => ({
+                            productId,
+                            name: productMap.get(productId).name,
                             quantity: qty,
-                            price: product.price,
+                            price: productMap.get(productId).price,
                         })),
                     },
                 },
                 include: { items: true },
             });
 
-            // 4. Decrement stock for each product
-            for (const { product, qty } of validatedItems) {
-                await tx.product.update({
-                    where: { id: product.id },
-                    data: { stock: { decrement: qty } },
-                });
-            }
+            // 6. Decrement stock (parallel updates)
+            await Promise.all([...qtyByProduct.entries()].map(([productId, totalQty]) =>
+                tx.product.update({
+                    where: { id: productId },
+                    data: { stock: { decrement: totalQty } },
+                })
+            ));
 
             return newOrder;
         });
 
         res.status(201).json(order);
 
-        // Send confirmation email (non-blocking)
-        const addr = shippingAddress || {};
-        sendOrderConfirmation(order, addr);
+        sendOrderConfirmation(order, shippingAddress || {}).catch(err =>
+            console.error('Order confirmation email failed:', err.message)
+        );
     } catch (err) {
         const status = err.status || 500;
         console.error('Create order error:', err.message);
