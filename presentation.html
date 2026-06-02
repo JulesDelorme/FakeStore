@@ -355,42 +355,50 @@
       <div class="card-icon">🏗️</div>
       <h3 style="margin-bottom:8px">Architecture</h3>
       <div class="toc-item" onclick="goTo(3)"><span class="toc-num">04</span> Architecture 3 couches</div>
-      <div class="toc-item" onclick="goTo(4)"><span class="toc-num">05</span> Schéma Prisma</div>
-      <div class="toc-item" onclick="goTo(5)"><span class="toc-num">06</span> Schéma ERD — Base de données</div>
+      <div class="toc-item" onclick="goTo(4)"><span class="toc-num">05</span> Pourquoi cette stack ?</div>
+      <div class="toc-item" onclick="goTo(5)"><span class="toc-num">06</span> Schéma Prisma</div>
+      <div class="toc-item" onclick="goTo(6)"><span class="toc-num">07</span> Schéma ERD — Base de données</div>
     </div>
 
     <div class="card">
       <div class="card-icon">🛒</div>
       <h3 style="margin-bottom:8px">Fonctionnalités</h3>
-      <div class="toc-item" onclick="goTo(6)"><span class="toc-num">07</span> Pages implémentées</div>
-      <div class="toc-item" onclick="goTo(7)"><span class="toc-num">08</span> Catalogue &amp; Recherche</div>
-      <div class="toc-item" onclick="goTo(8)"><span class="toc-num">09</span> Flux de commande</div>
-      <div class="toc-item" onclick="goTo(9)"><span class="toc-num">10</span> Paiement Stripe</div>
+      <div class="toc-item" onclick="goTo(7)"><span class="toc-num">08</span> Pages implémentées</div>
+      <div class="toc-item" onclick="goTo(8)"><span class="toc-num">09</span> Catalogue &amp; Recherche</div>
+      <div class="toc-item" onclick="goTo(9)"><span class="toc-num">10</span> Flux de commande</div>
+      <div class="toc-item" onclick="goTo(10)"><span class="toc-num">11</span> Paiement Stripe</div>
     </div>
 
     <div class="card">
       <div class="card-icon">🔒</div>
       <h3 style="margin-bottom:8px">Sécurité</h3>
-      <div class="toc-item" onclick="goTo(10)"><span class="toc-num">11</span> Auth, JWT &amp; Middleware</div>
-      <div class="toc-item" onclick="goTo(11)"><span class="toc-num">12</span> JWT — Flux des requêtes</div>
-      <div class="toc-item" onclick="goTo(12)"><span class="toc-num">13</span> Stripe — Flux de paiement</div>
-      <div class="toc-item" onclick="goTo(13)"><span class="toc-num">14</span> Utils partagés &amp; DRY</div>
+      <div class="toc-item" onclick="goTo(11)"><span class="toc-num">12</span> Auth, JWT &amp; Middleware</div>
+      <div class="toc-item" onclick="goTo(12)"><span class="toc-num">13</span> JWT — Flux des requêtes</div>
+      <div class="toc-item" onclick="goTo(13)"><span class="toc-num">14</span> Stripe — Flux de paiement</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">📧</div>
+      <h3 style="margin-bottom:8px">Services</h3>
+      <div class="toc-item" onclick="goTo(14)"><span class="toc-num">15</span> Email transactionnel — Resend</div>
+      <div class="toc-item" onclick="goTo(15)"><span class="toc-num">16</span> Génération PDF — PDFKit</div>
+      <div class="toc-item" onclick="goTo(16)"><span class="toc-num">17</span> Utils partagés &amp; DRY</div>
     </div>
 
     <div class="card">
       <div class="card-icon">🔧</div>
       <h3 style="margin-bottom:8px">Back-office &amp; Qualité</h3>
-      <div class="toc-item" onclick="goTo(14)"><span class="toc-num">15</span> Back-office admin</div>
-      <div class="toc-item" onclick="goTo(15)"><span class="toc-num">16</span> Nouvelles fonctionnalités</div>
-      <div class="toc-item" onclick="goTo(16)"><span class="toc-num">17</span> Bugs corrigés</div>
-      <div class="toc-item" onclick="goTo(17)"><span class="toc-num">18</span> Avant / Après (diff)</div>
+      <div class="toc-item" onclick="goTo(17)"><span class="toc-num">18</span> Back-office admin</div>
+      <div class="toc-item" onclick="goTo(18)"><span class="toc-num">19</span> Nouvelles fonctionnalités</div>
+      <div class="toc-item" onclick="goTo(19)"><span class="toc-num">20</span> Bugs corrigés</div>
+      <div class="toc-item" onclick="goTo(20)"><span class="toc-num">21</span> Avant / Après (diff)</div>
     </div>
 
     <div class="card">
       <div class="card-icon">📋</div>
       <h3 style="margin-bottom:8px">Bilan</h3>
-      <div class="toc-item" onclick="goTo(18)"><span class="toc-num">19</span> Livrables</div>
-      <div class="toc-item" onclick="goTo(19)"><span class="toc-num">20</span> Bilan &amp; Perspectives</div>
+      <div class="toc-item" onclick="goTo(21)"><span class="toc-num">22</span> Livrables</div>
+      <div class="toc-item" onclick="goTo(22)"><span class="toc-num">23</span> Bilan &amp; Perspectives</div>
     </div>
 
   </div>
@@ -474,6 +482,65 @@
         <p>CORS restreint · Validation inputs · Sanitization · Prix recalculé serveur</p>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S03b — CHOIX DE STACK
+════════════════════════════════════════════ -->
+<div class="slide" id="s3b">
+  <div class="eyebrow">Choix techniques</div>
+  <h2 style="margin-bottom:22px">Pourquoi cette stack ?</h2>
+  <div class="cards col4" style="max-width:1040px">
+
+    <div class="card" style="border-top:2px solid var(--accent)">
+      <div class="card-icon">⚛️</div>
+      <h3>Next.js 15</h3>
+      <p>App Router, SSR, routing fichiers. <strong style="color:var(--text)">Proxy rewrites</strong> → le port du backend n'est jamais exposé au navigateur.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--accent)">
+      <div class="card-icon">⚙️</div>
+      <h3>Express.js 5</h3>
+      <p>Léger et modulaire. Architecture <strong style="color:var(--text)">routes → controllers → middleware</strong> lisible. Écosystème npm très riche.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--green)">
+      <div class="card-icon">🗄️</div>
+      <h3>Prisma ORM</h3>
+      <p>Type-safe, schéma déclaratif, transactions, migrations. Passe SQLite → PostgreSQL en <strong style="color:var(--text)">1 ligne</strong>.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--green)">
+      <div class="card-icon">💾</div>
+      <h3>SQLite</h3>
+      <p>Fichier unique, zéro configuration. <strong style="color:var(--text)">Idéal en développement</strong> et pour les tests. En prod → PostgreSQL sans toucher au code.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--orange)">
+      <div class="card-icon">💳</div>
+      <h3>Stripe</h3>
+      <p><strong style="color:var(--text)">PCI-DSS compliant</strong>. Tokenisation côté Stripe — notre serveur ne touche jamais les numéros de carte.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--orange)">
+      <div class="card-icon">🔐</div>
+      <h3>JWT + bcrypt</h3>
+      <p>Standard industrie. Cookies <strong style="color:var(--text)">httpOnly</strong> anti-XSS. bcrypt rounds=10, 2FA TOTP avec speakeasy.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--muted)">
+      <div class="card-icon">📧</div>
+      <h3>Resend</h3>
+      <p>API transactionnelle simple. Retry exponentiel intégré, pièces jointes PDF, pas de serveur <strong style="color:var(--text)">SMTP</strong> à gérer.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--muted)">
+      <div class="card-icon">📄</div>
+      <h3>PDFKit</h3>
+      <p>Génère les factures <strong style="color:var(--text)">en mémoire côté serveur</strong>. Pas de navigateur headless — léger, rapide, 0 dépendance navigateur.</p>
+    </div>
+
   </div>
 </div>
 
@@ -1066,6 +1133,161 @@ prisma.order.<span class="fn">findMany</span>({ where: { userId } })</pre>
 </div>
 
 <!-- ════════════════════════════════════════════
+     S-EMAIL — SERVICE EMAIL RESEND
+════════════════════════════════════════════ -->
+<div class="slide" id="s-email">
+  <div class="eyebrow">Services — Emails transactionnels</div>
+  <h2 style="margin-bottom:20px">Service Email — Resend</h2>
+  <div class="split" style="gap:24px; align-items:flex-start">
+
+    <!-- Left: 5 email types + key facts -->
+    <div style="flex:0 0 240px; display:flex; flex-direction:column; gap:9px">
+      <p style="font-size:.82rem; color:var(--muted); line-height:1.6; margin-bottom:4px">5 emails déclenchés automatiquement par des événements serveur. Tous <strong style="color:var(--text)">non-bloquants</strong> — envoyés après <code>res.json()</code> pour ne pas ralentir l'API.</p>
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <h3>👋 Bienvenue</h3>
+        <p>Inscription · guide de l'espace client</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <h3>✉️ Vérification email</h3>
+        <p>Token crypto 24h · lien <code>/verify-email</code></p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--orange)">
+        <h3>🔑 Reset mot de passe</h3>
+        <p>Token 1h · supprime l'ancien avant création</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--green)">
+        <h3>✅ Confirmation commande</h3>
+        <p>+ facture PDF générée à la volée en pièce jointe</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--green)">
+        <h3>📦 Mise à jour statut</h3>
+        <p>Préparation · Expédié · Livré · Annulé</p>
+      </div>
+    </div>
+
+    <!-- Right: sendWithRetry code -->
+    <div style="flex:1">
+      <div style="font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:8px">Retry avec backoff exponentiel</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div><span class="code-filename">services/email.js</span></div>
+<pre><span class="kw">async function</span> <span class="fn">sendWithRetry</span>(fn, { maxAttempts <span class="op">=</span> <span class="num">3</span> } <span class="op">=</span> {}) {
+  <span class="kw">for</span> (<span class="kw">let</span> attempt <span class="op">=</span> <span class="num">1</span>; attempt <span class="op"><=</span> maxAttempts; attempt<span class="op">++</span>) {
+    <span class="kw">const</span> { data, error } <span class="op">=</span> <span class="kw">await</span> <span class="fn">fn</span>()
+
+    <span class="kw">if</span> (error) {
+      <span class="kw">const</span> isTransient <span class="op">=</span> status <span class="op">===</span> <span class="num">429</span> <span class="op">||</span> status <span class="op">>=</span> <span class="num">500</span>
+      <span class="kw">if</span> (<span class="op">!</span>isTransient) <span class="kw">return</span>  <span class="cmt">// 4xx client error → pas de retry</span>
+    } <span class="kw">else return</span>              <span class="cmt">// succès</span>
+
+    <span class="cmt">// Backoff : 1s → 2s → 4s</span>
+    <span class="kw">const</span> delay <span class="op">=</span> <span class="num">1000</span> <span class="op">*</span> Math.<span class="fn">pow</span>(<span class="num">2</span>, attempt <span class="op">-</span> <span class="num">1</span>)
+    <span class="kw">await new</span> <span class="tp">Promise</span>(r <span class="op">=></span> <span class="fn">setTimeout</span>(r, delay))
+  }
+}
+
+<span class="cmt">// Confirmation commande avec PDF joint</span>
+<span class="kw">await</span> <span class="fn">sendWithRetry</span>(() <span class="op">=></span>
+  resend.emails.<span class="fn">send</span>({
+    from<span class="op">:</span>        <span class="str">'Althea Systems &lt;onboarding@resend.dev&gt;'</span>,
+    to<span class="op">:</span>          addr.email,
+    subject<span class="op">:</span>     <span class="str">`Confirmation commande #<span class="op">${</span>order.id<span class="op">}</span>`</span>,
+    html<span class="op">:</span>        emailHtml,
+    attachments<span class="op">: [{</span>
+      filename<span class="op">:</span> <span class="str">`facture-<span class="op">${</span>order.id<span class="op">}</span>.pdf`</span>,
+      content<span class="op">:</span>  pdfBuffer,   <span class="cmt">// Buffer généré par PDFKit</span>
+    <span class="op">}]</span>,
+  })
+)</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S-PDF — GÉNÉRATION PDF PDFKIT
+════════════════════════════════════════════ -->
+<div class="slide" id="s-pdf">
+  <div class="eyebrow">Services — Génération de document</div>
+  <h2 style="margin-bottom:20px">Génération PDF — PDFKit</h2>
+  <div class="split" style="gap:24px; align-items:flex-start">
+
+    <!-- Left: visual invoice mockup + key points -->
+    <div style="flex:0 0 230px; display:flex; flex-direction:column; gap:10px">
+      <p style="font-size:.82rem; color:var(--muted); line-height:1.6">PDFKit dessine le document <strong style="color:var(--text)">pixel par pixel</strong> en mémoire. Zéro navigateur headless.</p>
+
+      <!-- Invoice mockup -->
+      <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden; font-size:.67rem; background:var(--bg2)">
+        <div style="background:#111; padding:7px 11px; display:flex; justify-content:space-between; align-items:center">
+          <span style="font-weight:700; color:white; font-size:.7rem">ALTHEA SYSTEMS</span>
+          <span style="color:var(--accent2); font-weight:700">FACTURE</span>
+        </div>
+        <div style="padding:6px 11px; border-bottom:1px solid var(--border); color:var(--muted); font-size:.63rem">N° 000042 · 02/06/2026 · Paris 75015</div>
+        <div style="background:rgba(255,255,255,.04); padding:5px 11px; border-bottom:1px solid var(--border); font-size:.61rem; font-weight:600; display:flex; justify-content:space-between; color:var(--text)">
+          <span>Désignation</span><span>Qté · Prix · HT</span>
+        </div>
+        <div style="padding:4px 11px; font-size:.62rem; color:var(--muted); display:flex; justify-content:space-between"><span>Stéthoscope Pro X1</span><span>2 · 89€ · 178€</span></div>
+        <div style="padding:4px 11px; background:rgba(255,255,255,.02); border-bottom:1px solid var(--border); font-size:.62rem; color:var(--muted); display:flex; justify-content:space-between"><span>Tensiomètre Digital</span><span>1 · 45€ · 45€</span></div>
+        <div style="padding:7px 11px; display:flex; flex-direction:column; align-items:flex-end; gap:2px; font-size:.64rem">
+          <span style="color:var(--muted)">Sous-total HT : 185.83 €</span>
+          <span style="color:var(--muted)">TVA 20% : 44.60 €</span>
+          <span style="font-weight:700; color:white">Total TTC : 223.00 €</span>
+        </div>
+        <div style="padding:5px 11px; font-size:.58rem; color:var(--muted); border-top:1px solid var(--border); text-align:center">Althea Systems SAS — SIRET 000 000 000 00000</div>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <h3>2 usages partagés</h3>
+        <p><code>GET /orders/:id/invoice</code> streaming direct · Pièce jointe email confirmation</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--green)">
+        <h3><code>buildInvoicePDF()</code></h3>
+        <p>Retourne <code>Promise&lt;Buffer&gt;</code> — même fonction utilisée dans les deux cas</p>
+      </div>
+    </div>
+
+    <!-- Right: PDFKit code -->
+    <div style="flex:1">
+      <div style="font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:8px">Construction du document en mémoire</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div><span class="code-filename">services/email.js — buildInvoicePDF()</span></div>
+<pre><span class="kw">function</span> <span class="fn">buildInvoicePDF</span>(order, addr) {
+  <span class="kw">return new</span> <span class="tp">Promise</span>((resolve, reject) <span class="op">=></span> {
+    <span class="kw">const</span> chunks <span class="op">=</span> []
+    <span class="kw">const</span> doc <span class="op">=</span> <span class="kw">new</span> <span class="tp">PDFDocument</span>({ margin: <span class="num">50</span>, size: <span class="str">'A4'</span> })
+
+    doc.<span class="fn">on</span>(<span class="str">'data'</span>, c  <span class="op">=></span> chunks.<span class="fn">push</span>(c))
+    doc.<span class="fn">on</span>(<span class="str">'end'</span>,  () <span class="op">=></span> <span class="fn">resolve</span>(Buffer.<span class="fn">concat</span>(chunks)))
+    doc.<span class="fn">on</span>(<span class="str">'error'</span>, reject)
+
+    <span class="cmt">// En-tête société + numéro de facture</span>
+    doc.<span class="fn">fontSize</span>(<span class="num">22</span>).<span class="fn">font</span>(<span class="str">'Helvetica-Bold'</span>)
+       .<span class="fn">text</span>(<span class="str">'ALTHEA SYSTEMS'</span>, <span class="num">50</span>, <span class="num">50</span>)
+    doc.<span class="fn">fontSize</span>(<span class="num">10</span>).<span class="fn">font</span>(<span class="str">'Helvetica'</span>)
+       .<span class="fn">text</span>(<span class="str">`N° <span class="op">${</span>String(id).<span class="fn">padStart</span>(<span class="num">6</span>, <span class="str">'0'</span>)<span class="op">}</span>`</span>, <span class="num">400</span>, <span class="num">80</span>, { align: <span class="str">'right'</span> })
+
+    <span class="cmt">// Tableau articles : alternance de couleurs lignes paires/impaires</span>
+    order.items.<span class="fn">forEach</span>((item, i) <span class="op">=></span> {
+      <span class="kw">if</span> (i <span class="op">%</span> <span class="num">2</span> <span class="op">===</span> <span class="num">0</span>) doc.<span class="fn">rect</span>(<span class="num">50</span>, y<span class="op">-</span><span class="num">4</span>, <span class="num">495</span>, <span class="num">20</span>).<span class="fn">fill</span>(<span class="str">'#fafafa'</span>)
+      doc.<span class="fn">fillColor</span>(<span class="str">'#222'</span>)
+         .<span class="fn">text</span>(item.name, <span class="num">55</span>, y)
+         .<span class="fn">text</span>(<span class="str">`<span class="op">${</span>item.price.<span class="fn">toFixed</span>(<span class="num">2</span>)<span class="op">}</span> €`</span>, <span class="num">400</span>, y)
+      y <span class="op">+=</span> <span class="num">22</span>
+    })
+
+    <span class="cmt">// Totaux — TVA 20% calculée à la génération</span>
+    <span class="kw">const</span> tax <span class="op">=</span> order.total <span class="op">*</span> <span class="num">0.2</span>
+    <span class="kw">const</span> ht  <span class="op">=</span> order.total <span class="op">-</span> tax
+
+    doc.<span class="fn">end</span>()  <span class="cmt">// déclenche 'end' → resolve(Buffer.concat(chunks))</span>
+  })
+}</pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
      S10 — CODE UTILS PARTAGÉS
 ════════════════════════════════════════════ -->
 <div class="slide" id="s10">
@@ -1491,6 +1713,14 @@ exports.<span class="fn">createOrder</span> <span class="op">=</span> <span clas
       <li>"Pourquoi SQLite ?" → Simple à configurer en développement, pas besoin de serveur de base de données séparé. En production on migrerait vers PostgreSQL en changeant juste la datasource dans schema.prisma.</li>
     </ul>`,
 
+    // S3b — Choix de stack
+    `<strong>Comment justifier chaque choix ?</strong><br><br>
+    <strong>Next.js vs React seul :</strong> Next.js apporte le SSR (rendu côté serveur pour le SEO), le routing basé sur les fichiers (pas besoin de configurer React Router), et surtout les <em>rewrites</em> dans next.config.mjs — toutes les requêtes vers /api/... sont redirigées vers Express en interne. Le navigateur ne voit jamais l'URL ni le port du backend.<br><br>
+    <strong>Prisma vs SQL brut :</strong> Avec SQL brut, changer de base de données (SQLite → PostgreSQL) implique de réécrire toutes les requêtes. Avec Prisma, c'est une ligne dans schema.prisma. De plus, Prisma valide les types à la compilation.<br><br>
+    <strong>SQLite en développement :</strong> Un simple fichier dev.db dans le repo. Pas besoin d'installer PostgreSQL localement. Prisma Migrate synchronise le schéma automatiquement.<br><br>
+    <strong>Resend vs Nodemailer :</strong> Nodemailer nécessite un serveur SMTP (Gmail, Mailgun...) avec authentification. Resend est une API REST — clé API dans .env, appel HTTP, c'est tout. Le retry est géré par notre propre code.
+    <div class="tip">💡 Question jury : "Vous utilisez SQLite en production ?" → Non, SQLite n'est pas adapté à plusieurs connexions simultanées. En production on passerait à PostgreSQL (Railway, Supabase) en changeant juste provider et DATABASE_URL dans schema.prisma.</div>`,
+
     // S4 — Prisma Schema
     `<strong>Pourquoi Prisma plutôt que SQL brut ?</strong><br>
     Prisma génère un client TypeScript/JavaScript type-safe depuis le schéma. Ça veut dire que si vous écrivez <em>prisma.user.create()</em>, votre éditeur vous propose l'autocomplétion de tous les champs et signale les erreurs avant l'exécution.<br><br>
@@ -1601,6 +1831,24 @@ exports.<span class="fn">createOrder</span> <span class="op">=</span> <span clas
     On ne crée jamais une commande non payée. L'ordre est : confirmer le paiement → si succeeded → créer la commande. Il ne peut donc pas exister de commande sans paiement Stripe correspondant.<br><br>
     <strong>stripePaymentId :</strong> stocké en base avec la commande. En cas de litige ou remboursement, on retrouve la transaction Stripe exacte depuis notre commande.
     <div class="tip">💡 En mode démo (Stripe non configuré), le serveur renvoie un mock_secret fictif et la commande est créée normalement — ça permet de démontrer le flux complet sans vraies clés Stripe. Carte de test : 4242 4242 4242 4242.</div>`,
+
+    // S-Email — Service email Resend
+    `<strong>Pourquoi Resend et pas un SMTP classique ?</strong><br>
+    Un SMTP (type Gmail) nécessite de gérer l'authentification, les limites d'envoi, les rebonds. Resend est une API REST dédiée aux emails transactionnels : une clé API, un appel HTTP, et c'est tout. Le <em>free tier</em> permet 3 000 emails/mois — largement suffisant pour un projet bachelor.<br><br>
+    <strong>Le retry avec backoff exponentiel :</strong><br>
+    Les erreurs 429 (rate limit) et 5xx (serveur Resend indisponible) sont transitoires — on peut réessayer. Les erreurs 4xx (adresse invalide, authentification refusée) sont définitives — réessayer ne sert à rien. La distinction est faite dans le code : seules les erreurs transitoires déclenchent un retry.<br><br>
+    <strong>Non-bloquant :</strong> Les emails sont envoyés <em>après</em> res.json(). Ainsi, si Resend met 500ms à répondre, l'utilisateur ne le ressent pas — la réponse HTTP est déjà partie.<br><br>
+    <strong>La pièce jointe PDF :</strong> Pour la confirmation commande, le PDF est généré par buildInvoicePDF() en mémoire, puis passé directement comme Buffer dans le champ attachments de Resend. Si la génération PDF échoue, l'email est quand même envoyé sans pièce jointe plutôt que de bloquer complètement.
+    <div class="tip">💡 En développement sans clé RESEND_API_KEY configurée, les emails ne sont pas envoyés mais le serveur ne crashe pas — sendWithRetry gère l'erreur silencieusement.</div>`,
+
+    // S-PDF — Génération PDF PDFKit
+    `<strong>Pourquoi PDFKit côté serveur ?</strong><br>
+    Deux alternatives existent : utiliser un navigateur headless (Puppeteer → screenshot d'une page HTML) ou une bibliothèque server-side (PDFKit). Puppeteer est très lourd (200+ Mo de Chromium). PDFKit est léger (~2 Mo) et génère le PDF directement sans navigateur.<br><br>
+    <strong>Le pattern streams + Buffer :</strong><br>
+    PDFKit émet un flux de données. On l'écoute avec doc.on('data') pour accumuler les morceaux dans un tableau, puis Buffer.concat() les assemble en un seul Buffer à la fin (événement 'end'). Ce Buffer est ensuite soit streamé directement dans la réponse HTTP (download), soit passé à Resend en pièce jointe.<br><br>
+    <strong>Les coordonnées absolues :</strong> PDFKit place chaque élément à des coordonnées (x, y) en points PDF. C'est différent du CSS — il n'y a pas de layout automatique. Chaque text(), rect(), moveTo() est un dessin explicite.<br><br>
+    <strong>TVA calculée à la génération :</strong> Le total stocké en base est TTC. La facture décompose : HT = total / 1.2, TVA = total - HT. La décomposition est calculée à la génération, pas stockée.
+    <div class="tip">💡 Le même buildInvoicePDF() est utilisé dans deux contextes : l'endpoint GET /orders/:id/invoice (res.pipe() pour streamer au navigateur) et dans sendOrderConfirmation() (Buffer en pièce jointe). Une seule fonction, deux usages.</div>`,
 
     // S10 — Utils partagés
     `<strong>Principe DRY — Don't Repeat Yourself</strong><br>
