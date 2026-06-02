@@ -365,40 +365,50 @@
       <h3 style="margin-bottom:8px">Fonctionnalités</h3>
       <div class="toc-item" onclick="goTo(7)"><span class="toc-num">08</span> Pages implémentées</div>
       <div class="toc-item" onclick="goTo(8)"><span class="toc-num">09</span> Catalogue &amp; Recherche</div>
-      <div class="toc-item" onclick="goTo(9)"><span class="toc-num">10</span> Flux de commande</div>
-      <div class="toc-item" onclick="goTo(10)"><span class="toc-num">11</span> Paiement Stripe</div>
+      <div class="toc-item" onclick="goTo(14)"><span class="toc-num">15</span> Flux de commande</div>
+      <div class="toc-item" onclick="goTo(15)"><span class="toc-num">16</span> Paiement Stripe</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">⚛️</div>
+      <h3 style="margin-bottom:8px">Frontend</h3>
+      <div class="toc-item" onclick="goTo(9)"><span class="toc-num">10</span> Next.js App Router</div>
+      <div class="toc-item" onclick="goTo(10)"><span class="toc-num">11</span> Contextes React — État global</div>
+      <div class="toc-item" onclick="goTo(11)"><span class="toc-num">12</span> fetchAPI &amp; Refresh 401</div>
+      <div class="toc-item" onclick="goTo(12)"><span class="toc-num">13</span> URL State &amp; Pagination</div>
+      <div class="toc-item" onclick="goTo(13)"><span class="toc-num">14</span> i18n &amp; Accessibilité</div>
     </div>
 
     <div class="card">
       <div class="card-icon">🔒</div>
       <h3 style="margin-bottom:8px">Sécurité</h3>
-      <div class="toc-item" onclick="goTo(11)"><span class="toc-num">12</span> Auth, JWT &amp; Middleware</div>
-      <div class="toc-item" onclick="goTo(12)"><span class="toc-num">13</span> JWT — Flux des requêtes</div>
-      <div class="toc-item" onclick="goTo(13)"><span class="toc-num">14</span> Stripe — Flux de paiement</div>
+      <div class="toc-item" onclick="goTo(16)"><span class="toc-num">17</span> Auth, JWT &amp; Middleware</div>
+      <div class="toc-item" onclick="goTo(17)"><span class="toc-num">18</span> JWT — Flux des requêtes</div>
+      <div class="toc-item" onclick="goTo(18)"><span class="toc-num">19</span> Stripe — Flux de paiement</div>
     </div>
 
     <div class="card">
       <div class="card-icon">📧</div>
       <h3 style="margin-bottom:8px">Services</h3>
-      <div class="toc-item" onclick="goTo(14)"><span class="toc-num">15</span> Email transactionnel — Resend</div>
-      <div class="toc-item" onclick="goTo(15)"><span class="toc-num">16</span> Génération PDF — PDFKit</div>
-      <div class="toc-item" onclick="goTo(16)"><span class="toc-num">17</span> Utils partagés &amp; DRY</div>
+      <div class="toc-item" onclick="goTo(19)"><span class="toc-num">20</span> Email transactionnel — Resend</div>
+      <div class="toc-item" onclick="goTo(20)"><span class="toc-num">21</span> Génération PDF — PDFKit</div>
+      <div class="toc-item" onclick="goTo(21)"><span class="toc-num">22</span> Utils partagés &amp; DRY</div>
     </div>
 
     <div class="card">
       <div class="card-icon">🔧</div>
       <h3 style="margin-bottom:8px">Back-office &amp; Qualité</h3>
-      <div class="toc-item" onclick="goTo(17)"><span class="toc-num">18</span> Back-office admin</div>
-      <div class="toc-item" onclick="goTo(18)"><span class="toc-num">19</span> Nouvelles fonctionnalités</div>
-      <div class="toc-item" onclick="goTo(19)"><span class="toc-num">20</span> Bugs corrigés</div>
-      <div class="toc-item" onclick="goTo(20)"><span class="toc-num">21</span> Avant / Après (diff)</div>
+      <div class="toc-item" onclick="goTo(22)"><span class="toc-num">23</span> Back-office admin</div>
+      <div class="toc-item" onclick="goTo(23)"><span class="toc-num">24</span> Nouvelles fonctionnalités</div>
+      <div class="toc-item" onclick="goTo(24)"><span class="toc-num">25</span> Bugs corrigés</div>
+      <div class="toc-item" onclick="goTo(25)"><span class="toc-num">26</span> Avant / Après (diff)</div>
     </div>
 
     <div class="card">
       <div class="card-icon">📋</div>
       <h3 style="margin-bottom:8px">Bilan</h3>
-      <div class="toc-item" onclick="goTo(21)"><span class="toc-num">22</span> Livrables</div>
-      <div class="toc-item" onclick="goTo(22)"><span class="toc-num">23</span> Bilan &amp; Perspectives</div>
+      <div class="toc-item" onclick="goTo(26)"><span class="toc-num">27</span> Livrables</div>
+      <div class="toc-item" onclick="goTo(27)"><span class="toc-num">28</span> Bilan &amp; Perspectives</div>
     </div>
 
   </div>
@@ -796,6 +806,354 @@
 <span class="op">}, [</span>query<span class="op">]);</span></pre>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S-FRONT-ARCH — NEXT.JS APP ROUTER
+════════════════════════════════════════════ -->
+<div class="slide" id="s-front-arch">
+  <div class="eyebrow">Frontend — Next.js 15</div>
+  <h2 style="margin-bottom:20px">App Router — Structure du projet</h2>
+  <div class="split" style="gap:28px; align-items:flex-start">
+
+    <!-- Left: folder tree -->
+    <div style="flex:0 0 260px">
+      <div style="font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px">Arborescence src/</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div><span class="code-filename">client/src/</span></div>
+<pre style="font-size:.74rem; line-height:1.9"><span class="tp">app/</span>               <span class="cmt">← routes</span>
+  <span class="fn">layout.js</span>        <span class="cmt">← shell global</span>
+  <span class="fn">page.js</span>          <span class="cmt">← /</span>
+  <span class="fn">shop/page.js</span>     <span class="cmt">← /shop</span>
+  <span class="fn">shop/[id]/</span>       <span class="cmt">← /shop/42</span>
+  <span class="fn">cart/page.js</span>     <span class="cmt">← /cart</span>
+  <span class="fn">checkout/page.js</span> <span class="cmt">← /checkout</span>
+  <span class="fn">account/page.js</span>  <span class="cmt">← /account</span>
+  <span class="fn">admin/page.js</span>    <span class="cmt">← /admin</span>
+<span class="tp">components/</span>        <span class="cmt">← réutilisables</span>
+<span class="tp">context/</span>           <span class="cmt">← état global</span>
+<span class="tp">lib/</span>               <span class="cmt">← api.js, env.js</span></pre>
+      </div>
+    </div>
+
+    <!-- Center: layout.js provider tree -->
+    <div style="flex:1">
+      <div style="font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px">layout.js — shell commun à toutes les pages</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div><span class="code-filename">app/layout.js</span></div>
+<pre style="font-size:.74rem"><span class="kw">export default function</span> <span class="fn">RootLayout</span>({ children }) {
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tp">LangProvider</span><span class="op">&gt;</span>
+      <span class="op">&lt;</span><span class="tp">AuthProvider</span><span class="op">&gt;</span>
+        <span class="op">&lt;</span><span class="tp">WishlistProvider</span><span class="op">&gt;</span>
+          <span class="op">&lt;</span><span class="tp">ViewHistoryProvider</span><span class="op">&gt;</span>
+            <span class="op">&lt;</span><span class="tp">CartProvider</span><span class="op">&gt;</span>
+              <span class="op">&lt;</span><span class="tp">Header</span> <span class="op">/&gt;</span>
+              <span class="op">&lt;</span>main<span class="op">&gt;{</span>children<span class="op">}&lt;/</span>main<span class="op">&gt;</span>  <span class="cmt">← la page courante</span>
+              <span class="op">&lt;</span><span class="tp">Footer</span> <span class="op">/&gt;&lt;</span><span class="tp">ChatWidget</span> <span class="op">/&gt;</span>
+              <span class="op">&lt;</span><span class="tp">ProgressBar</span> <span class="op">/&gt;&lt;</span><span class="tp">SpeechReader</span> <span class="op">/&gt;</span>
+            <span class="op">&lt;/</span><span class="tp">CartProvider</span><span class="op">&gt;</span>
+          <span class="op">&lt;/</span><span class="tp">ViewHistoryProvider</span><span class="op">&gt;</span>
+        <span class="op">&lt;/</span><span class="tp">WishlistProvider</span><span class="op">&gt;</span>
+      <span class="op">&lt;/</span><span class="tp">AuthProvider</span><span class="op">&gt;</span>
+    <span class="op">&lt;/</span><span class="tp">LangProvider</span><span class="op">&gt;</span>
+  )
+}</pre>
+      </div>
+    </div>
+
+    <!-- Right: key facts -->
+    <div style="flex:0 0 200px; display:flex; flex-direction:column; gap:9px; margin-top:26px">
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <h3>Routing par fichiers</h3>
+        <p><code>app/shop/[id]/page.js</code> → URL <code>/shop/42</code>. Pas de config React Router.</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--green)">
+        <h3>'use client'</h3>
+        <p>Les composants avec hooks ou events ont la directive. Sans elle → Server Component (rendu côté serveur).</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--orange)">
+        <h3>Proxy rewrites</h3>
+        <p><code>/api/*</code> → <code>localhost:3002/api/*</code>. Le port backend n'est jamais exposé au navigateur.</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--muted)">
+        <h3>Skip to content</h3>
+        <p>Lien d'évitement WCAG — premier élément du DOM, visible au focus.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S-FRONT-CONTEXT — 5 CONTEXTES REACT
+════════════════════════════════════════════ -->
+<div class="slide" id="s-front-context">
+  <div class="eyebrow">Frontend — État global</div>
+  <h2 style="margin-bottom:22px">5 Context Providers — État global sans Redux</h2>
+  <div class="cards col3" style="max-width:1040px">
+
+    <div class="card" style="border-top:2px solid var(--accent)">
+      <div class="card-icon">🔐</div>
+      <h3>AuthContext</h3>
+      <p>Expose <code>user</code>, <code>login()</code>, <code>logout()</code>, <code>completeTwoFactorLogin()</code>. Restaure la session depuis localStorage au montage. Écoute l'événement <code>auth:expired</code> pour déconnecter sans alert.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--green)">
+      <div class="card-icon">🛒</div>
+      <h3>CartContext</h3>
+      <p>Persisté en <strong>localStorage</strong> (<code>althea-cart</code>). Expose <code>addToCart</code>, <code>removeFromCart</code>, <code>updateQuantity</code>, <code>cartCount</code>, <code>cartTotal</code>. Calculé par <code>reduce()</code> à la volée.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--orange)">
+      <div class="card-icon">♥</div>
+      <h3>WishlistContext</h3>
+      <p>Persisté en localStorage. <code>isInWishlist(id)</code> retourne un booléen. Utilisé dans ProductCard pour afficher le cœur coloré.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--muted)">
+      <div class="card-icon">📜</div>
+      <h3>ViewHistoryContext</h3>
+      <p>Garde les <strong>10 derniers</strong> produits consultés (LIFO, IDs dédupliqués). Envoyé à <code>/api/products/recommendations</code> pour personnaliser les suggestions.</p>
+    </div>
+
+    <div class="card" style="border-top:2px solid var(--accent2)">
+      <div class="card-icon">🌍</div>
+      <h3>LangContext</h3>
+      <p>Gère <code>lang</code> (fr/en/ar), la fonction <code>t('clé.sous-clé')</code>, et le flag <code>isRTL</code>. En arabe, modifie <code>document.dir='rtl'</code> au niveau du <code>&lt;html&gt;</code>.</p>
+    </div>
+
+    <div class="card" style="background:rgba(84,105,212,.05); border:1px dashed rgba(84,105,212,.3)">
+      <div class="card-icon">💡</div>
+      <h3>Pourquoi pas Redux ?</h3>
+      <p>L'état est local à chaque domaine (panier ≠ auth ≠ langue). Context API suffit — Redux est justifié pour des états complexes inter-domaines avec beaucoup d'actions.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S-FRONT-API — FETCHAPI & REFRESH 401
+════════════════════════════════════════════ -->
+<div class="slide" id="s-front-api">
+  <div class="eyebrow">Frontend — Communication API</div>
+  <h2 style="margin-bottom:20px">fetchAPI — Wrapper avec refresh 401 transparent</h2>
+  <div class="split" style="gap:24px; align-items:flex-start">
+
+    <!-- Left: flow diagram -->
+    <div style="flex:0 0 240px; display:flex; flex-direction:column; gap:0">
+      <div style="font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px">Flux d'une requête protégée</div>
+
+      <div style="background:rgba(84,105,212,.1); border:1px solid rgba(84,105,212,.3); border-radius:8px; padding:10px 13px; font-size:.76rem; font-weight:600">fetchAPI('/orders')</div>
+      <div style="text-align:center; padding:3px 0; color:var(--border2)">↓</div>
+      <div style="background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:10px 13px; font-size:.74rem; color:var(--muted)">fetch avec cookie httpOnly (auto)</div>
+      <div style="text-align:center; padding:3px 0; color:var(--border2)">↓</div>
+
+      <!-- Branch -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:2px 0">
+        <div style="background:rgba(76,175,80,.08); border:1px solid rgba(76,175,80,.3); border-radius:8px; padding:8px 10px; font-size:.7rem; text-align:center">
+          <div style="color:#81c784; font-weight:600">200 OK</div>
+          <div style="color:var(--muted); margin-top:3px">return res.json()</div>
+        </div>
+        <div style="background:rgba(239,83,80,.08); border:1px solid rgba(239,83,80,.3); border-radius:8px; padding:8px 10px; font-size:.7rem; text-align:center">
+          <div style="color:#ef9a9a; font-weight:600">401</div>
+          <div style="color:var(--muted); margin-top:3px">token expiré</div>
+        </div>
+      </div>
+
+      <div style="text-align:right; padding:3px 0; color:var(--border2); font-size:.8rem">↓ (côté 401)</div>
+      <div style="background:rgba(255,152,0,.08); border:1px solid rgba(255,152,0,.3); border-radius:8px; padding:10px 13px; font-size:.74rem; color:var(--muted)">POST /api/auth/refresh</div>
+      <div style="text-align:center; padding:3px 0; color:var(--border2)">↓</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+        <div style="background:rgba(76,175,80,.08); border:1px solid rgba(76,175,80,.3); border-radius:8px; padding:8px 10px; font-size:.7rem; text-align:center">
+          <div style="color:#81c784; font-weight:600">OK</div>
+          <div style="color:var(--muted); margin-top:3px">retry original</div>
+        </div>
+        <div style="background:rgba(239,83,80,.08); border:1px solid rgba(239,83,80,.3); border-radius:8px; padding:8px 10px; font-size:.7rem; text-align:center">
+          <div style="color:#ef9a9a; font-weight:600">fail</div>
+          <div style="color:var(--muted); margin-top:3px">auth:expired →<br>redirect /login</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: code -->
+    <div style="flex:1">
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div><span class="code-filename">lib/api.js</span></div>
+<pre style="font-size:.74rem"><span class="kw">export async function</span> <span class="fn">fetchAPI</span>(endpoint, options <span class="op">=</span> {}, { skipRefresh <span class="op">=</span> <span class="kw">false</span> } <span class="op">=</span> {}) {
+  <span class="kw">const</span> res <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api<span class="op">${</span>endpoint<span class="op">}</span>`</span>, {
+    <span class="op">...</span>options,
+    credentials: <span class="str">'include'</span>,      <span class="cmt">← envoie les cookies httpOnly</span>
+    headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>, <span class="op">...</span>options.headers },
+  })
+
+  <span class="kw">if</span> (<span class="op">!</span>res.ok) {
+    <span class="cmt">// 401 → on tente un refresh silencieux (une seule fois)</span>
+    <span class="kw">if</span> (res.status <span class="op">===</span> <span class="num">401</span> <span class="op">&amp;&amp; !</span>skipRefresh) {
+      <span class="kw">const</span> refreshRes <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/auth/refresh'</span>, {
+        method: <span class="str">'POST'</span>, credentials: <span class="str">'include'</span>
+      })
+      <span class="kw">if</span> (refreshRes.ok)
+        <span class="kw">return</span> <span class="fn">fetchAPI</span>(endpoint, options, { skipRefresh: <span class="kw">true</span> })
+    }
+
+    <span class="cmt">// Refresh aussi échoué → notifie AuthContext</span>
+    <span class="kw">if</span> (res.status <span class="op">===</span> <span class="num">401</span>)
+      window.<span class="fn">dispatchEvent</span>(<span class="kw">new</span> CustomEvent(<span class="str">'auth:expired'</span>))
+
+    <span class="kw">throw new</span> <span class="tp">Error</span>(message)
+  }
+  <span class="kw">return</span> res.<span class="fn">json</span>()
+}</pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S-FRONT-SEARCH — URL STATE & PAGINATION
+════════════════════════════════════════════ -->
+<div class="slide" id="s-front-search">
+  <div class="eyebrow">Frontend — Catalogue</div>
+  <h2 style="margin-bottom:20px">URL comme état — Filtres &amp; Pagination</h2>
+  <div class="split" style="gap:24px; align-items:flex-start">
+
+    <!-- Left: why + URL example -->
+    <div style="flex:0 0 250px; display:flex; flex-direction:column; gap:10px">
+      <div style="background:rgba(84,105,212,.08); border:1px solid rgba(84,105,212,.3); border-radius:8px; padding:11px 14px">
+        <div style="font-size:.66rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent2); margin-bottom:6px">URL exemple</div>
+        <code style="font-size:.72rem; word-break:break-all">/shop?category=Diagnostic<br>&amp;minPrice=100&amp;sort=price<br>&amp;order=asc&amp;page=2</code>
+      </div>
+      <div class="card" style="border-left:3px solid var(--green)">
+        <h3>Partage de lien</h3>
+        <p>Les filtres actifs sont dans l'URL — on peut envoyer le lien à un collègue.</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--green)">
+        <h3>Bouton Précédent</h3>
+        <p>Le navigateur restaure les filtres. Pas de state React perdu.</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--green)">
+        <h3>Refresh de page</h3>
+        <p>Les filtres survivent au rechargement. localStorage non nécessaire.</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--orange)">
+        <h3>isActive flag</h3>
+        <p>Évite les races conditions : si l'utilisateur change les filtres rapidement, seule la dernière réponse est appliquée.</p>
+      </div>
+    </div>
+
+    <!-- Right: code -->
+    <div style="flex:1">
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div><span class="code-filename">app/shop/page.js</span></div>
+<pre style="font-size:.74rem"><span class="kw">const</span> searchParams <span class="op">=</span> <span class="fn">useSearchParams</span>()  <span class="cmt">// lit l'URL</span>
+<span class="kw">const</span> router       <span class="op">=</span> <span class="fn">useRouter</span>()
+
+<span class="cmt">// Refetch à chaque changement de l'URL</span>
+<span class="fn">useEffect</span>(() <span class="op">=></span> {
+  <span class="kw">let</span> isActive <span class="op">=</span> <span class="kw">true</span>
+
+  <span class="kw">const</span> params <span class="op">=</span> <span class="kw">new</span> <span class="tp">URLSearchParams</span>(searchParams.<span class="fn">toString</span>())
+  params.<span class="fn">set</span>(<span class="str">'page'</span>, <span class="str">'1'</span>)
+
+  <span class="fn">fetchAPI</span>(<span class="str">`/products?<span class="op">${</span>params<span class="op">}</span>`</span>)
+    .<span class="fn">then</span>(data <span class="op">=></span> { <span class="kw">if</span> (isActive) <span class="fn">setProducts</span>(data.products) })
+
+  <span class="kw">return</span> () <span class="op">=></span> { isActive <span class="op">=</span> <span class="kw">false</span> }  <span class="cmt">← annule les réponses obsolètes</span>
+}, [searchParams])
+
+<span class="cmt">// Changer de page → pousse une nouvelle URL</span>
+<span class="kw">const</span> <span class="fn">goToPage</span> <span class="op">=</span> (page) <span class="op">=></span> {
+  <span class="kw">const</span> p <span class="op">=</span> <span class="kw">new</span> <span class="tp">URLSearchParams</span>(searchParams.<span class="fn">toString</span>())
+  p.<span class="fn">set</span>(<span class="str">'page'</span>, <span class="tp">String</span>(page))
+  router.<span class="fn">push</span>(<span class="str">`/shop?<span class="op">${</span>p<span class="op">}</span>`</span>)
+}
+
+<span class="cmt">// Pagination intelligente : affiche max 5 pages autour de la page courante</span>
+<span class="kw">const</span> <span class="fn">pageNumbers</span> <span class="op">=</span> () <span class="op">=></span> {
+  <span class="kw">const</span> delta <span class="op">=</span> <span class="num">2</span>  <span class="cmt">// ← … 3 [4] 5 … 12</span>
+  <span class="kw">const</span> range <span class="op">=</span> []
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> Math.<span class="fn">max</span>(<span class="num">1</span>, current<span class="op">-</span>delta); i <span class="op"><=</span> Math.<span class="fn">min</span>(total, current<span class="op">+</span>delta); i<span class="op">++</span>)
+    range.<span class="fn">push</span>(i)
+  <span class="kw">if</span> (range[<span class="num">0</span>] <span class="op">&gt;</span> <span class="num">1</span>) range.<span class="fn">unshift</span>(<span class="num">1</span>, <span class="str">'…'</span>)
+  <span class="kw">if</span> (range[range.length<span class="op">-</span><span class="num">1</span>] <span class="op">&lt;</span> total) range.<span class="fn">push</span>(<span class="str">'…'</span>, total)
+  <span class="kw">return</span> range
+}</pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     S-FRONT-I18N — I18N & ACCESSIBILITÉ
+════════════════════════════════════════════ -->
+<div class="slide" id="s-front-i18n">
+  <div class="eyebrow">Frontend — Internationalisation &amp; Accessibilité</div>
+  <h2 style="margin-bottom:22px">i18n FR/EN/AR + Accessibilité WCAG</h2>
+  <div class="split" style="gap:28px; align-items:flex-start">
+
+    <!-- Left: i18n -->
+    <div style="flex:1">
+      <div style="font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px">Internationalisation — LangContext</div>
+      <div class="code-wrap" style="margin-bottom:12px">
+        <div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div><span class="code-filename">context/LangContext.js</span></div>
+<pre style="font-size:.74rem"><span class="cmt">// Résolution par clé imbriquée</span>
+<span class="kw">const</span> <span class="fn">t</span> <span class="op">=</span> (key) <span class="op">=></span> {
+  <span class="kw">const</span> keys <span class="op">=</span> key.<span class="fn">split</span>(<span class="str">'.'</span>)
+  <span class="kw">let</span> val <span class="op">=</span> translations[lang]     <span class="cmt">// translations[fr][nav][catalogue]</span>
+  <span class="kw">for</span> (<span class="kw">const</span> k <span class="kw">of</span> keys) val <span class="op">=</span> val<span class="op">?.</span>[k]
+  <span class="kw">if</span> (<span class="op">!</span>val) val <span class="op">=</span> translations[<span class="str">'fr'</span>][<span class="op">...</span>keys]  <span class="cmt">// fallback FR</span>
+  <span class="kw">return</span> val <span class="op">||</span> key
+}
+
+<span class="cmt">// Arabe → direction RTL au niveau du &lt;html&gt;</span>
+<span class="fn">useEffect</span>(() <span class="op">=></span> {
+  document.documentElement.dir <span class="op">=</span> isRTL <span class="op">?</span> <span class="str">'rtl'</span> <span class="op">:</span> <span class="str">'ltr'</span>
+}, [lang])
+
+<span class="cmt">// Usage dans les composants</span>
+<span class="kw">const</span> { t } <span class="op">=</span> <span class="fn">useLang</span>()
+<span class="op">&lt;</span>h2<span class="op">&gt;{</span><span class="fn">t</span>(<span class="str">'shop.title'</span>)<span class="op">}&lt;</span>/h2<span class="op">&gt;</span>  <span class="cmt">// "Catalogue" / "Shop" / "المتجر"</span></pre>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <span class="badge badge-blue">🇫🇷 Français (défaut)</span>
+        <span class="badge badge-blue">🇬🇧 English</span>
+        <span class="badge badge-orange">🇸🇦 العربية — RTL</span>
+        <span class="badge badge-green">Persisté localStorage</span>
+        <span class="badge badge-green">Fallback français</span>
+      </div>
+    </div>
+
+    <!-- Right: accessibility -->
+    <div style="flex:1">
+      <div style="font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px">Accessibilité — Fonctionnalités</div>
+      <div style="display:flex; flex-direction:column; gap:9px">
+        <div class="card" style="border-left:3px solid var(--green)">
+          <h3>🔗 Skip to content</h3>
+          <p>Premier lien du DOM (<code>href="#main-content"</code>) — visible au focus clavier, permet de sauter la navigation.</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--green)">
+          <h3>🏷️ aria-label / aria-current</h3>
+          <p>Tous les boutons iconographiques ont un <code>aria-label</code>. La page active a <code>aria-current="page"</code> dans le header.</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--accent)">
+          <h3>🎤 SpeechReader</h3>
+          <p>Composant global qui lit le contenu de la page à voix haute avec la <strong>Web Speech API</strong>.</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--accent)">
+          <h3>📶 ProgressBar</h3>
+          <p>Barre de progression pendant les navigations Next.js — feedback visuel sur les chargements lents.</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--orange)">
+          <h3>♿ AccessibilityToggle</h3>
+          <p>Bouton dans le header pour activer le mode contraste élevé et la taille de police augmentée.</p>
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -1772,6 +2130,56 @@ exports.<span class="fn">createOrder</span> <span class="op">=</span> <span clas
       <li>Refresh de page : les filtres ne sont pas perdus.</li>
     </ul>
     <strong>Le flag isActive :</strong> Imaginons que l'utilisateur change le filtre de catégorie rapidement. Sans ce flag, une requête ancienne pourrait arriver après une requête récente et écraser les bons résultats. Le cleanup <em>() => { isActive = false }</em> annule les setState des requêtes obsolètes.`,
+
+    // S-Front-Arch — Next.js App Router
+    `<strong>App Router vs Pages Router</strong><br>
+    Next.js a deux systèmes de routing. Le <em>Pages Router</em> (ancien) place les pages dans <em>/pages/</em>. L'<em>App Router</em> (Next.js 13+) place les pages dans <em>/app/</em> et supporte les Server Components, les layouts imbriqués et le streaming SSR.<br><br>
+    <strong>Server Components vs Client Components :</strong><br>
+    Par défaut, tous les composants dans <em>app/</em> sont des Server Components — ils s'exécutent côté serveur, ne peuvent pas utiliser useState/useEffect, et ne font pas partie du bundle JavaScript envoyé au navigateur. Dès qu'on a besoin d'interactivité (état, événements), on ajoute <em>'use client'</em> en première ligne.<br><br>
+    <strong>Le proxy rewrites :</strong> Configuré dans <em>next.config.mjs</em>. Toute requête vers <em>/api/...</em> depuis le navigateur est interceptée par le serveur Next.js et redirigée vers Express sur le port 3002. Le navigateur ne voit jamais le port 3002 — les cookies sont donc same-origin (pas de problème SameSite).
+    <div class="tip">💡 'use client' ne signifie pas que le composant N'EST PAS rendu côté serveur. Il sera d'abord rendu en HTML sur le serveur (hydratation), puis React prend le relais côté client. La directive dit juste "ce composant a besoin du runtime React côté client".</div>`,
+
+    // S-Front-Context — 5 Contextes
+    `<strong>Pourquoi 5 contextes séparés et pas un seul global ?</strong><br>
+    Si on avait un seul contexte global avec tout l'état (user + cart + wishlist + lang), n'importe quel changement (ex: ajouter un produit au panier) re-rendrait tous les composants qui consomment ce contexte. En les séparant, seuls les composants qui consomment CartContext re-rendent quand le panier change.<br><br>
+    <strong>La hiérarchie des providers est importante :</strong><br>
+    LangProvider est le plus externe car les autres composants (Header, Footer) ont besoin du contexte de langue. AuthProvider est en second car WishlistProvider et CartProvider pourraient vouloir lire l'utilisateur connecté.<br><br>
+    <strong>ViewHistoryContext :</strong> Le hook <em>useViewHistory(productId)</em> appelle automatiquement <em>addToHistory(productId)</em> quand il est monté dans une page produit. L'historique (max 10 IDs) est envoyé à <em>/api/products/recommendations</em> pour personnaliser les suggestions.
+    <div class="tip">💡 Question jury : "useState + localStorage, c'est suffisant pour votre cas ?" → Oui. Les alternatives (Redux Persist, Zustand, Jotai) seraient de la sur-ingénierie pour un e-commerce de cette taille. Context API + useEffect pour la persistance localStorage est le pattern standard Next.js.</div>`,
+
+    // S-Front-API — fetchAPI
+    `<strong>Pourquoi un wrapper fetchAPI et pas fetch() directement ?</strong><br>
+    Plusieurs raisons :<br>
+    <ul>
+      <li>Ne pas répéter <em>credentials: 'include'</em> et <em>Content-Type: application/json</em> partout.</li>
+      <li>Centraliser le comportement sur les erreurs — extraire le message JSON, créer une erreur avec err.status.</li>
+      <li>Implémenter le refresh 401 en un seul endroit — si on l'avait dans chaque composant, un token expiré casserait chaque page différemment.</li>
+    </ul>
+    <strong>Le refresh token est path-restricted :</strong><br>
+    Le cookie refreshToken a <em>path=/api/auth/refresh</em>, donc il n'est envoyé QUE pour cet endpoint. Même si un attaquant trompe l'utilisateur pour faire une requête vers un autre endpoint, le refreshToken n'est pas inclus.<br><br>
+    <strong>skipRefresh = true :</strong> Évite les boucles infinies. Si le retry de la requête originale renvoie encore 401 (ex: endpoint vraiment inaccessible), on ne re-tente pas le refresh.
+    <div class="tip">💡 L'événement personnalisé 'auth:expired' découple fetchAPI d'AuthContext — fetchAPI n'a pas besoin d'importer AuthContext. La communication se fait par CustomEvent, un pattern propre pour des modules qui ne doivent pas dépendre l'un de l'autre.</div>`,
+
+    // S-Front-Search — URL State
+    `<strong>Pourquoi stocker les filtres dans l'URL plutôt que dans useState ?</strong><br>
+    C'est un choix architectural avec de vrais bénéfices pour l'UX :<br>
+    <ul>
+      <li><em>Partage de lien :</em> "Regarde ces stéthoscopes entre 50€ et 200€" → copier-coller l'URL suffit.</li>
+      <li><em>Bouton précédent :</em> l'utilisateur peut revenir à sa recherche précédente après avoir vu un produit.</li>
+      <li><em>Refresh :</em> F5 ne remet pas les filtres à zéro.</li>
+    </ul>
+    <strong>useSearchParams :</strong> Hook Next.js (App Router) qui donne accès aux paramètres de l'URL en lecture. Pour écrire, on utilise <em>router.push()</em> qui navigue et déclenche le useEffect.<br><br>
+    <strong>La pagination intelligente :</strong> L'algorithme de pageNumbers() affiche toujours la 1ère page, la dernière, et les 2 pages autour de la page courante, avec des "…" pour les trous. Exemple : [1, …, 3, 4, 5, …, 12].
+    <div class="tip">💡 Question jury : "isActive, c'est quoi le problème que ça résout ?" → Race condition. Si l'utilisateur tape "cardio" puis "diagnostic" rapidement, deux requêtes HTTP partent. Si la réponse à "cardio" arrive après celle de "diagnostic", sans isActive on afficherait les résultats de "cardio" alors que l'input montre "diagnostic". isActive = false dans le cleanup annule le setState de la réponse obsolète.</div>`,
+
+    // S-Front-I18n — i18n + Accessibilité
+    `<strong>Comment fonctionne la fonction t() ?</strong><br>
+    Elle prend une clé pointée type <em>'nav.catalogue'</em>, la découpe en tableau <em>['nav', 'catalogue']</em>, et navigue dans l'objet de traductions avec une réduction. Si la clé n'existe pas dans la langue courante, elle essaie le français comme fallback. Si le fallback échoue aussi, elle retourne la clé elle-même (jamais undefined).<br><br>
+    <strong>Le RTL pour l'arabe :</strong><br>
+    L'attribut <em>dir="rtl"</em> est mis sur le <em>&lt;html&gt;</em> (pas juste sur une div) car CSS hérite la direction. La plupart des propriétés CSS flexbox et margin s'inversent automatiquement avec RTL — pas besoin de dupliquer les styles.<br><br>
+    <strong>AccessibilityToggle :</strong> Ajoute la classe <em>high-contrast</em> sur le body et augmente la font-size via une variable CSS. C'est une approche légère — pas besoin d'une bibliothèque de thèmes entière.<br><br>
+    <strong>SpeechReader :</strong> Utilise la Web Speech API (<em>window.speechSynthesis</em>), disponible nativement dans tous les navigateurs modernes. Lit le contenu du <em>main</em> element, avec pause/stop.
+    <div class="tip">💡 Question jury : "Votre app est WCAG-AA ?" → Pas entièrement, mais on a les bases : skip links, aria-labels, aria-current, aria-live pour les résultats de recherche, contraste suffisant en thème sombre. Une vraie conformité nécessiterait un audit complet avec VoiceOver/NVDA.</div>`,
 
     // S7 — Flux commande
     `<strong>Le flux de paiement en 6 étapes</strong><br>
