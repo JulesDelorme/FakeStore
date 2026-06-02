@@ -28,16 +28,13 @@ const CARD_ELEMENT_STYLE = {
 };
 
 // ─── Shared: create order on backend ───────────────────────────────────────
-async function createOrder({ cart, total, formData, stripePaymentId }) {
-    const user = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user') || 'null') : null;
+async function createOrder({ cart, formData, stripePaymentId }) {
     const res = await fetch('/api/orders', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            userId: user?.id || null,
             items: cart,
-            total,
             stripePaymentId: stripePaymentId || null,
             shippingAddress: {
                 email: formData.email,
@@ -64,7 +61,7 @@ function DemoPaymentForm({ formData, total, cart, setStep, clearCart }) {
         setPaymentError(null);
         try {
             await new Promise(r => setTimeout(r, 1200)); // simulate processing
-            await createOrder({ cart, total, formData, stripePaymentId: 'demo_' + Date.now() });
+            await createOrder({ cart, formData, stripePaymentId: 'demo_' + Date.now() });
             clearCart();
             setStep(3);
         } catch (err) {
@@ -163,7 +160,7 @@ function PaymentForm({ formData, total, cart, setStep, setFormData, clearCart })
             const response = await fetch('/api/payment/create-payment-intent', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ amount: total }),
+                body: JSON.stringify({ items: cart }),
             });
             const responseData = await response.json();
             if (!response.ok) throw new Error(responseData.hint || responseData.details || responseData.error || 'Erreur serveur');
@@ -180,7 +177,7 @@ function PaymentForm({ formData, total, cart, setStep, setFormData, clearCart })
             if (error) { setPaymentError(error.message); return; }
 
             if (paymentIntent.status === 'succeeded') {
-                await createOrder({ cart, total, formData, stripePaymentId: paymentIntent.id });
+                await createOrder({ cart, formData, stripePaymentId: paymentIntent.id });
                 clearCart();
                 setStep(3);
             }

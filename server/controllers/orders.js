@@ -4,7 +4,7 @@ const { sendOrderConfirmation } = require('../services/email');
 
 exports.createOrder = async (req, res) => {
     try {
-        const { items, total, shippingAddress, stripePaymentId } = req.body;
+        const { items, shippingAddress, stripePaymentId } = req.body;
         // Always derive the owner from the authenticated token, never trust the request body
         const userId = req.user?.userId ?? null;
 
@@ -14,10 +14,13 @@ exports.createOrder = async (req, res) => {
 
         // ── Stock check + order creation in a single transaction ──────────────
         const order = await prisma.$transaction(async (tx) => {
-            // 1. Verify stock for every item that references a real product
+            // 1. Verify stock and collect validated items with DB prices
+            const validatedItems = [];
             for (const item of items) {
-                if (!item.id) continue;
                 const productId = parseInt(item.id);
+                if (isNaN(productId) || productId <= 0) {
+                    throw Object.assign(new Error('Chaque article doit avoir un identifiant produit valide.'), { status: 400 });
+                }
                 const qty = parseInt(item.quantity) || 1;
 
                 const product = await tx.product.findUnique({ where: { id: productId } });
@@ -30,34 +33,37 @@ exports.createOrder = async (req, res) => {
                         { status: 409 }
                     );
                 }
+                validatedItems.push({ product, qty });
             }
 
-            // 2. Create the order
+            // 2. Compute total from DB prices — never trust the client-supplied value
+            const computedTotal = validatedItems.reduce((sum, { product, qty }) => sum + product.price * qty, 0);
+
+            // 3. Create the order
             const newOrder = await tx.order.create({
                 data: {
                     userId: userId ? parseInt(userId) : null,
-                    total: parseFloat(total),
+                    total: computedTotal,
                     status: 'Processing',
                     shippingAddress: shippingAddress ? JSON.stringify(shippingAddress) : null,
                     stripePaymentId: stripePaymentId || null,
                     items: {
-                        create: items.map(item => ({
-                            productId: item.id ? parseInt(item.id) : null,
-                            name: item.name,
-                            quantity: parseInt(item.quantity) || 1,
-                            price: parseFloat(item.price),
+                        create: validatedItems.map(({ product, qty }) => ({
+                            productId: product.id,
+                            name: product.name,
+                            quantity: qty,
+                            price: product.price,
                         })),
                     },
                 },
                 include: { items: true },
             });
 
-            // 3. Decrement stock for each product
-            for (const item of items) {
-                if (!item.id) continue;
+            // 4. Decrement stock for each product
+            for (const { product, qty } of validatedItems) {
                 await tx.product.update({
-                    where: { id: parseInt(item.id) },
-                    data: { stock: { decrement: parseInt(item.quantity) || 1 } },
+                    where: { id: product.id },
+                    data: { stock: { decrement: qty } },
                 });
             }
 
@@ -116,6 +122,10 @@ exports.getOrderById = async (req, res) => {
 
         if (!order) return res.status(404).json({ error: 'Order not found' });
 
+        if (order.userId !== req.user.userId && req.user.role !== 'ADMIN') {
+            return res.status(403).json({ error: 'Access denied.' });
+        }
+
         res.json({
             ...order,
             shippingAddress: order.shippingAddress ? JSON.parse(order.shippingAddress) : null,
@@ -136,6 +146,10 @@ exports.downloadInvoice = async (req, res) => {
             include: { items: true },
         });
         if (!order) return res.status(404).json({ error: 'Order not found' });
+
+        if (order.userId !== req.user.userId && req.user.role !== 'ADMIN') {
+            return res.status(403).json({ error: 'Access denied.' });
+        }
 
         const addr = order.shippingAddress ? JSON.parse(order.shippingAddress) : {};
         const tax = order.total * 0.2;
