@@ -60,8 +60,9 @@ porjeteto/
 - **Prix client** : `createOrder` et `createPaymentIntent` calculent le total depuis la DB
 
 ## Présentation (presentation.html)
-28 slides — navigation : → / ←, N = notes, clic sommaire
-Sections : Projet → Architecture → Fonctionnalités → **Frontend** → Sécurité → Services → Back-office → Bilan
+32 slides — navigation : → / ←, N = notes, clic sommaire
+Sections : Projet → Architecture → Fonctionnalités → **Frontend** → Démo live → Sécurité → Services → Back-office → **Gestion de projet** → Bilan
+Alignée sur la trame de soutenance Sup de Vinci (30 min + 10 min questions, 5 phases)
 
 ## Prochaines tâches possibles
 - [ ] Migration SQLite → PostgreSQL pour la prod
