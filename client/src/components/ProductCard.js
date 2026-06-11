@@ -37,7 +37,7 @@ export default function ProductCard({ product }) {
             </button>
 
             <Link href={`/shop/${product.id}`} style={{ textDecoration: 'none', display: 'block' }}>
-                <div style={{ position: 'relative', width: '100%', aspectRatio: '1/1', backgroundColor: '#222', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
+                <div style={{ position: 'relative', width: '100%', aspectRatio: '1/1', backgroundColor: 'var(--color-bg-tertiary)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
                     {product.image && (
                         <Image
                             src={product.image}
@@ -47,12 +47,12 @@ export default function ProductCard({ product }) {
                         />
                     )}
                     {!product.image && (
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#444' }}>No Image</div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--color-text-muted)' }}>No Image</div>
                     )}
                 </div>
 
                 <div style={{ marginTop: '8px' }}>
-                    <h3 style={{ fontSize: '1.25rem', marginBottom: '4px', color: 'white' }}>{product.name}</h3>
+                    <h3 style={{ fontSize: '1.25rem', marginBottom: '4px', color: 'var(--color-text-primary)' }}>{product.name}</h3>
                     <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem' }}>{product.price.toFixed(2)} €</p>
                 </div>
             </Link>

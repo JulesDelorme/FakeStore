@@ -68,7 +68,7 @@ function ShopContent() {
                     <h2>{t('shop.title')}</h2>
                 </div>
 
-                <div aria-live="polite" aria-atomic="true" style={{ color: '#888', marginBottom: '8px', minHeight: '20px' }}>
+                <div aria-live="polite" aria-atomic="true" style={{ color: 'var(--color-text-muted)', marginBottom: '8px', minHeight: '20px' }}>
                     {loading ? t('shop.loading') : pagination
                         ? `${pagination.total} ${t('shop.results')} — page ${currentPage}/${totalPages}`
                         : `${products.length} ${t('shop.results')}`
@@ -83,7 +83,7 @@ function ShopContent() {
                         >
                             {products.map(p => <ProductCard key={p.id} product={p} />)}
                             {products.length === 0 && (
-                                <div style={{ width: '100%', textAlign: 'center', color: '#555' }}>{t('shop.no_results')}</div>
+                                <div style={{ width: '100%', textAlign: 'center', color: 'var(--color-text-secondary)' }}>{t('shop.no_results')}</div>
                             )}
                         </div>
 
@@ -129,9 +129,9 @@ function ShopContent() {
     );
 }
 
-const btnBase = { border: '1px solid #333', borderRadius: '6px', background: 'none', cursor: 'pointer', fontSize: '0.95rem', minWidth: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.15s' };
-const navBtnStyle = (disabled) => ({ ...btnBase, color: disabled ? '#444' : '#aaa', cursor: disabled ? 'not-allowed' : 'pointer', borderColor: disabled ? '#222' : '#333' });
-const pageBtnStyle = (active) => ({ ...btnBase, background: active ? 'white' : 'none', color: active ? 'black' : '#aaa', borderColor: active ? 'white' : '#333', fontWeight: active ? '700' : '400' });
+const btnBase = { border: '1px solid var(--color-border)', borderRadius: '6px', background: 'none', cursor: 'pointer', fontSize: '0.95rem', minWidth: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.15s' };
+const navBtnStyle = (disabled) => ({ ...btnBase, color: disabled ? 'var(--color-text-muted)' : 'var(--color-text-secondary)', cursor: disabled ? 'not-allowed' : 'pointer' });
+const pageBtnStyle = (active) => ({ ...btnBase, background: active ? 'var(--color-accent)' : 'none', color: active ? 'var(--color-bg-primary)' : 'var(--color-text-secondary)', borderColor: active ? 'var(--color-accent)' : 'var(--color-border)', fontWeight: active ? '700' : '400' });
 
 export default function ShopPage() {
     return (

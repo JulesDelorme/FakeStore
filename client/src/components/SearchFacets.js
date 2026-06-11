@@ -41,7 +41,7 @@ export default function SearchFacets() {
                         padding: '8px',
                         backgroundColor: 'var(--color-bg-secondary)',
                         border: '1px solid var(--color-border)',
-                        color: 'white',
+                        color: 'var(--color-text-primary)',
                         borderRadius: '4px',
                         marginTop: '8px'
                     }}
@@ -76,14 +76,14 @@ export default function SearchFacets() {
                         placeholder="Min"
                         value={filters.minPrice}
                         onChange={(e) => updateFilter('minPrice', e.target.value)}
-                        style={{ width: '50%', padding: '4px', background: '#222', border: '1px solid #333', color: 'white' }}
+                        style={{ width: '50%', padding: '4px', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)' }}
                     />
                     <input
                         type="number"
                         placeholder="Max"
                         value={filters.maxPrice}
                         onChange={(e) => updateFilter('maxPrice', e.target.value)}
-                        style={{ width: '50%', padding: '4px', background: '#222', border: '1px solid #333', color: 'white' }}
+                        style={{ width: '50%', padding: '4px', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)' }}
                     />
                 </div>
             </div>
