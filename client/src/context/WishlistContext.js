@@ -4,12 +4,15 @@ import { createContext, useContext, useState, useEffect } from 'react';
 const WishlistContext = createContext();
 
 export function WishlistProvider({ children }) {
-    const [wishlist, setWishlist] = useState([]);
-
-    useEffect(() => {
-        const stored = localStorage.getItem('wishlist');
-        if (stored) setWishlist(JSON.parse(stored));
-    }, []);
+    const [wishlist, setWishlist] = useState(() => {
+        if (typeof window === 'undefined') return [];
+        try {
+            const stored = localStorage.getItem('wishlist');
+            return stored ? JSON.parse(stored) : [];
+        } catch {
+            return [];
+        }
+    });
 
     useEffect(() => {
         localStorage.setItem('wishlist', JSON.stringify(wishlist));
@@ -27,8 +30,10 @@ export function WishlistProvider({ children }) {
 
     const isInWishlist = (productId) => wishlist.some(i => i.id === productId);
 
+    const clearWishlist = () => setWishlist([]);
+
     return (
-        <WishlistContext.Provider value={{ wishlist, addToWishlist, removeFromWishlist, isInWishlist }}>
+        <WishlistContext.Provider value={{ wishlist, addToWishlist, removeFromWishlist, isInWishlist, clearWishlist }}>
             {children}
         </WishlistContext.Provider>
     );

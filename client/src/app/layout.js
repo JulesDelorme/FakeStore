@@ -12,6 +12,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { ViewHistoryProvider } from '@/context/ViewHistoryContext';
 import { LangProvider } from '@/context/LangContext';
+import { ThemeProvider } from '@/context/ThemeContext';
 import ChatWidget from '@/components/ChatWidget';
 import Footer from '@/components/Footer';
 import ProgressBar from '@/components/ProgressBar';
@@ -20,8 +21,9 @@ import { Suspense } from 'react';
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" suppressHydrationWarning={true}>
+    <html lang="fr" suppressHydrationWarning={true} data-theme="dark">
       <body suppressHydrationWarning={true}>
+        <ThemeProvider>
         <LangProvider>
         <AuthProvider>
           <WishlistProvider>
@@ -46,6 +48,7 @@ export default function RootLayout({ children }) {
           </WishlistProvider>
         </AuthProvider>
         </LangProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

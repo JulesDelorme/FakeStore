@@ -1,32 +1,57 @@
-:root {
-  /* Color Palette - Black/Dark Minimalist */
-  --color-bg-primary: #050505; /* Deep rich black */
-  --color-bg-secondary: #0a0a0a; /* Slightly lighter for cards */
-  --color-bg-tertiary: #141414; /* Hover states */
-  
+:root,
+[data-theme='dark'] {
+  --color-bg-primary: #050505;
+  --color-bg-secondary: #0a0a0a;
+  --color-bg-tertiary: #141414;
+
   --color-text-primary: #ffffff;
   --color-text-secondary: #a0a0a0;
-  --color-text-muted: #666666;
-  
-  --color-accent: #ffffff; /* White accent for austere look */
+  --color-text-muted: #999999;
+
+  --color-accent: #ffffff;
   --color-accent-hover: #cccccc;
-  
+
+  --color-primary: #60a5fa;
   --color-border: #222222;
-  
+
+  --color-header-bg: rgba(5, 5, 5, 0.9);
+  --color-dropdown-bg: #111111;
+  --color-dropdown-item-active: #222222;
+
   /* Typography */
   --font-family-base: 'Inter', system-ui, -apple-system, sans-serif;
   --font-size-base: 16px;
-  
+
   /* Spacing */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
   --spacing-xl: 48px;
-  
+
   /* Radius */
   --radius-sm: 4px;
   --radius-md: 8px;
+}
+
+[data-theme='light'] {
+  --color-bg-primary: #f5f5f5;
+  --color-bg-secondary: #ffffff;
+  --color-bg-tertiary: #ebebeb;
+
+  --color-text-primary: #0a0a0a;
+  --color-text-secondary: #555555;
+  --color-text-muted: #888888;
+
+  --color-accent: #0a0a0a;
+  --color-accent-hover: #333333;
+
+  --color-primary: #2563eb;
+  --color-border: #dddddd;
+
+  --color-header-bg: rgba(245, 245, 245, 0.92);
+  --color-dropdown-bg: #ffffff;
+  --color-dropdown-item-active: #f0f0f0;
 }
 
 /* Reset & Base */
