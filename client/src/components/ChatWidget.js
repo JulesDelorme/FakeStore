@@ -68,8 +68,8 @@ export default function ChatWidget() {
                     right: '20px',
                     width: '350px',
                     height: '500px',
-                    background: '#1a1a1a',
-                    border: '1px solid #333',
+                    background: 'var(--color-bg-secondary)',
+                    border: '1px solid var(--color-border)',
                     borderRadius: '12px',
                     boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
                     display: 'flex',
@@ -79,9 +79,9 @@ export default function ChatWidget() {
                     animation: 'fadeInUp 0.3s ease'
                 }}>
                     {/* Header */}
-                    <div style={{ padding: '15px', background: '#111', borderBottom: '1px solid #333', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ padding: '15px', background: 'var(--color-bg-tertiary)', borderBottom: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#4CAF50' }}></div>
-                        <strong style={{ color: 'white' }}>Assistant Althea</strong>
+                        <strong style={{ color: 'var(--color-text-primary)' }}>Assistant Althea</strong>
                     </div>
 
                     {/* Messages Area */}
@@ -103,8 +103,8 @@ export default function ChatWidget() {
                     </div>
 
                     {/* FAQ Buttons */}
-                    <div style={{ padding: '15px', background: '#111', borderTop: '1px solid #333' }}>
-                        <p style={{ fontSize: '0.8rem', color: '#888', marginBottom: '10px' }}>Questions fréquentes :</p>
+                    <div style={{ padding: '15px', background: 'var(--color-bg-tertiary)', borderTop: '1px solid var(--color-border)' }}>
+                        <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', marginBottom: '10px' }}>Questions fréquentes :</p>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                             {QUESTIONS.map(q => (
                                 <button
@@ -112,15 +112,15 @@ export default function ChatWidget() {
                                     onClick={() => handleQuestion(q)}
                                     style={{
                                         background: 'none',
-                                        border: '1px solid #444',
-                                        color: '#ccc',
+                                        border: '1px solid var(--color-border)',
+                                        color: 'var(--color-text-secondary)',
                                         padding: '6px 12px',
                                         borderRadius: '15px',
                                         fontSize: '0.8rem',
                                         cursor: 'pointer',
                                         transition: 'background 0.2s'
                                     }}
-                                    onMouseOver={e => e.currentTarget.style.background = '#333'}
+                                    onMouseOver={e => e.currentTarget.style.background = 'var(--color-bg-tertiary)'}
                                     onMouseOut={e => e.currentTarget.style.background = 'none'}
                                 >
                                     {q.text}

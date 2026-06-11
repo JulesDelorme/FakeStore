@@ -45,12 +45,12 @@ export default function UpsellModal({ onClose, onProceed }) {
             <div className="card" style={{ width: '90%', maxWidth: '800px', padding: '40px', position: 'relative', animation: 'slideUp 0.4s ease' }}>
 
                 <h2 style={{ textAlign: 'center', marginBottom: '10px' }}>Un dernier petit truc ?</h2>
-                <p style={{ textAlign: 'center', color: '#888', marginBottom: '30px' }}>Ces articles pourraient compléter votre commande.</p>
+                <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', marginBottom: '30px' }}>Ces articles pourraient compléter votre commande.</p>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '40px' }}>
                     {products.map(product => (
-                        <div key={product.id} style={{ background: '#1a1a1a', borderRadius: '8px', padding: '15px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                            <div style={{ aspectRatio: '1/1', background: '#222', position: 'relative', borderRadius: '4px' }}>
+                        <div key={product.id} style={{ background: 'var(--color-bg-tertiary)', borderRadius: '8px', padding: '15px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                            <div style={{ aspectRatio: '1/1', background: 'var(--color-bg-secondary)', position: 'relative', borderRadius: '4px' }}>
                                 {product.image && <Image src={product.image} fill style={{ objectFit: 'cover' }} alt={product.name} />}
                             </div>
                             <div style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{product.name}</div>
@@ -70,7 +70,7 @@ export default function UpsellModal({ onClose, onProceed }) {
                     </button>
                 </div>
 
-                <button onClick={onClose} style={{ position: 'absolute', top: '20px', right: '20px', background: 'none', border: 'none', color: '#888', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</button>
+                <button onClick={onClose} style={{ position: 'absolute', top: '20px', right: '20px', background: 'none', border: 'none', color: 'var(--color-text-secondary)', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</button>
             </div>
             <style jsx>{`
         @keyframes slideUp {

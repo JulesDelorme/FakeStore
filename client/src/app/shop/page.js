@@ -101,7 +101,7 @@ function ShopContent() {
 
                                 {pageNumbers().map((p, i) =>
                                     p === '…'
-                                        ? <span key={`sep-${i}`} style={{ color: '#555', padding: '0 4px' }}>…</span>
+                                        ? <span key={`sep-${i}`} style={{ color: 'var(--color-text-muted)', padding: '0 4px' }}>…</span>
                                         : <button
                                             key={p}
                                             onClick={() => goToPage(p)}

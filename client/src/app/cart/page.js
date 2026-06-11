@@ -29,7 +29,7 @@ export default function CartPage() {
                 <div style={{ flex: 1 }}>
                     {cart.map(item => (
                         <div key={item.id} className="card" style={{ marginBottom: '20px', display: 'flex', gap: '20px', alignItems: 'center' }}>
-                            <div style={{ width: '80px', height: '80px', background: '#222', flexShrink: 0 }}></div>
+                            <div style={{ width: '80px', height: '80px', background: 'var(--color-bg-tertiary)', flexShrink: 0 }}></div>
                             <div style={{ flex: 1 }}>
                                 <h3>{item.name}</h3>
                                 <p style={{ color: 'var(--color-text-secondary)' }}>{item.price.toFixed(2)} €</p>
@@ -41,7 +41,7 @@ export default function CartPage() {
                                     min="1"
                                     value={item.quantity}
                                     onChange={(e) => updateQuantity(item.id, parseInt(e.target.value))}
-                                    style={{ width: '60px', padding: '8px', background: '#333', border: 'none', color: 'white' }}
+                                    style={{ width: '60px', padding: '8px', background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)' }}
                                 />
                                 <button onClick={() => removeFromCart(item.id)} className="btn btn-outline btn-remove" style={{ padding: '8px' }}>&times;</button>
                             </div>

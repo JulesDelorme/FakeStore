@@ -66,18 +66,18 @@ export default function SearchDropdown() {
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => query.length > 2 && setIsOpen(true)}
                     style={{
-                        background: '#111',
-                        border: '1px solid #333',
+                        background: 'var(--color-bg-secondary)',
+                        border: '1px solid var(--color-border)',
                         borderRadius: '20px',
                         padding: '8px 16px',
                         paddingRight: '35px',
-                        color: 'white',
-                        width: '250px', // Standard width
+                        color: 'var(--color-text-primary)',
+                        width: '250px',
                         fontSize: '0.9rem',
                         transition: 'width 0.3s ease'
                     }}
                 />
-                <button type="submit" style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#666', cursor: 'pointer' }}>
+                <button type="submit" style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer' }}>
                     🔍
                 </button>
             </form>
@@ -88,13 +88,13 @@ export default function SearchDropdown() {
                     top: '120%',
                     left: 0,
                     right: 0,
-                    background: '#0a0a0a',
-                    border: '1px solid #333',
+                    background: 'var(--color-dropdown-bg)',
+                    border: '1px solid var(--color-border)',
                     borderRadius: '12px',
                     padding: '8px',
-                    boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
                     zIndex: 1000,
-                    width: '300px' // Wider dropdown
+                    width: '300px'
                 }}>
                     {results.map(product => (
                         <div
@@ -106,24 +106,24 @@ export default function SearchDropdown() {
                                 gap: '10px',
                                 padding: '8px',
                                 cursor: 'pointer',
-                                borderBottom: '1px solid #222',
+                                borderBottom: '1px solid var(--color-border)',
                                 transition: 'background 0.2s'
                             }}
-                            onMouseEnter={(e) => e.currentTarget.style.background = '#222'}
+                            onMouseEnter={(e) => e.currentTarget.style.background = 'var(--color-bg-tertiary)'}
                             onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                         >
-                            <div style={{ width: '40px', height: '40px', position: 'relative', borderRadius: '4px', overflow: 'hidden', background: '#333' }}>
+                            <div style={{ width: '40px', height: '40px', position: 'relative', borderRadius: '4px', overflow: 'hidden', background: 'var(--color-bg-tertiary)' }}>
                                 {product.image && <Image src={product.image} fill style={{ objectFit: 'cover' }} alt={product.name} />}
                             </div>
                             <div style={{ flex: 1 }}>
-                                <div style={{ fontSize: '0.9rem', color: 'white' }}>{product.name}</div>
-                                <div style={{ fontSize: '0.8rem', color: '#888' }}>{product.price} €</div>
+                                <div style={{ fontSize: '0.9rem', color: 'var(--color-text-primary)' }}>{product.name}</div>
+                                <div style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>{product.price} €</div>
                             </div>
                         </div>
                     ))}
                     <div
                         onClick={handleSearch}
-                        style={{ padding: '10px', textAlign: 'center', fontSize: '0.8rem', color: 'var(--color-primary)', cursor: 'pointer', borderTop: '1px solid #333' }}
+                        style={{ padding: '10px', textAlign: 'center', fontSize: '0.8rem', color: 'var(--color-primary)', cursor: 'pointer', borderTop: '1px solid var(--color-border)' }}
                     >
                         Voir tous les résultats
                     </div>

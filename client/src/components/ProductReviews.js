@@ -10,11 +10,11 @@ export default function ProductReviews({ productId }) {
     const [hoverRating, setHoverRating] = useState(0);
     const [comment, setComment] = useState('');
     const [submitting, setSubmitting] = useState(false);
-    const [editingId, setEditingId] = useState(null);   // review id being edited
+    const [editingId, setEditingId] = useState(null);
     const [editRating, setEditRating] = useState(5);
     const [editComment, setEditComment] = useState('');
     const [editHover, setEditHover] = useState(0);
-    const [deletingId, setDeletingId] = useState(null); // review id pending delete confirm
+    const [deletingId, setDeletingId] = useState(null);
 
     const loadReviews = async () => {
         try {
@@ -70,8 +70,6 @@ export default function ProductReviews({ productId }) {
         if (!user) return;
         setSubmitting(true);
         try {
-            // userId and userName are resolved server-side from the auth cookie —
-            // we only send the data that the user actually typed.
             await fetchAPI('/reviews', {
                 method: 'POST',
                 body: JSON.stringify({ productId, rating, comment }),
@@ -87,44 +85,43 @@ export default function ProductReviews({ productId }) {
     };
 
     return (
-        <div style={{ marginTop: '60px', padding: '40px', background: 'linear-gradient(145deg, #111, #161616)', borderRadius: '16px', border: '1px solid #222' }}>
+        <div style={{ marginTop: '60px', padding: '40px', background: 'var(--color-bg-secondary)', borderRadius: '16px', border: '1px solid var(--color-border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '40px' }}>
                 <h2 style={{ fontSize: '1.8rem', margin: 0 }}>Avis Clients</h2>
                 {averageRating && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px', background: '#222', padding: '10px 20px', borderRadius: '50px' }}>
-                        <span style={{ fontSize: '2rem', fontWeight: 'bold', color: 'white' }}>{averageRating}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px', background: 'var(--color-bg-tertiary)', padding: '10px 20px', borderRadius: '50px' }}>
+                        <span style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--color-text-primary)' }}>{averageRating}</span>
                         <div style={{ display: 'flex', flexDirection: 'column' }}>
                             <div style={{ color: '#FFD700', fontSize: '1.2rem' }}>{'★'.repeat(Math.round(averageRating))}</div>
-                            <span style={{ fontSize: '0.8rem', color: '#888' }}>Basé sur {reviews.length} avis</span>
+                            <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>Basé sur {reviews.length} avis</span>
                         </div>
                     </div>
                 )}
             </div>
 
             <div style={{ display: 'grid', gap: '20px', marginBottom: '50px' }}>
-                {reviews.length === 0 && <p style={{ color: '#666' }}>Aucun avis pour le moment. Soyez le premier !</p>}
+                {reviews.length === 0 && <p style={{ color: 'var(--color-text-muted)' }}>Aucun avis pour le moment. Soyez le premier !</p>}
                 {reviews.map(review => {
                     const isOwner = user && review.userId === user.id;
                     const isEditing = editingId === review.id;
                     const isDeleting = deletingId === review.id;
 
                     return (
-                        <div key={review.id} style={{ padding: '20px', background: '#1a1a1a', borderRadius: '12px', border: `1px solid ${isEditing ? '#4CAF50' : '#333'}` }}>
-                            {/* Header row */}
+                        <div key={review.id} style={{ padding: '20px', background: 'var(--color-bg-tertiary)', borderRadius: '12px', border: `1px solid ${isEditing ? '#4CAF50' : 'var(--color-border)'}` }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div style={{ fontWeight: 'bold', color: 'white' }}>{review.userName}</div>
+                                    <div style={{ fontWeight: 'bold', color: 'var(--color-text-primary)' }}>{review.userName}</div>
                                     <span style={{ fontSize: '0.7rem', background: '#2ecc71', color: '#000', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', textTransform: 'uppercase' }}>Acheteur Vérifié</span>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <small style={{ color: '#666' }}>{new Date(review.date).toLocaleDateString()}</small>
+                                    <small style={{ color: 'var(--color-text-muted)' }}>{new Date(review.date).toLocaleDateString()}</small>
                                     {isOwner && !isEditing && (
                                         <>
-                                            <button onClick={() => startEdit(review)} style={{ background: 'none', border: '1px solid #444', color: '#aaa', padding: '3px 10px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.78rem' }}>Modifier</button>
+                                            <button onClick={() => startEdit(review)} style={{ background: 'none', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', padding: '3px 10px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.78rem' }}>Modifier</button>
                                             {isDeleting ? (
                                                 <>
                                                     <button onClick={() => confirmDelete(review.id)} style={{ background: '#F44336', border: 'none', color: 'white', padding: '3px 10px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.78rem' }}>Confirmer</button>
-                                                    <button onClick={() => setDeletingId(null)} style={{ background: 'none', border: '1px solid #444', color: '#aaa', padding: '3px 10px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.78rem' }}>Annuler</button>
+                                                    <button onClick={() => setDeletingId(null)} style={{ background: 'none', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', padding: '3px 10px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.78rem' }}>Annuler</button>
                                                 </>
                                             ) : (
                                                 <button onClick={() => setDeletingId(review.id)} style={{ background: 'none', border: '1px solid #F44336', color: '#F44336', padding: '3px 10px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.78rem' }}>Supprimer</button>
@@ -135,12 +132,11 @@ export default function ProductReviews({ productId }) {
                             </div>
 
                             {isEditing ? (
-                                /* ── Inline edit form ── */
                                 <div style={{ marginTop: '8px' }}>
                                     <div style={{ display: 'flex', gap: '4px', marginBottom: '12px', cursor: 'pointer' }}>
                                         {[1,2,3,4,5].map(s => (
                                             <span key={s}
-                                                style={{ fontSize: '1.6rem', color: (editHover || editRating) >= s ? '#FFD700' : '#444' }}
+                                                style={{ fontSize: '1.6rem', color: (editHover || editRating) >= s ? '#FFD700' : 'var(--color-border)' }}
                                                 onMouseEnter={() => setEditHover(s)}
                                                 onMouseLeave={() => setEditHover(0)}
                                                 onClick={() => setEditRating(s)}>★</span>
@@ -150,17 +146,17 @@ export default function ProductReviews({ productId }) {
                                         value={editComment}
                                         onChange={e => setEditComment(e.target.value)}
                                         rows={3}
-                                        style={{ width: '100%', padding: '10px', background: '#111', border: '1px solid #444', color: 'white', borderRadius: '6px', fontSize: '0.9rem', resize: 'vertical', boxSizing: 'border-box' }}
+                                        style={{ width: '100%', padding: '10px', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)', borderRadius: '6px', fontSize: '0.9rem', resize: 'vertical', boxSizing: 'border-box' }}
                                     />
                                     <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
                                         <button onClick={() => saveEdit(review.id)} className="btn btn-primary" style={{ padding: '7px 18px', fontSize: '0.85rem' }}>Sauvegarder</button>
-                                        <button onClick={cancelEdit} style={{ padding: '7px 18px', background: 'none', border: '1px solid #444', color: '#aaa', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
+                                        <button onClick={cancelEdit} style={{ padding: '7px 18px', background: 'none', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
                                     </div>
                                 </div>
                             ) : (
                                 <>
                                     <div style={{ color: '#FFD700', marginBottom: '10px', fontSize: '1.1rem' }}>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</div>
-                                    <p style={{ color: '#ddd', lineHeight: '1.6', margin: 0 }}>{review.comment}</p>
+                                    <p style={{ color: 'var(--color-text-secondary)', lineHeight: '1.6', margin: 0 }}>{review.comment}</p>
                                 </>
                             )}
                         </div>
@@ -169,16 +165,16 @@ export default function ProductReviews({ productId }) {
             </div>
 
             {user ? (
-                <form onSubmit={submitReview} style={{ background: '#222', padding: '30px', borderRadius: '12px', border: '1px solid #333' }}>
-                    <h3 style={{ marginBottom: '20px', color: 'white' }}>Partagez votre expérience</h3>
+                <form onSubmit={submitReview} style={{ background: 'var(--color-bg-tertiary)', padding: '30px', borderRadius: '12px', border: '1px solid var(--color-border)' }}>
+                    <h3 style={{ marginBottom: '20px', color: 'var(--color-text-primary)' }}>Partagez votre expérience</h3>
 
                     <div style={{ marginBottom: '20px' }}>
-                        <label style={{ display: 'block', marginBottom: '10px', color: '#ccc' }}>Votre note</label>
+                        <label style={{ display: 'block', marginBottom: '10px', color: 'var(--color-text-secondary)' }}>Votre note</label>
                         <div style={{ display: 'flex', gap: '5px', cursor: 'pointer' }}>
                             {[1, 2, 3, 4, 5].map((star) => (
                                 <span
                                     key={star}
-                                    style={{ fontSize: '2rem', color: (hoverRating || rating) >= star ? '#FFD700' : '#444', transition: 'color 0.2s' }}
+                                    style={{ fontSize: '2rem', color: (hoverRating || rating) >= star ? '#FFD700' : 'var(--color-border)', transition: 'color 0.2s' }}
                                     onMouseEnter={() => setHoverRating(star)}
                                     onMouseLeave={() => setHoverRating(0)}
                                     onClick={() => setRating(star)}
@@ -190,7 +186,7 @@ export default function ProductReviews({ productId }) {
                     </div>
 
                     <div style={{ marginBottom: '20px' }}>
-                        <label style={{ display: 'block', marginBottom: '10px', color: '#ccc' }}>Votre commentaire</label>
+                        <label style={{ display: 'block', marginBottom: '10px', color: 'var(--color-text-secondary)' }}>Votre commentaire</label>
                         <textarea
                             required
                             rows="4"
@@ -200,9 +196,9 @@ export default function ProductReviews({ productId }) {
                             style={{
                                 width: '100%',
                                 padding: '15px',
-                                background: '#111',
-                                border: '1px solid #444',
-                                color: 'white',
+                                background: 'var(--color-bg-secondary)',
+                                border: '1px solid var(--color-border)',
+                                color: 'var(--color-text-primary)',
                                 borderRadius: '8px',
                                 fontSize: '1rem',
                                 resize: 'vertical'
@@ -224,8 +220,8 @@ export default function ProductReviews({ productId }) {
                     </button>
                 </form>
             ) : (
-                <div style={{ textAlign: 'center', padding: '40px', background: '#1a1a1a', borderRadius: '12px', border: '1px dashed #444' }}>
-                    <p style={{ color: '#888', marginBottom: '20px' }}>Vous devez être connecté pour laisser un avis.</p>
+                <div style={{ textAlign: 'center', padding: '40px', background: 'var(--color-bg-tertiary)', borderRadius: '12px', border: '1px dashed var(--color-border)' }}>
+                    <p style={{ color: 'var(--color-text-secondary)', marginBottom: '20px' }}>Vous devez être connecté pour laisser un avis.</p>
                     <a href="/login" className="btn btn-outline">Se connecter</a>
                 </div>
             )}

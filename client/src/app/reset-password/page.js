@@ -46,13 +46,13 @@ function ResetPasswordForm() {
         <div className="container" style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <div style={{ width: '100%', maxWidth: '420px' }}>
                 <h1 style={{ fontSize: '1.8rem', marginBottom: '8px' }}>Nouveau mot de passe</h1>
-                <p style={{ color: '#888', marginBottom: '32px' }}>Choisissez un mot de passe d'au moins 6 caractères.</p>
+                <p style={{ color: 'var(--color-text-secondary)', marginBottom: '32px' }}>Choisissez un mot de passe d'au moins 6 caractères.</p>
 
                 {status === 'success' ? (
                     <div style={{ padding: '24px', background: 'rgba(76,175,80,0.08)', border: '1px solid rgba(76,175,80,0.3)', borderRadius: '12px', textAlign: 'center' }}>
                         <div style={{ fontSize: '2rem', marginBottom: '12px' }}>✅</div>
                         <p style={{ color: '#4CAF50', fontWeight: '600' }}>Mot de passe mis à jour !</p>
-                        <p style={{ color: '#888', fontSize: '0.9rem', marginTop: '8px' }}>Redirection vers la connexion...</p>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem', marginTop: '8px' }}>Redirection vers la connexion...</p>
                     </div>
                 ) : (
                     <form onSubmit={handleSubmit} className="card" style={{ padding: '32px' }}>
@@ -62,25 +62,25 @@ function ResetPasswordForm() {
                             </div>
                         )}
                         <div style={{ marginBottom: '16px' }}>
-                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', color: '#888' }}>Nouveau mot de passe</label>
+                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>Nouveau mot de passe</label>
                             <input
                                 type="password"
                                 value={password}
                                 onChange={e => setPassword(e.target.value)}
                                 required
                                 placeholder="••••••••"
-                                style={{ width: '100%', padding: '12px 16px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: 'white', fontSize: '1rem', boxSizing: 'border-box' }}
+                                style={{ width: '100%', padding: '12px 16px', background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)', borderRadius: '8px', color: 'var(--color-text-primary)', fontSize: '1rem', boxSizing: 'border-box' }}
                             />
                         </div>
                         <div style={{ marginBottom: '24px' }}>
-                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', color: '#888' }}>Confirmer le mot de passe</label>
+                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>Confirmer le mot de passe</label>
                             <input
                                 type="password"
                                 value={confirm}
                                 onChange={e => setConfirm(e.target.value)}
                                 required
                                 placeholder="••••••••"
-                                style={{ width: '100%', padding: '12px 16px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: 'white', fontSize: '1rem', boxSizing: 'border-box' }}
+                                style={{ width: '100%', padding: '12px 16px', background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)', borderRadius: '8px', color: 'var(--color-text-primary)', fontSize: '1rem', boxSizing: 'border-box' }}
                             />
                         </div>
                         <button
@@ -91,8 +91,8 @@ function ResetPasswordForm() {
                         >
                             {loading ? 'Mise à jour...' : 'Mettre à jour le mot de passe'}
                         </button>
-                        <p style={{ textAlign: 'center', marginTop: '20px', color: '#666', fontSize: '0.9rem' }}>
-                            <Link href="/login" style={{ color: '#888' }}>← Retour à la connexion</Link>
+                        <p style={{ textAlign: 'center', marginTop: '20px', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
+                            <Link href="/login" style={{ color: 'var(--color-text-secondary)' }}>← Retour à la connexion</Link>
                         </p>
                     </form>
                 )}

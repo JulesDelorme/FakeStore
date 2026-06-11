@@ -29,15 +29,15 @@ function VerifyEmailContent() {
             <div style={{ textAlign: 'center', maxWidth: '420px' }}>
                 {status === 'loading' && (
                     <>
-                        <div style={{ width: '40px', height: '40px', border: '3px solid #333', borderTopColor: '#4CAF50', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 20px' }} />
-                        <p style={{ color: '#888' }}>Vérification en cours...</p>
+                        <div style={{ width: '40px', height: '40px', border: '3px solid var(--color-border)', borderTopColor: '#4CAF50', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 20px' }} />
+                        <p style={{ color: 'var(--color-text-secondary)' }}>Vérification en cours...</p>
                     </>
                 )}
                 {status === 'success' && (
                     <div style={{ padding: '32px', background: 'rgba(76,175,80,0.08)', border: '1px solid rgba(76,175,80,0.3)', borderRadius: '12px' }}>
                         <div style={{ fontSize: '3rem', marginBottom: '16px' }}>✅</div>
                         <h2 style={{ color: '#4CAF50', marginBottom: '12px' }}>Email vérifié !</h2>
-                        <p style={{ color: '#888', marginBottom: '24px' }}>{message}</p>
+                        <p style={{ color: 'var(--color-text-secondary)', marginBottom: '24px' }}>{message}</p>
                         <Link href="/account" className="btn btn-primary">Accéder à mon compte</Link>
                     </div>
                 )}
@@ -45,8 +45,8 @@ function VerifyEmailContent() {
                     <div style={{ padding: '32px', background: 'rgba(244,67,54,0.08)', border: '1px solid rgba(244,67,54,0.3)', borderRadius: '12px' }}>
                         <div style={{ fontSize: '3rem', marginBottom: '16px' }}>❌</div>
                         <h2 style={{ color: '#f66', marginBottom: '12px' }}>Lien invalide</h2>
-                        <p style={{ color: '#888', marginBottom: '24px' }}>{message}</p>
-                        <Link href="/account" style={{ color: '#888', fontSize: '0.9rem' }}>← Retour au compte pour renvoyer un lien</Link>
+                        <p style={{ color: 'var(--color-text-secondary)', marginBottom: '24px' }}>{message}</p>
+                        <Link href="/account" style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem' }}>← Retour au compte pour renvoyer un lien</Link>
                     </div>
                 )}
             </div>

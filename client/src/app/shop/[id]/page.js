@@ -31,13 +31,13 @@ export default function ProductPage() {
 
     return (
         <div className="container" style={{ padding: '40px 0' }}>
-            <Link href="/shop" style={{ color: '#888', marginBottom: '20px', display: 'inline-block' }}>&larr; Retour au catalogue</Link>
+            <Link href="/shop" style={{ color: 'var(--color-text-secondary)', marginBottom: '20px', display: 'inline-block' }}>&larr; Retour au catalogue</Link>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '40px', marginTop: '20px' }}>
                 {/* Image Section */}
-                <div style={{ background: '#111', aspectRatio: '1/1', position: 'relative', borderRadius: '8px' }}>
+                <div style={{ background: 'var(--color-bg-tertiary)', aspectRatio: '1/1', position: 'relative', borderRadius: '8px' }}>
                     {product.image && <Image src={product.image} fill style={{ objectFit: 'cover' }} alt={product.name} />}
-                    {!product.image && <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#444' }}>No Image</div>}
+                    {!product.image && <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-text-muted)' }}>No Image</div>}
                 </div>
 
                 {/* Info Section */}
@@ -45,9 +45,9 @@ export default function ProductPage() {
                     <h1 style={{ fontSize: '2.5rem', marginBottom: '10px' }}>{product.name}</h1>
                     <div style={{ fontSize: '1.5rem', color: 'var(--color-accent)', marginBottom: '20px' }}>{product.price.toFixed(2)} €</div>
 
-                    <hr style={{ borderColor: '#333', margin: '20px 0' }} />
+                    <hr style={{ borderColor: 'var(--color-border)', margin: '20px 0' }} />
 
-                    <p style={{ lineHeight: '1.6', color: '#ccc', marginBottom: '40px' }}>
+                    <p style={{ lineHeight: '1.6', color: 'var(--color-text-secondary)', marginBottom: '40px' }}>
                         {product.description}
                         <br /><br />
                         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
@@ -61,7 +61,7 @@ export default function ProductPage() {
                         Ajouter au panier
                     </button>
 
-                    <div style={{ marginTop: '40px', fontSize: '0.9rem', color: '#666' }}>
+                    <div style={{ marginTop: '40px', fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>
                         <p>Catégorie: {product.category}</p>
                         <p>Stock: {product.stock > 0 ? 'En stock' : 'Rupture'}</p>
                     </div>

@@ -56,7 +56,7 @@ function LoginForm() {
         return (
             <div className="container" style={{ padding: '80px 0', maxWidth: '400px' }}>
                 <h1 style={{ textAlign: 'center', marginBottom: '8px' }}>Vérification 2FA</h1>
-                <p style={{ textAlign: 'center', color: '#666', marginBottom: '30px', fontSize: '0.9rem' }}>
+                <p style={{ textAlign: 'center', color: 'var(--color-text-muted)', marginBottom: '30px', fontSize: '0.9rem' }}>
                     Entrez le code de votre application d'authentification.
                 </p>
                 <form onSubmit={handle2FA} className="card" style={{ padding: '30px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -66,7 +66,7 @@ function LoginForm() {
                         </div>
                     )}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        <label style={{ fontSize: '0.85rem', color: '#aaa' }}>Code à 6 chiffres</label>
+                        <label style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>Code à 6 chiffres</label>
                         <input
                             type="text"
                             inputMode="numeric"
@@ -76,13 +76,13 @@ function LoginForm() {
                             required
                             autoFocus
                             placeholder="000000"
-                            style={{ padding: '16px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px', fontSize: '1.5rem', textAlign: 'center', letterSpacing: '0.3em' }}
+                            style={{ padding: '16px', background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)', borderRadius: '4px', fontSize: '1.5rem', textAlign: 'center', letterSpacing: '0.3em' }}
                         />
                     </div>
                     <button className="btn btn-primary" style={{ padding: '12px' }} disabled={loading || otp.length < 6}>
                         {loading ? 'Vérification...' : 'Confirmer'}
                     </button>
-                    <button type="button" onClick={() => { setNeeds2FA(false); setOtp(''); setError(''); }} style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', fontSize: '0.85rem' }}>
+                    <button type="button" onClick={() => { setNeeds2FA(false); setOtp(''); setError(''); }} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', fontSize: '0.85rem' }}>
                         ← Retour à la connexion
                     </button>
                 </form>
@@ -106,7 +106,7 @@ function LoginForm() {
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label htmlFor="login-email" style={{ fontSize: '0.85rem', color: '#aaa' }}>{t('auth.email')}</label>
+                    <label htmlFor="login-email" style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{t('auth.email')}</label>
                     <input
                         id="login-email"
                         type="email"
@@ -115,11 +115,11 @@ function LoginForm() {
                         onChange={e => setEmail(e.target.value)}
                         required
                         aria-describedby={error ? 'login-error' : undefined}
-                        style={{ padding: '12px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px' }}
+                        style={{ padding: '12px', background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)', borderRadius: '4px' }}
                     />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label htmlFor="login-password" style={{ fontSize: '0.85rem', color: '#aaa' }}>{t('auth.password')}</label>
+                    <label htmlFor="login-password" style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{t('auth.password')}</label>
                     <input
                         id="login-password"
                         type="password"
@@ -128,12 +128,12 @@ function LoginForm() {
                         onChange={e => setPassword(e.target.value)}
                         required
                         aria-describedby={error ? 'login-error' : undefined}
-                        style={{ padding: '12px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px' }}
+                        style={{ padding: '12px', background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)', borderRadius: '4px' }}
                     />
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '-8px' }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.85rem', color: '#aaa' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
                         <input
                             type="checkbox"
                             checked={rememberMe}
@@ -142,14 +142,14 @@ function LoginForm() {
                         />
                         {t('auth.remember_me')}
                     </label>
-                    <Link href="/forgot-password" style={{ color: '#666', fontSize: '0.85rem' }}>{t('auth.forgot')}</Link>
+                    <Link href="/forgot-password" style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>{t('auth.forgot')}</Link>
                 </div>
 
                 <button className="btn btn-primary" style={{ padding: '12px' }} disabled={loading}>
                     {loading ? '...' : t('auth.login_btn')}
                 </button>
 
-                <div style={{ textAlign: 'center', color: '#888', marginTop: '10px' }}>
+                <div style={{ textAlign: 'center', color: 'var(--color-text-secondary)', marginTop: '10px' }}>
                     {t('auth.no_account')} <Link href="/register" style={{ color: 'var(--color-primary)' }}>{t('nav.register')}</Link>
                 </div>
             </form>

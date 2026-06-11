@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useLang } from '@/context/LangContext';
 
-const INPUT_STYLE = { padding: '12px', background: '#222', border: '1px solid #333', color: 'white', borderRadius: '4px' };
+const INPUT_STYLE = { padding: '12px', background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)', borderRadius: '4px' };
 
 export default function RegisterPage() {
     const { register } = useAuth();
@@ -55,7 +55,7 @@ export default function RegisterPage() {
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label htmlFor="register-name" style={{ fontSize: '0.85rem', color: '#aaa' }}>{t('auth.name')}</label>
+                    <label htmlFor="register-name" style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{t('auth.name')}</label>
                     <input
                         id="register-name"
                         type="text"
@@ -70,7 +70,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label htmlFor="register-email" style={{ fontSize: '0.85rem', color: '#aaa' }}>{t('auth.email')}</label>
+                    <label htmlFor="register-email" style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{t('auth.email')}</label>
                     <input
                         id="register-email"
                         type="email"
@@ -84,7 +84,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label htmlFor="register-password" style={{ fontSize: '0.85rem', color: '#aaa' }}>{t('auth.password')}</label>
+                    <label htmlFor="register-password" style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{t('auth.password')}</label>
                     <input
                         id="register-password"
                         type="password"
@@ -97,7 +97,7 @@ export default function RegisterPage() {
                     />
                     {strength && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                            <div style={{ flex: 1, height: '4px', background: '#333', borderRadius: '2px', overflow: 'hidden' }}>
+                            <div style={{ flex: 1, height: '4px', background: 'var(--color-border)', borderRadius: '2px', overflow: 'hidden' }}>
                                 <div style={{
                                     height: '100%',
                                     borderRadius: '2px',
@@ -112,7 +112,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label htmlFor="register-confirm" style={{ fontSize: '0.85rem', color: '#aaa' }}>{t('auth.confirm_password')}</label>
+                    <label htmlFor="register-confirm" style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{t('auth.confirm_password')}</label>
                     <input
                         id="register-confirm"
                         type="password"
@@ -125,7 +125,7 @@ export default function RegisterPage() {
                             ...INPUT_STYLE,
                             borderColor: confirmPassword && confirmPassword !== password ? '#F44336'
                                 : confirmPassword && confirmPassword === password ? '#4CAF50'
-                                    : '#333',
+                                    : 'var(--color-border)',
                         }}
                     />
                     {confirmPassword && confirmPassword !== password && (
@@ -144,7 +144,7 @@ export default function RegisterPage() {
                     {loading ? t('common.loading') : t('auth.register_btn')}
                 </button>
 
-                <div style={{ textAlign: 'center', color: '#888', marginTop: '10px' }}>
+                <div style={{ textAlign: 'center', color: 'var(--color-text-secondary)', marginTop: '10px' }}>
                     {t('auth.already_account')} <Link href="/login" style={{ color: 'var(--color-primary)' }}>{t('nav.login')}</Link>
                 </div>
             </form>

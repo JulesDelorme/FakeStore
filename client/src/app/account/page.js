@@ -10,8 +10,8 @@ const TAB_STYLE = (active) => ({
     padding: '10px 20px',
     background: 'none',
     border: 'none',
-    borderBottom: `2px solid ${active ? '#4CAF50' : 'transparent'}`,
-    color: active ? 'white' : '#666',
+    borderBottom: `2px solid ${active ? 'var(--color-primary)' : 'transparent'}`,
+    color: active ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
     cursor: 'pointer',
     fontSize: '0.95rem',
     transition: 'color 0.2s',
@@ -20,15 +20,15 @@ const TAB_STYLE = (active) => ({
 const INPUT_STYLE = {
     width: '100%',
     padding: '12px 14px',
-    background: '#111',
-    border: '1px solid #333',
+    background: 'var(--color-bg-secondary)',
+    border: '1px solid var(--color-border)',
     borderRadius: '8px',
-    color: 'white',
+    color: 'var(--color-text-primary)',
     fontSize: '0.95rem',
     boxSizing: 'border-box',
 };
 
-const LABEL_STYLE = { display: 'block', marginBottom: '6px', fontSize: '0.85rem', color: '#aaa' };
+const LABEL_STYLE = { display: 'block', marginBottom: '6px', fontSize: '0.85rem', color: 'var(--color-text-secondary)' };
 
 const STATUS_COLORS = {
     Delivered: { bg: 'rgba(76,175,80,0.15)', color: '#4CAF50' },
@@ -230,7 +230,7 @@ export default function AccountPage() {
         }
     };
 
-    if (loading || !user) return <div className="container" style={{ padding: '80px 0', textAlign: 'center', color: '#666' }}>Chargement...</div>;
+    if (loading || !user) return <div className="container" style={{ padding: '80px 0', textAlign: 'center', color: 'var(--color-text-muted)' }}>Chargement...</div>;
 
     return (
         <div className="container" style={{ padding: '60px 0', maxWidth: '900px' }}>
@@ -238,7 +238,7 @@ export default function AccountPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
                 <div>
                     <h1 style={{ fontSize: '2rem' }}>Mon Compte</h1>
-                    <p style={{ color: '#666', marginTop: '4px' }}>{user.email}</p>
+                    <p style={{ color: 'var(--color-text-muted)', marginTop: '4px' }}>{user.email}</p>
                 </div>
                 <button onClick={logout} style={{ padding: '10px 20px', background: 'none', border: '1px solid rgba(244,67,54,0.4)', borderRadius: '8px', color: '#f44', cursor: 'pointer' }}>Déconnexion</button>
             </div>
@@ -259,7 +259,7 @@ export default function AccountPage() {
             )}
 
             {/* Tabs */}
-            <div role="tablist" style={{ display: 'flex', gap: '4px', borderBottom: '1px solid #222', marginBottom: '32px' }}>
+            <div role="tablist" style={{ display: 'flex', gap: '4px', borderBottom: '1px solid var(--color-border)', marginBottom: '32px' }}>
                 {[['orders', 'Mes commandes'], ['addresses', 'Mes adresses'], ['profile', 'Mon profil']].map(([k, l]) => (
                     <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} style={TAB_STYLE(tab === k)}>{l}</button>
                 ))}
@@ -275,10 +275,10 @@ export default function AccountPage() {
                             placeholder="Rechercher une commande..."
                             value={orderSearch}
                             onChange={e => setOrderSearch(e.target.value)}
-                            style={{ flex: 1, minWidth: '180px', padding: '9px 14px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: 'white', fontSize: '0.9rem' }}
+                            style={{ flex: 1, minWidth: '180px', padding: '9px 14px', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', borderRadius: '8px', color: 'var(--color-text-primary)', fontSize: '0.9rem' }}
                         />
                         <select value={orderStatusFilter} onChange={e => setOrderStatusFilter(e.target.value)}
-                            style={{ padding: '9px 14px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: 'white', fontSize: '0.9rem' }}>
+                            style={{ padding: '9px 14px', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', borderRadius: '8px', color: 'var(--color-text-primary)', fontSize: '0.9rem' }}>
                             <option value="all">Tous les statuts</option>
                             {['Processing', 'Preparation', 'Shipped', 'Delivered', 'Cancelled'].map(s => (
                                 <option key={s} value={s}>{s}</option>
@@ -286,19 +286,19 @@ export default function AccountPage() {
                         </select>
                         {orderYears.length > 0 && (
                             <select value={orderYearFilter} onChange={e => setOrderYearFilter(e.target.value)}
-                                style={{ padding: '9px 14px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: 'white', fontSize: '0.9rem' }}>
+                                style={{ padding: '9px 14px', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', borderRadius: '8px', color: 'var(--color-text-primary)', fontSize: '0.9rem' }}>
                                 <option value="all">Toutes les années</option>
                                 {orderYears.map(y => <option key={y} value={y}>{y}</option>)}
                             </select>
                         )}
                     </div>
 
-                    <h2 style={{ marginBottom: '16px', fontSize: '1.1rem', color: '#888' }}>
+                    <h2 style={{ marginBottom: '16px', fontSize: '1.1rem', color: 'var(--color-text-muted)' }}>
                         {filteredOrders.length} / {orders.length} commande{orders.length !== 1 ? 's' : ''}
                     </h2>
 
                     {filteredOrders.length === 0 ? (
-                        <div style={{ textAlign: 'center', padding: '60px 0', color: '#555' }}>
+                        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--color-text-muted)' }}>
                             {orders.length === 0
                                 ? <><p style={{ marginBottom: '20px' }}>Aucune commande pour le moment.</p><Link href="/shop" className="btn btn-primary">Découvrir le catalogue</Link></>
                                 : <p>Aucune commande ne correspond aux filtres.</p>
@@ -309,26 +309,26 @@ export default function AccountPage() {
                             {filteredOrders.map(order => {
                                 const sc = STATUS_COLORS[order.status] || STATUS_COLORS.Processing;
                                 return (
-                                    <div key={order.id} style={{ background: '#111', border: '1px solid #222', borderRadius: '10px', overflow: 'hidden' }}>
+                                    <div key={order.id} style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', borderRadius: '10px', overflow: 'hidden' }}>
                                         <Link href={`/account/orders/${order.id}`} style={{ textDecoration: 'none', display: 'block', padding: '20px', transition: 'background 0.2s' }}
-                                            onMouseEnter={e => e.currentTarget.style.background = '#161616'}
+                                            onMouseEnter={e => e.currentTarget.style.background = 'var(--color-bg-tertiary)'}
                                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                                 <div>
-                                                    <div style={{ fontWeight: '600', marginBottom: '4px', color: 'white' }}>Commande #{order.id}</div>
-                                                    <div style={{ color: '#666', fontSize: '0.85rem' }}>
+                                                    <div style={{ fontWeight: '600', marginBottom: '4px', color: 'var(--color-text-primary)' }}>Commande #{order.id}</div>
+                                                    <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
                                                         {new Date(order.createdAt).toLocaleDateString('fr-FR')} · {order.items?.length || 0} article{order.items?.length !== 1 ? 's' : ''}
                                                     </div>
                                                 </div>
                                                 <div style={{ textAlign: 'right' }}>
-                                                    <div style={{ fontWeight: 'bold', color: '#4CAF50', marginBottom: '4px' }}>{order.total.toFixed(2)} €</div>
+                                                    <div style={{ fontWeight: 'bold', color: 'var(--color-primary)', marginBottom: '4px' }}>{order.total.toFixed(2)} €</div>
                                                     <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '0.8rem', background: sc.bg, color: sc.color }}>
                                                         {order.status}
                                                     </span>
                                                 </div>
                                             </div>
                                         </Link>
-                                        <div style={{ borderTop: '1px solid #1a1a1a', padding: '10px 20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                                        <div style={{ borderTop: '1px solid var(--color-border)', padding: '10px 20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                                             <button
                                                 onClick={() => handleRenewOrder(order)}
                                                 style={{ background: 'none', border: '1px solid rgba(76,175,80,0.4)', borderRadius: '6px', color: '#4CAF50', padding: '6px 14px', cursor: 'pointer', fontSize: '0.8rem' }}
@@ -356,14 +356,14 @@ export default function AccountPage() {
             {tab === 'addresses' && (
                 <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                        <h2 style={{ fontSize: '1.2rem', color: '#888' }}>{addresses.length} adresse{addresses.length !== 1 ? 's' : ''}</h2>
-                        <button onClick={() => setShowAddrForm(!showAddrForm)} style={{ padding: '8px 18px', background: '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer' }}>
+                        <h2 style={{ fontSize: '1.2rem', color: 'var(--color-text-muted)' }}>{addresses.length} adresse{addresses.length !== 1 ? 's' : ''}</h2>
+                        <button onClick={() => setShowAddrForm(!showAddrForm)} style={{ padding: '8px 18px', background: 'var(--color-primary)', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer' }}>
                             {showAddrForm ? '− Fermer' : '+ Ajouter'}
                         </button>
                     </div>
 
                     {showAddrForm && (
-                        <form onSubmit={handleAddAddress} style={{ background: '#111', border: '1px solid #333', borderRadius: '12px', padding: '24px', marginBottom: '24px' }}>
+                        <form onSubmit={handleAddAddress} style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', borderRadius: '12px', padding: '24px', marginBottom: '24px' }}>
                             <h3 style={{ marginBottom: '20px', fontSize: '1rem' }}>Nouvelle adresse</h3>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                                 {[['Prénom', 'firstName'], ['Nom', 'lastName']].map(([l, k]) => (
@@ -381,22 +381,22 @@ export default function AccountPage() {
                                 <div><label style={LABEL_STYLE}>Pays</label><input style={INPUT_STYLE} value={addrForm.country} onChange={e => setAddrForm({ ...addrForm, country: e.target.value })} /></div>
                                 <div><label style={LABEL_STYLE}>Téléphone</label><input style={INPUT_STYLE} type="tel" value={addrForm.phone} onChange={e => setAddrForm({ ...addrForm, phone: e.target.value })} /></div>
                             </div>
-                            <button type="submit" disabled={saving} style={{ padding: '12px 28px', background: '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer', fontWeight: 'bold' }}>
+                            <button type="submit" disabled={saving} style={{ padding: '12px 28px', background: 'var(--color-primary)', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer', fontWeight: 'bold' }}>
                                 {saving ? 'Ajout...' : 'Ajouter l\'adresse'}
                             </button>
                         </form>
                     )}
 
                     <div style={{ display: 'grid', gap: '12px' }}>
-                        {addresses.length === 0 && !showAddrForm && <p style={{ color: '#555', textAlign: 'center', padding: '40px' }}>Aucune adresse enregistrée.</p>}
+                        {addresses.length === 0 && !showAddrForm && <p style={{ color: 'var(--color-text-muted)', textAlign: 'center', padding: '40px' }}>Aucune adresse enregistrée.</p>}
                         {addresses.map(addr => (
-                            <div key={addr.id} style={{ background: '#111', border: '1px solid #222', borderRadius: '10px', padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                <div style={{ lineHeight: 1.7, color: '#ccc', fontSize: '0.95rem' }}>
-                                    <div style={{ fontWeight: '600', color: 'white', marginBottom: '4px' }}>{addr.firstName} {addr.lastName}</div>
+                            <div key={addr.id} style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', borderRadius: '10px', padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <div style={{ lineHeight: 1.7, color: 'var(--color-text-secondary)', fontSize: '0.95rem' }}>
+                                    <div style={{ fontWeight: '600', color: 'var(--color-text-primary)', marginBottom: '4px' }}>{addr.firstName} {addr.lastName}</div>
                                     <div>{addr.street}{addr.address2 ? `, ${addr.address2}` : ''}</div>
                                     <div>{addr.zip} {addr.city}{addr.region ? `, ${addr.region}` : ''}</div>
                                     <div>{addr.country}</div>
-                                    {addr.phone && <div style={{ color: '#666', fontSize: '0.85rem', marginTop: '4px' }}>{addr.phone}</div>}
+                                    {addr.phone && <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', marginTop: '4px' }}>{addr.phone}</div>}
                                 </div>
                                 <button onClick={() => handleDeleteAddress(addr.id)} style={{ padding: '6px 14px', background: 'rgba(244,67,54,0.1)', border: '1px solid rgba(244,67,54,0.3)', borderRadius: '6px', color: '#f44', cursor: 'pointer', fontSize: '0.85rem', flexShrink: 0 }}>
                                     Supprimer
@@ -411,7 +411,7 @@ export default function AccountPage() {
             {tab === 'profile' && (
                 <div style={{ maxWidth: '480px' }}>
                     <form onSubmit={handleProfileSave}>
-                        <h2 style={{ marginBottom: '24px', fontSize: '1.2rem', color: '#888' }}>Informations personnelles</h2>
+                        <h2 style={{ marginBottom: '24px', fontSize: '1.2rem', color: 'var(--color-text-muted)' }}>Informations personnelles</h2>
                         <div style={{ marginBottom: '20px' }}>
                             <label style={LABEL_STYLE}>Nom complet</label>
                             <input style={INPUT_STYLE} value={profileForm.name} onChange={e => setProfileForm({ ...profileForm, name: e.target.value })} />
@@ -421,8 +421,8 @@ export default function AccountPage() {
                             <input style={INPUT_STYLE} type="email" value={profileForm.email} onChange={e => setProfileForm({ ...profileForm, email: e.target.value })} />
                         </div>
 
-                        <h3 style={{ marginBottom: '16px', fontSize: '1rem', color: '#888', borderTop: '1px solid #222', paddingTop: '24px' }}>Changer le mot de passe</h3>
-                        <p style={{ color: '#555', fontSize: '0.85rem', marginBottom: '16px' }}>Laissez vide si vous ne souhaitez pas changer votre mot de passe.</p>
+                        <h3 style={{ marginBottom: '16px', fontSize: '1rem', color: 'var(--color-text-muted)', borderTop: '1px solid var(--color-border)', paddingTop: '24px' }}>Changer le mot de passe</h3>
+                        <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', marginBottom: '16px' }}>Laissez vide si vous ne souhaitez pas changer votre mot de passe.</p>
                         <div style={{ marginBottom: '16px' }}>
                             <label style={LABEL_STYLE}>Mot de passe actuel</label>
                             <input style={INPUT_STYLE} type="password" value={profileForm.currentPassword} onChange={e => setProfileForm({ ...profileForm, currentPassword: e.target.value })} />
@@ -432,17 +432,17 @@ export default function AccountPage() {
                             <input style={INPUT_STYLE} type="password" value={profileForm.newPassword} onChange={e => setProfileForm({ ...profileForm, newPassword: e.target.value })} />
                         </div>
 
-                        <button type="submit" disabled={saving} style={{ padding: '13px 32px', background: saving ? '#333' : '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: saving ? 'default' : 'pointer', fontWeight: 'bold', fontSize: '1rem' }}>
+                        <button type="submit" disabled={saving} style={{ padding: '13px 32px', background: saving ? 'var(--color-bg-tertiary)' : 'var(--color-primary)', border: 'none', borderRadius: '8px', color: saving ? 'var(--color-text-muted)' : 'white', cursor: saving ? 'default' : 'pointer', fontWeight: 'bold', fontSize: '1rem' }}>
                             {saving ? 'Sauvegarde...' : 'Sauvegarder les modifications'}
                         </button>
                     </form>
 
                     {/* 2FA Section */}
-                    <div style={{ marginTop: '40px', borderTop: '1px solid #222', paddingTop: '28px' }}>
+                    <div style={{ marginTop: '40px', borderTop: '1px solid var(--color-border)', paddingTop: '28px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                             <div>
                                 <h3 style={{ fontSize: '1rem', marginBottom: '4px' }}>Double authentification (2FA)</h3>
-                                <p style={{ color: '#666', fontSize: '0.85rem' }}>
+                                <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
                                     {twoFAEnabled ? '✅ Activé — votre compte est protégé.' : 'Protégez votre compte avec un code TOTP.'}
                                 </p>
                             </div>
@@ -451,7 +451,7 @@ export default function AccountPage() {
                                     Désactiver
                                 </button>
                             ) : (
-                                <button onClick={handle2FASetup} disabled={twoFALoading || !!twoFASetupData} style={{ padding: '8px 16px', background: '#111', border: '1px solid #333', borderRadius: '8px', color: '#aaa', cursor: 'pointer', fontSize: '0.85rem' }}>
+                                <button onClick={handle2FASetup} disabled={twoFALoading || !!twoFASetupData} style={{ padding: '8px 16px', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', borderRadius: '8px', color: 'var(--color-text-secondary)', cursor: 'pointer', fontSize: '0.85rem' }}>
                                     {twoFALoading ? '...' : 'Configurer'}
                                 </button>
                             )}
@@ -459,15 +459,15 @@ export default function AccountPage() {
 
                         {/* Setup flow */}
                         {twoFASetupData && !twoFAEnabled && (
-                            <div style={{ background: '#111', border: '1px solid #333', borderRadius: '10px', padding: '20px', marginTop: '16px' }}>
-                                <p style={{ color: '#aaa', fontSize: '0.85rem', marginBottom: '16px' }}>
+                            <div style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', borderRadius: '10px', padding: '20px', marginTop: '16px' }}>
+                                <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.85rem', marginBottom: '16px' }}>
                                     1. Scannez ce QR code avec Google Authenticator ou Authy
                                 </p>
                                 <img src={twoFASetupData.qrCode} alt="QR Code 2FA" style={{ width: '180px', height: '180px', borderRadius: '8px', display: 'block', marginBottom: '16px' }} />
-                                <p style={{ color: '#555', fontSize: '0.8rem', marginBottom: '20px' }}>
-                                    Code manuel: <code style={{ color: '#aaa', letterSpacing: '0.1em' }}>{twoFASetupData.secret}</code>
+                                <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem', marginBottom: '20px' }}>
+                                    Code manuel: <code style={{ color: 'var(--color-text-secondary)', letterSpacing: '0.1em' }}>{twoFASetupData.secret}</code>
                                 </p>
-                                <p style={{ color: '#aaa', fontSize: '0.85rem', marginBottom: '10px' }}>2. Entrez le code à 6 chiffres pour confirmer</p>
+                                <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.85rem', marginBottom: '10px' }}>2. Entrez le code à 6 chiffres pour confirmer</p>
                                 <form onSubmit={handle2FAEnable} style={{ display: 'flex', gap: '10px' }}>
                                     <input
                                         type="text"
@@ -478,7 +478,7 @@ export default function AccountPage() {
                                         placeholder="000000"
                                         style={{ ...INPUT_STYLE, width: '120px', textAlign: 'center', letterSpacing: '0.2em', fontSize: '1.1rem' }}
                                     />
-                                    <button type="submit" disabled={twoFAOtp.length < 6 || twoFALoading} style={{ padding: '12px 20px', background: '#4CAF50', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer', fontWeight: 'bold' }}>
+                                    <button type="submit" disabled={twoFAOtp.length < 6 || twoFALoading} style={{ padding: '12px 20px', background: 'var(--color-primary)', border: 'none', borderRadius: '8px', color: 'white', cursor: 'pointer', fontWeight: 'bold' }}>
                                         {twoFALoading ? '...' : 'Activer'}
                                     </button>
                                 </form>
@@ -487,7 +487,7 @@ export default function AccountPage() {
 
                         {/* Disable flow */}
                         {showDisable2FA && twoFAEnabled && (
-                            <form onSubmit={handle2FADisable} style={{ background: '#111', border: '1px solid rgba(244,67,54,0.2)', borderRadius: '10px', padding: '20px', marginTop: '16px', display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
+                            <form onSubmit={handle2FADisable} style={{ background: 'var(--color-bg-secondary)', border: '1px solid rgba(244,67,54,0.2)', borderRadius: '10px', padding: '20px', marginTop: '16px', display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
                                 <div style={{ flex: 1 }}>
                                     <label style={{ ...LABEL_STYLE, marginBottom: '8px' }}>Code de votre application pour confirmer</label>
                                     <input
