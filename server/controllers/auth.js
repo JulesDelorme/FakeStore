@@ -32,31 +32,56 @@ function refreshCookieOptions() {
     };
 }
 
-function issueTokens(res, userId, role, rememberMe = false) {
-    const token = jwt.sign({ userId, role }, JWT_SECRET, { expiresIn: '15m' });
+async function issueTokens(res, userId, role, rememberMe = false) {
+    // jti (JWT ID) makes each token unique even when issued in the same second
+    const jti = crypto.randomBytes(16).toString('hex');
+    const token = jwt.sign({ userId, role, jti }, JWT_SECRET, { expiresIn: '15m' });
     const refreshExpiry = rememberMe ? '30d' : '7d';
     const refreshMaxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
-    const refreshToken = jwt.sign({ userId, role }, REFRESH_SECRET, { expiresIn: refreshExpiry });
+    const refreshToken = jwt.sign({ userId, role, jti }, REFRESH_SECRET, { expiresIn: refreshExpiry });
+
+    // Store refresh token in DB for revocation support
+    await prisma.refreshToken.create({
+        data: {
+            token: refreshToken,
+            userId,
+            expiresAt: new Date(Date.now() + refreshMaxAge),
+        },
+    });
+
     res.cookie('token', token, cookieOptions());
     res.cookie('refreshToken', refreshToken, { ...refreshCookieOptions(), maxAge: refreshMaxAge });
 }
 
-exports.logout = (_req, res) => {
+exports.logout = async (req, res) => {
+    const refreshToken = req.cookies?.refreshToken;
+    if (refreshToken) {
+        await prisma.refreshToken.deleteMany({ where: { token: refreshToken } }).catch(() => {});
+    }
     res.clearCookie('token', cookieOptions());
     res.clearCookie('refreshToken', { ...refreshCookieOptions() });
     res.json({ success: true });
 };
 
 // ─── Silent token refresh ─────────────────────────────────────────────────────
-exports.refresh = (req, res) => {
+exports.refresh = async (req, res) => {
     const refreshToken = req.cookies?.refreshToken;
     if (!refreshToken) {
         return res.status(401).json({ error: 'No refresh token.' });
     }
     try {
         const decoded = jwt.verify(refreshToken, REFRESH_SECRET);
-        // Issue a fresh access token (and rotate the refresh token)
-        issueTokens(res, decoded.userId, decoded.role);
+
+        // Verify the token exists in DB (revocation check)
+        const stored = await prisma.refreshToken.findUnique({ where: { token: refreshToken } });
+        if (!stored || stored.expiresAt < new Date()) {
+            res.clearCookie('refreshToken', refreshCookieOptions());
+            return res.status(401).json({ error: 'Refresh token invalid or expired.' });
+        }
+
+        // Rotate: delete old token, issue new one
+        await prisma.refreshToken.delete({ where: { token: refreshToken } });
+        await issueTokens(res, decoded.userId, decoded.role);
         res.json({ success: true });
     } catch {
         res.clearCookie('refreshToken', refreshCookieOptions());
@@ -98,7 +123,7 @@ exports.register = async (req, res) => {
             }
         });
 
-        issueTokens(res, newUser.id, newUser.role);
+        await issueTokens(res, newUser.id, newUser.role);
         res.json({ user: { id: newUser.id, email: newUser.email, name: newUser.name, role: newUser.role, emailVerified: false } });
 
         // Send welcome + verification emails (non-blocking)
@@ -199,13 +224,19 @@ exports.login = async (req, res) => {
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
-        // If 2FA is enabled, issue a short-lived temp token instead of full auth
+        // If 2FA is enabled, set a short-lived httpOnly cookie instead of exposing the token in the body
         if (user.twoFactorEnabled) {
             const tempToken = jwt.sign({ userId: user.id, role: user.role, purpose: '2fa' }, JWT_SECRET, { expiresIn: '5m' });
-            return res.json({ requires2FA: true, tempToken });
+            res.cookie('tempToken', tempToken, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'lax',
+                maxAge: 5 * 60 * 1000,
+            });
+            return res.json({ requires2FA: true });
         }
 
-        issueTokens(res, user.id, user.role, !!rememberMe);
+        await issueTokens(res, user.id, user.role, !!rememberMe);
         res.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerified: user.emailVerified } });
     } catch (err) {
         console.error('Login error:', err.message);
@@ -216,7 +247,8 @@ exports.login = async (req, res) => {
 // ─── 2FA: Complete login after OTP verification ───────────────────────────────
 exports.completeTwoFactorLogin = async (req, res) => {
     try {
-        const { tempToken, otp, rememberMe } = req.body;
+        const { otp, rememberMe } = req.body;
+        const tempToken = req.cookies?.tempToken;
         if (!tempToken || !otp) return res.status(400).json({ error: 'Token and OTP are required.' });
 
         let decoded;
@@ -241,7 +273,8 @@ exports.completeTwoFactorLogin = async (req, res) => {
 
         if (!verified) return res.status(401).json({ error: 'Code 2FA incorrect.' });
 
-        issueTokens(res, user.id, user.role, !!rememberMe);
+        res.clearCookie('tempToken', { httpOnly: true, sameSite: 'lax' });
+        await issueTokens(res, user.id, user.role, !!rememberMe);
         res.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerified: user.emailVerified } });
     } catch (err) {
         console.error('2FA login error:', err.message);

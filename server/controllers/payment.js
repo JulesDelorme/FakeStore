@@ -71,7 +71,7 @@ exports.createPaymentIntent = async (req, res) => {
 
         res.json({ clientSecret: paymentIntent.client_secret });
     } catch (err) {
-        console.error('Stripe error:', err.message);
-        res.status(500).json({ error: 'Payment intent creation failed', details: err.message });
+        console.error('Stripe error:', err);
+        res.status(500).json({ error: 'Payment intent creation failed' });
     }
 };

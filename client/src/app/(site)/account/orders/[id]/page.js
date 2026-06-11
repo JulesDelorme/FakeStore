@@ -51,7 +51,7 @@ export default function OrderPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '40px', borderBottom: '1px solid var(--color-border)', paddingBottom: '20px' }}>
                     <div>
                         <h1 style={{ fontSize: '1.8rem', marginBottom: '10px' }}>Commande #{order.id}</h1>
-                        <p style={{ color: 'var(--color-text-secondary)' }}>Date : {new Date(order.createdAt).toLocaleDateString()}</p>
+                        <p style={{ color: 'var(--color-text-secondary)' }}>Date : {new Date(order.createdAt).toLocaleDateString('fr-FR')}</p>
                         <p style={{ color: 'var(--color-text-secondary)' }}>Statut : <span style={{ color: 'var(--color-primary)' }}>{order.status}</span></p>
                     </div>
                     <div style={{ textAlign: 'right' }}>

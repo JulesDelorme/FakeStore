@@ -4,15 +4,14 @@ import { createContext, useContext, useState, useEffect } from 'react';
 const WishlistContext = createContext();
 
 export function WishlistProvider({ children }) {
-    const [wishlist, setWishlist] = useState(() => {
-        if (typeof window === 'undefined') return [];
+    const [wishlist, setWishlist] = useState([]);
+
+    useEffect(() => {
         try {
             const stored = localStorage.getItem('wishlist');
-            return stored ? JSON.parse(stored) : [];
-        } catch {
-            return [];
-        }
-    });
+            if (stored) setWishlist(JSON.parse(stored));
+        } catch { /* ignore parse errors */ }
+    }, []);
 
     useEffect(() => {
         localStorage.setItem('wishlist', JSON.stringify(wishlist));

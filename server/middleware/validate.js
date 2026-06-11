@@ -37,4 +37,17 @@ function sanitize(value) {
     return value.trim().replace(/<[^>]*>/g, '');
 }
 
-module.exports = { isValidEmail, isValidString, isValidNumber, sanitize };
+/**
+ * Validates a shipping address object. Returns null if valid, error string if not.
+ */
+function validateShippingAddress(addr) {
+    if (!addr || typeof addr !== 'object') return 'Adresse de livraison manquante.';
+    if (!isValidString(addr.firstName, { min: 1, max: 50 })) return 'Prénom invalide.';
+    if (!isValidString(addr.lastName, { min: 1, max: 50 })) return 'Nom invalide.';
+    if (!isValidString(addr.address, { min: 1, max: 200 })) return 'Adresse invalide.';
+    if (!isValidString(addr.city, { min: 1, max: 100 })) return 'Ville invalide.';
+    if (!isValidString(addr.zipCode, { min: 1, max: 20 })) return 'Code postal invalide.';
+    return null;
+}
+
+module.exports = { isValidEmail, isValidString, isValidNumber, sanitize, validateShippingAddress };

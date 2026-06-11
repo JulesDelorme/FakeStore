@@ -1,9 +1,12 @@
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
+const helmet = require('helmet');
 const path = require('path');
 
 const app = express();
+
+app.use(helmet());
 
 // CORS — restrict to known origins
 app.use(cors({
@@ -12,13 +15,14 @@ app.use(cors({
 }));
 
 app.use(cookieParser());
-app.use(express.json());
+app.use(express.json({ limit: '50kb' }));
+app.use(express.urlencoded({ extended: true, limit: '50kb' }));
 
 // Serve uploaded images as static files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Rate limiters — only active in production
-const isTest = process.env.NODE_ENV !== 'production';
+// Rate limiters — disabled only in test (Jest), always active in dev and prod
+const isTest = process.env.NODE_ENV === 'test';
 const noop = (_req, _res, next) => next();
 
 let apiLimiter, authLimiter, paymentLimiter, contactLimiter;

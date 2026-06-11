@@ -114,7 +114,7 @@ export default function ProductReviews({ productId }) {
                                     <span style={{ fontSize: '0.7rem', background: '#2ecc71', color: '#000', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', textTransform: 'uppercase' }}>Acheteur Vérifié</span>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <small style={{ color: 'var(--color-text-muted)' }}>{new Date(review.date).toLocaleDateString()}</small>
+                                    <small style={{ color: 'var(--color-text-muted)' }}>{new Date(review.date).toLocaleDateString('fr-FR')}</small>
                                     {isOwner && !isEditing && (
                                         <>
                                             <button onClick={() => startEdit(review)} style={{ background: 'none', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', padding: '3px 10px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.78rem' }}>Modifier</button>

@@ -4,10 +4,14 @@ import { createContext, useContext, useState, useEffect } from 'react';
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-    const [theme, setTheme] = useState(() => {
-        if (typeof window === 'undefined') return 'dark';
-        return localStorage.getItem('theme') || 'dark';
-    });
+    // Always start with 'dark' to match SSR. Apply saved preference after hydration.
+    const [theme, setTheme] = useState('dark');
+
+    useEffect(() => {
+        const saved = localStorage.getItem('theme') || 'dark';
+        setTheme(saved);
+        document.documentElement.setAttribute('data-theme', saved);
+    }, []);
 
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);

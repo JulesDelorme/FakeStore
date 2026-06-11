@@ -1,18 +1,20 @@
 const rateLimit = require('express-rate-limit');
 
-// General API rate limiter — 100 requests per 15 minutes per IP
+const isDev = process.env.NODE_ENV === 'development';
+
+// General API rate limiter — relaxed in dev, strict in prod
 const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: isDev ? 500 : 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'Too many requests from this IP, please try again later.' },
 });
 
-// Strict limiter for auth endpoints — 50 attempts per 15 minutes
+// Auth endpoints — 10 attempts/15 min in prod (brute-force protection), relaxed in dev
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 50,
+    max: isDev ? 100 : 10,
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'Too many login attempts, please try again later.' },

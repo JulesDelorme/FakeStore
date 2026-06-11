@@ -2,6 +2,7 @@ const prisma = require('../prisma/client');
 const PDFDocument = require('pdfkit');
 const { sendOrderConfirmation } = require('../services/email');
 const { roundCurrency } = require('../utils/orderUtils');
+const { validateShippingAddress } = require('../middleware/validate');
 
 exports.createOrder = async (req, res) => {
     try {
@@ -12,6 +13,9 @@ exports.createOrder = async (req, res) => {
         if (!items || !Array.isArray(items) || items.length === 0) {
             return res.status(400).json({ error: 'Order must contain at least one item' });
         }
+
+        const addrError = validateShippingAddress(shippingAddress);
+        if (addrError) return res.status(400).json({ error: addrError });
 
         // ── Stock check + order creation in a single transaction ──────────────
         const order = await prisma.$transaction(async (tx) => {

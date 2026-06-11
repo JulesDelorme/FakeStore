@@ -43,32 +43,32 @@ export function AuthProvider({ children }) {
             const data = await res.json();
             if (!res.ok) throw new Error(data.error);
 
-            // 2FA required — return tempToken for second step
+            // 2FA required — tempToken is in an httpOnly cookie, no JS access needed
             if (data.requires2FA) {
-                return { success: true, requires2FA: true, tempToken: data.tempToken };
+                return { success: true, requires2FA: true };
             }
 
             setUser(data.user);
             localStorage.setItem('user', JSON.stringify(data.user));
-            return { success: true };
+            return { success: true, user: data.user };
         } catch (err) {
             return { success: false, error: err.message || 'Identifiants invalides' };
         }
     };
 
-    const completeTwoFactorLogin = async (tempToken, otp, rememberMe = false) => {
+    const completeTwoFactorLogin = async (otp, rememberMe = false) => {
         try {
             const res = await fetch('/api/auth/2fa/complete-login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ tempToken, otp, rememberMe }),
+                body: JSON.stringify({ otp, rememberMe }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error);
             setUser(data.user);
             localStorage.setItem('user', JSON.stringify(data.user));
-            return { success: true };
+            return { success: true, user: data.user };
         } catch (err) {
             return { success: false, error: err.message || 'Code 2FA incorrect' };
         }

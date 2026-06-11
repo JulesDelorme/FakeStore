@@ -61,6 +61,7 @@ async function cleanDatabase() {
     await prisma.product.deleteMany();
     await prisma.passwordResetToken.deleteMany();
     await prisma.emailVerificationToken.deleteMany();
+    await prisma.refreshToken.deleteMany();
     await prisma.user.deleteMany();
 }
 

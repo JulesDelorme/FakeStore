@@ -18,7 +18,6 @@ function LoginForm() {
 
     // 2FA step
     const [needs2FA, setNeeds2FA] = useState(false);
-    const [tempToken, setTempToken] = useState('');
     const [otp, setOtp] = useState('');
 
     const sessionExpired = searchParams.get('session') === 'expired';
@@ -32,10 +31,9 @@ function LoginForm() {
         if (!result.success) {
             setError(result.error);
         } else if (result.requires2FA) {
-            setTempToken(result.tempToken);
             setNeeds2FA(true);
         } else {
-            router.push('/account');
+            router.push(result.user?.role === 'ADMIN' ? '/admin' : '/account');
         }
     };
 
@@ -43,10 +41,10 @@ function LoginForm() {
         e.preventDefault();
         setError('');
         setLoading(true);
-        const result = await completeTwoFactorLogin(tempToken, otp, rememberMe);
+        const result = await completeTwoFactorLogin(otp, rememberMe);
         setLoading(false);
         if (result.success) {
-            router.push('/account');
+            router.push(result.user?.role === 'ADMIN' ? '/admin' : '/account');
         } else {
             setError(result.error);
         }
