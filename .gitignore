@@ -32,6 +32,12 @@
 # env files
 **/.env*
 
+# sqlite
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+
 # vercel
 **/.vercel
 
