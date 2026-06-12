@@ -8,19 +8,19 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg:      #0a0a0a;
-    --bg2:     #111111;
-    --bg3:     #161616;
-    --border:  #242424;
-    --border2: #2e2e2e;
-    --text:    #eaeaea;
-    --muted:   #777;
+    --bg:      #ffffff;
+    --bg2:     #f4f4f6;
+    --bg3:     #e8e8ec;
+    --border:  #d8d8e0;
+    --border2: #c8c8d4;
+    --text:    #111827;
+    --muted:   #5a6375;
     --accent:  #5469d4;
-    --accent2: #7c8ff0;
-    --green:   #4caf50;
-    --green2:  #81c784;
-    --orange:  #ff9800;
-    --red:     #ef5350;
+    --accent2: #4a5bc8;
+    --green:   #2e7d32;
+    --green2:  #2e7d32;
+    --orange:  #d84315;
+    --red:     #c62828;
     --radius:  10px;
   }
 
@@ -101,12 +101,12 @@
   .card p  { font-size: .88rem; color: var(--muted); line-height: 1.5; }
 
   .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: .72rem; font-weight: 600; }
-  .badge-blue   { background: rgba(84,105,212,.14); color: var(--accent2); border: 1px solid rgba(84,105,212,.28); }
-  .badge-green  { background: rgba(76,175,80,.12);  color: #81c784; border: 1px solid rgba(76,175,80,.24); }
-  .badge-orange { background: rgba(255,152,0,.12);  color: #ffb74d; border: 1px solid rgba(255,152,0,.24); }
-  .badge-red    { background: rgba(239,83,80,.12);  color: #ef9a9a; border: 1px solid rgba(239,83,80,.24); }
+  .badge-blue   { background: rgba(84,105,212,.12); color: var(--accent2); border: 1px solid rgba(84,105,212,.32); }
+  .badge-green  { background: rgba(46,125,50,.10);  color: #2e7d32; border: 1px solid rgba(46,125,50,.28); }
+  .badge-orange { background: rgba(216,67,21,.10);  color: #bf360c; border: 1px solid rgba(216,67,21,.28); }
+  .badge-red    { background: rgba(198,40,40,.10);  color: #b71c1c; border: 1px solid rgba(198,40,40,.28); }
 
-  code { font-family: 'SF Mono', 'Fira Code', monospace; font-size: .85em; background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 4px; color: var(--accent2); }
+  code { font-family: 'SF Mono', 'Fira Code', monospace; font-size: .85em; background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; color: var(--accent2); }
 
   .split {
     display: flex; gap: 36px; align-items: flex-start;
@@ -135,18 +135,18 @@
 
   .fix-table { width: 100%; max-width: 1008px; border-collapse: collapse; text-align: left; }
   .fix-table th { font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); padding: 8px 14px; }
-  .fix-table td { padding: 12px 14px; font-size: .92rem; border-bottom: 1px solid #191919; vertical-align: top; }
+  .fix-table td { padding: 12px 14px; font-size: .92rem; border-bottom: 1px solid var(--border); vertical-align: top; }
   .fix-table tr:last-child td { border-bottom: none; }
 
   .feat-list { list-style: none; width: 100%; }
-  .feat-list li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid #181818; font-size: .96rem; }
+  .feat-list li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: .96rem; }
   .feat-list li:last-child { border-bottom: none; }
   .feat-list .check  { color: var(--green2); flex-shrink: 0; margin-top: 2px; }
   .feat-list .future { color: var(--orange); flex-shrink: 0; margin-top: 2px; }
   .feat-list .label  { font-weight: 500; }
   .feat-list .sub    { font-size: .84rem; color: var(--muted); }
 
-  #s1 { background: radial-gradient(ellipse 80% 55% at 50% 8%, rgba(84,105,212,.13) 0%, transparent 70%); }
+  #s1 { background: radial-gradient(ellipse 80% 55% at 50% 8%, rgba(84,105,212,.08) 0%, transparent 70%); }
   .cover-logo {
     width: 68px; height: 68px; border-radius: 14px; background: var(--accent);
     display: flex; align-items: center; justify-content: center; font-size: 1.9rem;
@@ -154,7 +154,7 @@
   }
   .cover-meta { display: flex; gap: 10px; margin-top: 32px; justify-content: center; flex-wrap: wrap; }
 
-  .toc-item { font-size:.88rem; color:var(--muted); padding:5px 0; cursor:pointer; transition:color .15s; border-bottom:1px solid #1c1c1c; line-height:1.35; }
+  .toc-item { font-size:.88rem; color:var(--muted); padding:5px 0; cursor:pointer; transition:color .15s; border-bottom:1px solid var(--border); line-height:1.35; }
   .toc-item:last-child { border-bottom:none; }
   .toc-item:hover { color:var(--accent2); }
   .toc-num { display:inline-block; min-width:22px; color:var(--accent2); font-weight:600; font-size:.80rem; opacity:.7; }
@@ -167,7 +167,7 @@
   .gantt-label { width: 165px; font-size: .80rem; color: var(--text); text-align: right; padding-right: 12px; flex-shrink: 0; line-height: 1.3; }
   .gantt-track { flex: 1; height: 26px; background: var(--bg3); border-radius: 4px; position: relative; border: 1px solid var(--border); }
   .gantt-bar { position: absolute; top: 0; height: 100%; border-radius: 4px; display: flex; align-items: center; padding: 0 8px; }
-  .gantt-bar-label { font-size: .68rem; font-weight: 600; color: rgba(255,255,255,.85); white-space: nowrap; overflow: hidden; }
+  .gantt-bar-label { font-size: .68rem; font-weight: 600; color: rgba(255,255,255,.95); white-space: nowrap; overflow: hidden; }
   .gantt-milestone { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 14px; height: 14px; background: var(--accent); rotate: 45deg; border: 2px solid var(--accent2); }
   .gantt-legend { display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
   .gantt-legend-item { display: flex; align-items: center; gap: 6px; font-size: .68rem; color: var(--muted); }
@@ -191,7 +191,7 @@
   /* Cost table */
   .cost-table { width: 100%; max-width: 980px; border-collapse: collapse; }
   .cost-table th { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); padding: 8px 16px; text-align: left; }
-  .cost-table td { padding: 12px 16px; font-size: .84rem; border-bottom: 1px solid #191919; vertical-align: middle; }
+  .cost-table td { padding: 12px 16px; font-size: .84rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
   .cost-table tr:last-child td { border-bottom: none; }
   .cost-service { font-weight: 600; }
   .cost-usage { color: var(--muted); font-size: .78rem; }
@@ -212,7 +212,7 @@
   /* Notes panel */
   #notes-panel {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
-    background: #0e0e0e; border-top: 2px solid var(--accent);
+    background: #f8f8fa; border-top: 2px solid var(--accent);
     transform: translateY(100%);
     transition: transform .35s cubic-bezier(.4,0,.2,1);
     display: flex; flex-direction: column;
@@ -222,7 +222,7 @@
   #notes-header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 20px; border-bottom: 1px solid var(--border);
-    flex-shrink: 0; background: #0e0e0e;
+    flex-shrink: 0; background: #f8f8fa;
   }
   #notes-title { font-size: .75rem; font-weight: 600; letter-spacing: .08em; color: var(--accent2); }
   #notes-hint  { font-size: .7rem; color: var(--muted); }
@@ -230,7 +230,7 @@
   #notes-close:hover { color: var(--text); }
   #notes-body {
     overflow-y: auto; padding: 18px 24px;
-    font-size: .88rem; line-height: 1.7; color: #ccc;
+    font-size: .88rem; line-height: 1.7; color: #333;
     user-select: text;
   }
   #notes-body strong { color: var(--text); }
@@ -465,27 +465,27 @@
   <div style="display:flex; gap:32px; width:100%; max-width:1097px; align-items:stretch;">
 
     <!-- Mockup sidebar admin -->
-    <div style="flex:0 0 260px; background:#0a0a0a; border:1px solid #242424; border-radius:12px; overflow:hidden; display:flex; flex-direction:column;">
-      <div style="padding:18px 16px; border-bottom:1px solid #1a1a1a;">
-        <div style="font-weight:800; font-size:1rem; color:#4CAF50; letter-spacing:.08em;">ALTHEA</div>
-        <div style="font-size:.7rem; color:#333; letter-spacing:.15em; text-transform:uppercase; margin-top:2px;">Administration</div>
+    <div style="flex:0 0 260px; background:#f4f4f6; border:1px solid #d8d8e0; border-radius:12px; overflow:hidden; display:flex; flex-direction:column;">
+      <div style="padding:18px 16px; border-bottom:1px solid #d8d8e0;">
+        <div style="font-weight:800; font-size:1rem; color:#2e7d32; letter-spacing:.08em;">ALTHEA</div>
+        <div style="font-size:.7rem; color:#5a6375; letter-spacing:.15em; text-transform:uppercase; margin-top:2px;">Administration</div>
       </div>
       <div style="padding:10px 0; flex:1;">
-        <div style="padding:10px 16px; background:rgba(76,175,80,.1); border-left:3px solid #4CAF50; color:#4CAF50; font-size:.88rem; margin-bottom:2px;">▦ Dashboard</div>
-        <div style="padding:10px 16px; color:#444; font-size:.88rem; margin-bottom:2px;">≡ Commandes</div>
-        <div style="padding:10px 16px; color:#444; font-size:.88rem; margin-bottom:2px;">▣ Produits</div>
-        <div style="padding:10px 16px; color:#444; font-size:.88rem; display:flex; justify-content:space-between; margin-bottom:2px;">
+        <div style="padding:10px 16px; background:rgba(46,125,50,.1); border-left:3px solid #2e7d32; color:#2e7d32; font-size:.88rem; margin-bottom:2px;">▦ Dashboard</div>
+        <div style="padding:10px 16px; color:#5a6375; font-size:.88rem; margin-bottom:2px;">≡ Commandes</div>
+        <div style="padding:10px 16px; color:#5a6375; font-size:.88rem; margin-bottom:2px;">▣ Produits</div>
+        <div style="padding:10px 16px; color:#5a6375; font-size:.88rem; display:flex; justify-content:space-between; margin-bottom:2px;">
           <span>✉ Messages</span>
-          <span style="background:#4CAF50; color:black; border-radius:10px; padding:1px 7px; font-size:.72rem; font-weight:700;">3</span>
+          <span style="background:#2e7d32; color:white; border-radius:10px; padding:1px 7px; font-size:.72rem; font-weight:700;">3</span>
         </div>
-        <div style="padding:10px 16px; color:#444; font-size:.88rem;">◫ Carousel</div>
+        <div style="padding:10px 16px; color:#5a6375; font-size:.88rem;">◫ Carousel</div>
       </div>
-      <div style="padding:14px 16px; border-top:1px solid #1a1a1a;">
+      <div style="padding:14px 16px; border-top:1px solid #d8d8e0;">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-          <div style="width:28px; height:28px; border-radius:50%; background:#1a2a1a; border:1px solid #2a4a2a; display:flex; align-items:center; justify-content:center; font-size:.8rem; color:#4CAF50; font-weight:700;">A</div>
-          <div style="font-size:.8rem; color:#666;">Admin</div>
+          <div style="width:28px; height:28px; border-radius:50%; background:#e8f5e9; border:1px solid #c8e6c9; display:flex; align-items:center; justify-content:center; font-size:.8rem; color:#2e7d32; font-weight:700;">A</div>
+          <div style="font-size:.8rem; color:#5a6375;">Admin</div>
         </div>
-        <div style="font-size:.78rem; color:#333;">← Voir le site</div>
+        <div style="font-size:.78rem; color:#5a6375;">← Voir le site</div>
       </div>
     </div>
 
@@ -578,20 +578,20 @@
 
       <!-- Mockup facture -->
       <div style="border:1px solid var(--border); border-radius:10px; overflow:hidden; font-size:.67rem; background:var(--bg2); margin-bottom:14px;">
-        <div style="background:#111; padding:8px 14px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:var(--accent); padding:8px 14px; display:flex; justify-content:space-between; align-items:center;">
           <span style="font-weight:700; color:white; font-size:.74rem;">ALTHEA SYSTEMS</span>
           <span style="color:var(--accent2); font-weight:700; font-size:.7rem;">FACTURE</span>
         </div>
         <div style="padding:6px 14px; border-bottom:1px solid var(--border); color:var(--muted); font-size:.63rem;">N° 000042 · 09/06/2026 · Paris</div>
-        <div style="background:rgba(255,255,255,.03); padding:5px 14px; border-bottom:1px solid var(--border); font-size:.62rem; font-weight:600; display:flex; justify-content:space-between; color:var(--text);">
+        <div style="background:rgba(0,0,0,.03); padding:5px 14px; border-bottom:1px solid var(--border); font-size:.62rem; font-weight:600; display:flex; justify-content:space-between; color:var(--text);">
           <span>Désignation</span><span>Qté · Total HT</span>
         </div>
         <div style="padding:5px 14px; font-size:.63rem; color:var(--muted); display:flex; justify-content:space-between;"><span>Stéthoscope Pro X1</span><span>2 · 178 €</span></div>
-        <div style="padding:5px 14px; background:rgba(255,255,255,.02); border-bottom:1px solid var(--border); font-size:.63rem; color:var(--muted); display:flex; justify-content:space-between;"><span>Tensiomètre Digital</span><span>1 · 45 €</span></div>
+        <div style="padding:5px 14px; background:rgba(0,0,0,.02); border-bottom:1px solid var(--border); font-size:.63rem; color:var(--muted); display:flex; justify-content:space-between;"><span>Tensiomètre Digital</span><span>1 · 45 €</span></div>
         <div style="padding:8px 14px; display:flex; flex-direction:column; align-items:flex-end; gap:2px; font-size:.65rem;">
           <span style="color:var(--muted);">Sous-total HT : 185,83 €</span>
           <span style="color:var(--muted);">TVA 20 % : 44,60 €</span>
-          <span style="font-weight:700; color:white; font-size:.72rem;">Total TTC : 223,00 €</span>
+          <span style="font-weight:700; color:var(--text); font-size:.72rem;">Total TTC : 223,00 €</span>
         </div>
         <div style="padding:5px 14px; font-size:.58rem; color:var(--muted); border-top:1px solid var(--border); text-align:center;">Althea Systems SAS — SIRET 000 000 000 00000</div>
       </div>

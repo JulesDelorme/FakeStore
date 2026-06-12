@@ -1,7 +1,20 @@
 const { Resend } = require('resend');
 const PDFDocument = require('pdfkit');
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const _resend = new Resend(process.env.RESEND_API_KEY);
+const DEV_TO = process.env.EMAIL_DEV_OVERRIDE || null;
+
+const resend = {
+    emails: {
+        send: (payload) => {
+            if (DEV_TO) {
+                console.log(`📧  [DEV] redirection ${payload.to} → ${DEV_TO}`);
+                payload = { ...payload, to: DEV_TO };
+            }
+            return _resend.emails.send(payload);
+        }
+    }
+};
 
 // ─── Retry helper ────────────────────────────────────────────────────────────
 // Retries an async fn up to maxAttempts times with exponential backoff.
