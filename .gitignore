@@ -44,3 +44,10 @@
 # typescript
 **/*.tsbuildinfo
 **/next-env.d.ts
+
+# presentation & docs privés
+presentation.html
+presentationguide.html
+docs/fiche-defense.html
+CLAUDE.md
+.frontend-slides/
