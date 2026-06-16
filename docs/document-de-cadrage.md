@@ -1,20 +1,20 @@
 # Document de Cadrage — Althea Systems
 
 > Projet : Plateforme e-commerce de dispositifs médicaux  
-> Version : 1.0  
-> Date : Mai 2026  
-> Statut : **En cours de développement**
+> Version : 1.1  
+> Date : Juin 2026  
+> Statut : **En cours de développement** — MVP fonctionnel, durcissement sécurité et déploiement en cours
 
 ---
 
 ## 1. Contexte et enjeux
 
-Althea Systems est une société spécialisée dans la distribution de dispositifs médicaux certifiés CE à destination des professionnels de santé et du grand public. Face à une demande croissante de commande en ligne et à l'absence d'une solution digitale interne, la société a initié la création d'une plateforme e-commerce sur-mesure.
+Althea Systems est une société spécialisée dans la distribution de dispositifs médicaux certifiés CE à destination des professionnels de santé et du grand public. Jusqu'ici, la prise de commande passait exclusivement par téléphone et email : un processus manuel, chronophage pour les équipes commerciales, et source d'erreurs (ressaisie des commandes, suivi de stock approximatif, factures produites à la main). Face à une demande croissante de commande en ligne — et à l'absence de toute solution digitale interne — la société a initié la création d'une plateforme e-commerce sur-mesure plutôt que l'achat d'une solution clé en main (Shopify, PrestaShop…), afin de garder la maîtrise totale des données clients et de pouvoir intégrer des contraintes spécifiques au secteur médical (conformité CE, mentions légales obligatoires, etc.).
 
 **Enjeux identifiés :**
-- Digitaliser le processus de vente actuellement réalisé par téléphone et email
-- Offrir une expérience d'achat moderne, rassurante et conforme aux attentes du secteur médical
-- Centraliser la gestion des commandes, des clients et des stocks dans un seul back-office
+- Digitaliser le processus de vente actuellement réalisé par téléphone et email, pour réduire la charge de saisie manuelle et le risque d'erreur humaine
+- Offrir une expérience d'achat moderne, rassurante et conforme aux attentes du secteur médical (un acheteur de matériel médical doit pouvoir vérifier la certification, lire des avis, contacter facilement le support)
+- Centraliser la gestion des commandes, des clients et des stocks dans un seul back-office, pour donner à l'équipe Althea une vision en temps réel de l'activité (au lieu de tableurs dispersés)
 
 ---
 
@@ -107,6 +107,8 @@ Althea Systems est une société spécialisée dans la distribution de dispositi
 - Aucune donnée de carte bancaire stockée (Stripe gère la tokenisation)
 - Mots de passe hashés bcrypt, jamais stockés en clair
 - Communication HTTPS obligatoire en production
+- Le prix d'un produit est systématiquement recalculé côté serveur depuis la base de données : un client ne peut jamais imposer un prix ou un montant de paiement différent de celui réellement en base
+- Contrôle de propriété sur les commandes (un client authentifié ne peut consulter ou télécharger que ses propres commandes/factures, jamais celles d'un autre client) — voir [`documentation-technique.md`](./documentation-technique.md#8-sécurité) pour le détail technique
 
 ---
 
@@ -135,7 +137,7 @@ Althea Systems est une société spécialisée dans la distribution de dispositi
 | Documentation technique | Architecture, API, modèles | ✅ Ce document |
 | Diagramme de Gantt | Planning du projet | ✅ `gantt.md` |
 | README | Guide de démarrage rapide | ✅ `README.md` |
-| Tests automatisés | Jest + Supertest — 107 tests (5 suites) | ✅ Réalisé |
+| Tests automatisés | Jest + Supertest — 125 tests (6 suites), incluant les tests de contrôle d'accès (IDOR) | ✅ Réalisé |
 | Déploiement production | CI/CD, HTTPS, domaine | 🔲 À planifier |
 
 ---

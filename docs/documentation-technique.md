@@ -1,7 +1,7 @@
 # Documentation Technique — Althea Systems
 
 > Plateforme e-commerce de dispositifs médicaux certifiés  
-> Version 1.0 — Mai 2026
+> Version 1.1 — Juin 2026
 
 ---
 
@@ -52,11 +52,22 @@
 └─────────────────────────────────────────────────────────────┘
 ```
 
+### Pourquoi cette séparation client / serveur ?
+
+L'architecture repose sur deux applications totalement indépendantes qui communiquent uniquement via une API JSON :
+
+- **Le client (Next.js)** ne contient aucune logique métier sensible : pas de calcul de prix, pas de vérification de stock, pas d'accès direct à la base de données. Son rôle se limite à l'affichage et à la collecte des actions utilisateur.
+- **Le serveur (Express)** est la seule source de vérité : c'est lui qui valide, calcule et persiste. Toute donnée reçue du client (prix, quantité, identifiant) est traitée comme non fiable et revérifiée.
+
+Ce découpage permet de déployer et faire évoluer les deux parties indépendamment (le frontend sur Vercel, le backend sur un serveur Node classique), et surtout d'avoir un seul endroit où auditer la sécurité : le serveur.
+
 ### Flux de données principaux
 
-- **Authentification** : le client envoie email + mot de passe → le serveur retourne un JWT → stocké dans `localStorage` → envoyé dans chaque requête via `Authorization: Bearer`
-- **Commande** : formulaire checkout → POST `/api/orders` → création en DB → email de confirmation envoyé via Resend avec facture PDF en pièce jointe
-- **Paiement** : POST `/api/payment/create-payment-intent` → Stripe génère un `clientSecret` → confirmé côté client avec Stripe.js
+- **Authentification** : le client envoie email + mot de passe → le serveur vérifie le hash bcrypt → pose deux cookies **HttpOnly** (`token` + `refreshToken`). Le JWT n'est jamais lu ni stocké en JavaScript côté client (donc inaccessible à un script malveillant en cas de XSS) ; le navigateur le renvoie automatiquement à chaque requête vers l'API (voir détail en [section 4](#4-authentification))
+- **Commande** : formulaire checkout → POST `/api/orders` → le serveur **recalcule le total depuis les prix en base** (jamais depuis le `total` envoyé par le client) → création en DB dans une transaction Prisma (vérification de stock + décrémentation atomiques) → email de confirmation envoyé via Resend avec facture PDF en pièce jointe
+- **Paiement** : POST `/api/payment/create-payment-intent` → Stripe génère un `clientSecret` → confirmé côté client avec Stripe.js. Là aussi le montant facturé est celui calculé côté serveur, jamais celui transmis par le navigateur
+
+> **Pourquoi c'est important :** dans les trois flux ci-dessus, la donnée sensible (identité, prix, statut de paiement) est toujours validée ou recalculée côté serveur. C'est le principe de base d'une architecture sécurisée : on ne fait jamais confiance à une valeur fournie par le client.
 
 ---
 
@@ -420,6 +431,10 @@ Le système utilise deux **JSON Web Tokens (JWT)** en cookies HttpOnly :
     → [Serveur] vérifie refreshToken cookie → émet un nouvel access token
 ```
 
+**Pourquoi un cookie HttpOnly et pas `localStorage` ?** Un cookie marqué `HttpOnly` est invisible pour `document.cookie` et pour tout script JavaScript exécuté dans la page. Si une faille XSS permettait d'injecter du JS malveillant, ce script ne pourrait toujours pas lire le token et l'exfiltrer — contrairement à un token stocké dans `localStorage`, qui serait directement accessible. C'est pour cette raison que `localStorage` n'est utilisé côté client que pour des données non sensibles (id, nom, rôle — pour l'affichage immédiat de l'UI avant la réponse du serveur), jamais pour le JWT lui-même.
+
+**Pourquoi deux tokens (access + refresh) plutôt qu'un seul ?** Un access token de courte durée (15 min) limite la fenêtre d'exploitation s'il est compromis. Le refresh token, plus long mais utilisé uniquement sur la route `/auth/refresh`, permet de renouveler l'access token sans redemander le mot de passe — c'est le compromis classique sécurité/expérience utilisateur.
+
 ### Flux 2FA (double facteur TOTP)
 
 ```
@@ -489,6 +504,33 @@ Accessible via :
 | **CORS** | Restreint à `CORS_ORIGIN` (défaut: localhost:3000) |
 | **Variables sensibles** | Jamais en dur dans le code, toujours via `.env` |
 | **Annulation commande** | Transaction Prisma atomique — restauration du stock garantie |
+| **Contrôle d'accès (anti-IDOR)** | Vérification de propriété sur les ressources commande (voir détail ci-dessous) |
+| **Prix non falsifiables** | Le total d'une commande et le montant du Payment Intent sont toujours recalculés depuis la base, jamais acceptés tels qu'envoyés par le client |
+
+### Contrôle d'accès — protection contre l'IDOR
+
+Un **IDOR** (*Insecure Direct Object Reference*) est une faille où un utilisateur authentifié peut accéder à une ressource d'un autre utilisateur simplement en changeant un identifiant dans l'URL (ex: `GET /orders/42` alors que la commande 42 appartient à quelqu'un d'autre).
+
+Trois endpoints du contrôleur `orders.js` vérifient explicitement que la commande demandée appartient bien à l'utilisateur courant (ou que celui-ci est `ADMIN`) avant de répondre :
+
+```js
+// server/controllers/orders.js
+if (order.userId !== req.user.userId && req.user.role !== 'ADMIN') {
+  return res.status(403).json({ error: 'Access denied.' });
+}
+```
+
+| Endpoint | Protection |
+|---|---|
+| `GET /orders/user/:userId` | 403 si `req.user.userId !== :userId` et rôle ≠ ADMIN |
+| `GET /orders/:id` | 403 si la commande n'appartient pas à l'utilisateur courant |
+| `GET /orders/:id/invoice` | même contrôle avant de générer la facture PDF |
+
+Sans cette vérification, un client connecté aurait pu lire ou télécharger la facture de n'importe quel autre client en devinant simplement un identifiant numérique séquentiel — ce qui est typiquement le cas avec des clés primaires auto-incrémentées comme ici.
+
+### Calcul des prix côté serveur
+
+Le total envoyé dans le body de `POST /orders` (et le montant de `POST /payment/create-payment-intent`) ne sont **jamais** utilisés directement : le serveur relit le prix de chaque produit en base via Prisma et recalcule le total lui-même (`server/controllers/orders.js`). Un client malveillant qui modifierait le prix dans la requête réseau (via les devtools, par exemple) ne peut donc pas obtenir un produit à un prix différent de celui réellement en base.
 
 ---
 
@@ -593,12 +635,13 @@ La séparation de l'application en deux fichiers est la clé de la testabilité 
 
 | Fichier | Tests | Type | Couverture principale |
 |---|---|---|---|
-| `middleware.test.js` | 42 | Unitaire | `isValidEmail`, `isValidString`, `isValidNumber`, `sanitize` |
-| `auth.test.js` | 18 | Intégration | Inscription, connexion, adresses, profil |
-| `products.test.js` | 19 | Intégration | Pagination, filtres, CRUD, guards de rôle |
-| `orders.test.js` | 12 | Intégration | Création commande, liste, détail, facture PDF |
-| `admin.test.js` | 16 | Intégration | Dashboard, commandes, utilisateurs, messages |
-| **Total** | **107** | | |
+| `middleware.test.js` | 45 | Unitaire | `isValidEmail`, `isValidString`, `isValidNumber`, `sanitize` |
+| `auth.test.js` | 22 | Intégration | Inscription, connexion, adresses, profil |
+| `products.test.js` | 18 | Intégration | Pagination, filtres, CRUD, guards de rôle |
+| `orders.test.js` | 12 | Intégration | Création commande, liste, détail, facture PDF, contrôle d'accès (IDOR) |
+| `admin.test.js` | 14 | Intégration | Dashboard, commandes, utilisateurs, messages |
+| `reviews.test.js` | 14 | Intégration | Création/lecture des avis produit, validation note 1–5 |
+| **Total** | **125** | | |
 
 ### Lancer les tests
 
