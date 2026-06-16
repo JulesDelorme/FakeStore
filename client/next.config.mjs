@@ -2,6 +2,7 @@
 const backendOrigin = (process.env.API_PROXY_TARGET || 'http://localhost:3002').replace(/\/+$/, '');
 
 const nextConfig = {
+  allowedDevOrigins: ['macbook-pro.local', '*.local'],
   async rewrites() {
     return [
       {
